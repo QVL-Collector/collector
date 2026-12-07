@@ -156,7 +156,7 @@ Tous les AC du périmètre back (AC1 côté services, AC5 côté service) sont c
 | MO9 | `kubectl auth can-i list secrets -A` | Refusé à Prometheus et kube-state-metrics | `no`, `no` (collecteurs de kube-state-metrics sans Secrets ni ConfigMaps) | OK |
 | MO1 | IMDS depuis `observabilite` | Fermée | `sortie-sans-imds.jq` vrai | OK |
 
-Empreinte mesurée au repos (k3d, `kubectl top`) : Prometheus 206 Mio, Grafana 314 Mio et deux sidecars 77 Mio chacun, kube-state-metrics 16 Mio, opérateur 18 Mio : ≈ 0,7 Gio et 4 pods (plus un Fluent Bit par nœud, US-014). Grafana 13 a été tué à 256 Mio (OOMKill au premier démarrage) : limite portée à 512 Mio.
+Empreinte mesurée au repos (k3d, `kubectl top`, avant le retrait des sidecars) : Prometheus 206 Mio, Grafana 314 Mio et deux sidecars 77 Mio chacun, kube-state-metrics 16 Mio, opérateur 18 Mio : ≈ 0,7 Gio et 4 pods (plus un Fluent Bit par nœud, US-014). Grafana 13 a été tué à 256 Mio (OOMKill au premier démarrage) : limite portée à 512 Mio.
 
 ### Autres vérifications
 
@@ -195,7 +195,39 @@ Analyse Trivy des images tierces de la supervision (`tools/ci/trivy.sh image`, T
 | prometheus-operator `v0.95.2@sha256:7986c2af…` | 0 | 0 | |
 | prometheus-config-reloader `v0.95.2@sha256:cc74dded…` | 0 | 0 | |
 
-Charts déjà à leur dernière version (`kube-prometheus-stack` 94.5.0, `fluent-bit` 0.59.0). Aucune exception posée dans `.trivyignore` : tant que Grafana, k8s-sidecar, kube-state-metrics et Fluent Bit (rapport US-014) restent bloquants, `controler_analyses` (X20) reste rouge sur AWS et `up.sh` refuse l'ouverture de l'ALB. Décision attendue de Martin.
+Charts déjà à leur dernière version (`kube-prometheus-stack` 94.5.0, `fluent-bit` 0.59.0). Aucune exception posée dans `.trivyignore` : tant que Grafana, k8s-sidecar, kube-state-metrics et Fluent Bit (rapport US-014) restent bloquants, `controler_analyses` (X20) reste rouge sur AWS et `up.sh` refuse l'ouverture de l'ALB. Décision attendue de Martin (prise le jour même, voir ci-dessous).
+
+### Décisions de Martin (2026-12-07)
+
+Rejoué sur un k3d dédié `k3d-collector-us014` (k3s 1.35.5, 1 serveur, 2 agents, registre local), application par `up-flux.sh --sans-flux --images-locales`, services et front construits depuis `main` `23555c8` (PR #57), Keycloak depuis cette branche ; cluster supprimé ensuite. `controle-observabilite.sh --valeurs k3d --ecartes` : **17 contrôles verts sur 17** (dont `MO9-grafana-sans-droits`, nouveau), rejoué deux fois, et `up-observabilite.sh` rejoué sans erreur (idempotent).
+
+| Décision | Contrôle | Réel | Statut |
+|---|---|---|---|
+| Sidecar retiré | `helm template` de `supervision.yaml` | Plus d'image k8s-sidecar ; aucun `Role`, `RoleBinding` ni `ClusterRole` Grafana (`rbac.create: false`) ; compte `supervision-grafana` et pod en `automountServiceAccountToken: false` ; source `datasources.yaml` et fournisseur `fournisseurs.yaml` provisionnés par le chart ; ConfigMap `tableaux-collector` (posée par `up-observabilite.sh` avant le chart) montée sur `/var/lib/grafana/dashboards/collector`. `Role supervision-grafana-configmaps` retiré de `infra/k8s/observabilite.yaml`, template `tableaux.yaml` retiré du chart | OK |
+| Sidecar retiré | Pod Grafana sur k3d | Un seul conteneur `grafana`, aucun conteneur d'initialisation, aucun volume projeté (aucun jeton), 0 redémarrage | OK local |
+| Sidecar retiré | `MO9-grafana-sans-droits` (nouveau dans `controler_droits`) : liaisons `RoleBinding`/`ClusterRoleBinding` vers `observabilite:supervision-grafana`, jeton monté, conteneur autre que `grafana` | Aucune liaison, aucun jeton, aucun sidecar ; `MO9-lecture-seule` toujours vert | OK local |
+| Sidecar retiré | `US-015-AC2-tableaux`, `US-015-AC2-source` ; `/api/search`, `/api/datasources` | `collector-canal`, `collector-experience`, `collector-echelle` dans le dossier Collector ; source `prometheus` par défaut, en lecture seule, `http://supervision-prometheus.observabilite:9090` | OK local |
+| Sidecar retiré | Requête de `controler_montages` sur k3d | Inchangée : `grafana-admin` (Grafana), trois Secrets de Prometheus ; `secrets-autorises.txt` inchangé | OK local |
+| Exceptions Trivy | `verifier-exceptions.sh` | 18 exceptions actives, aucune invalide ni échue (14 ajoutées, échéance 2026-12-23) | OK |
+| Prometheus candidate | `v3.17.0-rc.0` conservée, notée dans D09 et le README (« repasser en stable à la sortie de 3.17.0 ») | Écrit | OK |
+| — | `US-015-AC3-ecartes` | 0 → 1 message en 43 s, message de sonde retiré | OK local |
+
+Analyse Trivy des 6 images tierces (k8s-sidecar retiré), `tools/ci/trivy.sh image`, même critère que `controler_analyses`, avec `.trivyignore` :
+
+| Image | Bloquants sans `.trivyignore` | Bloquants avec | Identifiants en exception |
+|---|---|---|---|
+| Fluent Bit `5.2.1@sha256:8db4e4fc…` | 3 | **0** | CVE-2026-107494, CVE-2026-124709, CVE-2026-124851 |
+| Grafana `13.3.2-distroless-slim@sha256:1725b68b…` | 1 | **0** | CVE-2026-137181 |
+| Prometheus `v3.17.0-rc.0-distroless@sha256:1994924c…` | 0 | **0** | |
+| kube-state-metrics `v2.20.0@sha256:42cfe372…` | 11 | **0** | CVE-2026-111943, CVE-2026-78667, CVE-2026-78669, CVE-2026-97031, CVE-2026-78661, CVE-2026-56851, CVE-2026-56854, CVE-2026-84304, CVE-2026-84445, GHSA-hrxh-6v49-42gf |
+| prometheus-operator `v0.95.2@sha256:7986c2af…` | 0 | **0** | |
+| prometheus-config-reloader `v0.95.2@sha256:cc74dded…` | 0 | **0** | |
+
+`controler_analyses` appelle `tools/ci/trivy.sh`, qui lance Trivy dans `/depot` (racine du dépôt) : Trivy y lit `.trivyignore` par défaut, aucune adaptation nécessaire (preuve : mêmes images avec `--ignorefile /dev/null` → 3, 11 et 1 constats). Limite : un identifiant de `.trivyignore` vaut pour toutes les images (format sans portée par image) ; CVE-2026-78661 et les CVE `golang.org/x/*` seraient aussi ignorées dans une autre image Go.
+
+Empreinte au repos (k3d, `kubectl top`) : Grafana 379 Mio (un seul conteneur, sidecars 2 × 77 Mio supprimés), Prometheus 231 Mio, kube-state-metrics 15 Mio, opérateur 17 Mio.
+
+Autres vérifications : `helm lint infra/observabilite` 0 échec ; shellcheck v0.11.0 (`--severity=warning`) 0 constat sur `controle-observabilite.sh`, `up-observabilite.sh`, `verifier-exceptions.sh` ; `bash tools/tests/*.sh` tous verts ; `trivy.sh config infra infra` 0 bloquant.
 
 ### À prouver sur AWS (session 3)
 

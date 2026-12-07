@@ -204,6 +204,8 @@ Analyse Trivy de l'image (`tools/ci/trivy.sh image`, Trivy 0.76.1 de `tools/ci/o
 |---|---|---|---|
 | `cr.fluentbit.io/fluent/fluent-bit:5.2.1@sha256:8db4e4fc…` | 3 | CVE-2026-107494 et CVE-2026-124709 (`libssl3t64` 3.5.9-1~deb13u1, corrigé en 3.5.10-1~deb13u1), CVE-2026-124851 (`libzstd1` 1.5.7+dfsg-1, corrigé en 1.5.7+dfsg-1+deb13u1) | **Aucune** : 5.2.1 est la dernière version publiée (chart 0.59.0, le dernier), étiquette non reconstruite. Non résolu, en attente de décision ; aucune exception posée |
 
+**Décision de Martin (2026-12-07)** : exception datée dans `.trivyignore` pour les trois CVE (composant `infra/observabilite/tiers/journaux.yaml`, échéance 2026-12-23, revue Sécurité à l'audit J6), validée par `verifier-exceptions.sh`. Rejouée avec `tools/ci/trivy.sh image` (Trivy lit `.trivyignore` à la racine du dépôt, comme dans `controler_analyses`) : **0 bloquant** (3 sans `.trivyignore`). Sur le k3d `k3d-collector-us014` reconstruit (sidecars de Grafana retirés, voir rapport US-015) : `US-014-AC2-aiguillage`, `US-014-AC6-origine` et `US-014-AC5-pieges` (9 valeurs piégées) toujours verts ; Fluent Bit ne monte toujours aucun Secret.
+
 ### À prouver sur AWS (session 3)
 
 ```bash

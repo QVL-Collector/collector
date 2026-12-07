@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Contrôle de l'observabilité (US-014, US-015, D09), rejouable sur k3d et sur EKS, après up-observabilite.sh et
 # up-flux.sh : points d'entrée ClusterIP, Grafana durci (admin/prom-operator refusé, anonyme et inscription coupés),
-# tableaux chargés, cibles relevées et séries présentes, règles chargées, comptes en lecture seule, IMDS ; sonde de
-# journaux (valeurs piégées masquées, audit rangé par les métadonnées Kubernetes) ; en option, alerte .ecartes
-# visible dans Grafana en moins de 2 min, et parcours d'un identifiant de corrélation.
+# tableaux chargés, cibles relevées et séries présentes, règles chargées, comptes en lecture seule, Grafana sans droit
+# Kubernetes ni jeton, IMDS ; sonde de journaux (valeurs piégées masquées, audit rangé par les métadonnées Kubernetes) ;
+# en option, alerte .ecartes visible dans Grafana en moins de 2 min, et parcours d'un identifiant de corrélation.
 #   ./controle-observabilite.sh --contexte CONTEXTE --valeurs aws|k3d [--ecartes] [--correlation UUID]
 # --ecartes : publie un message non conforme marqué (identité admin-canal) dans controle.demandes, attend que
 #             CanalMessageEcarte dépasse dans Grafana le nombre de messages relevé avant, sans purger la file.
@@ -154,7 +154,7 @@ controler_prometheus() {
 }
 
 controler_droits() {
-  local compte portee refus="" args
+  local compte portee refus="" args liaisons jetons
   for compte in observabilite:supervision-grafana observabilite:supervision-prometheus \
     observabilite:supervision-kube-state-metrics journaux:fluent-bit; do
     for portee in -A "-n $NS_OBS" "-n $NS_JOURNAUX"; do
@@ -167,6 +167,17 @@ controler_droits() {
     resultat ok MO9-lecture-seule "Grafana, Prometheus, kube-state-metrics, Fluent Bit : aucune lecture des Secrets (cluster, $NS_OBS, $NS_JOURNAUX)"
   else
     resultat ko MO9-lecture-seule "lecture des Secrets permise : $refus"
+  fi
+  liaisons="$(kc get rolebindings,clusterrolebindings -A -o json | jq -r --arg ns "$NS_OBS" '[.items[] | . as $l |
+    select(any(.subjects[]?; .kind == "ServiceAccount" and .name == "supervision-grafana" and (.namespace // $l.metadata.namespace) == $ns)) |
+    "\(.kind)/\(.metadata.name)"] | join(" ")')"
+  jetons="$(kc -n "$NS_OBS" get pods -l app.kubernetes.io/name=grafana -o json |
+    jq -r '[.items[] | select(.spec.automountServiceAccountToken != false or any(.spec.volumes[]?; .projected.sources[]?.serviceAccountToken) or
+      ([.spec.containers[].name, .spec.initContainers[]?.name] != ["grafana"])) | .metadata.name] | join(" ")')"
+  if [ -z "$liaisons" ] && [ -z "$jetons" ]; then
+    resultat ok MO9-grafana-sans-droits "Grafana : aucun Role ni ClusterRole lié, aucun jeton de compte de service monté, aucun sidecar"
+  else
+    resultat ko MO9-grafana-sans-droits "liaisons : ${liaisons:-aucune} ; pods avec jeton ou sidecar : ${jetons:-aucun}"
   fi
   args="$(kc -n "$NS_OBS" get deployment supervision-operator -o jsonpath='{.spec.template.spec.containers[0].args}')"
   if grep -q -- "--namespaces=$NS_OBS\"" <<<"$args"; then

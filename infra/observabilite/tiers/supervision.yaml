@@ -1,6 +1,8 @@
 # kube-prometheus-stack allégé (D09, option C) : Prometheus, Grafana, kube-state-metrics, opérateur.
 # Ni Alertmanager, ni node-exporter, ni règles ou tableaux par défaut : règles, relevés et tableaux du dépôt
 # (chart infra/observabilite). Services ClusterIP, Grafana par port-forward seulement (MO4).
+# Grafana sans sidecar ni droit Kubernetes : source Prometheus et tableaux provisionnés par fichiers montés ; la
+# ConfigMap tableaux-collector (JSON de infra/observabilite/tableaux) est posée par tools/up-observabilite.sh.
 fullnameOverride: supervision
 cleanPrometheusOperatorObjectNames: true
 
@@ -133,8 +135,11 @@ grafana:
     tag: 13.3.2-distroless-slim
     sha: 1725b68be6b62d7e81c8bee7829b26775b74126647c3d1b19029add4050cb8c5
   rbac:
-    namespaced: true
-    useExistingRole: supervision-grafana-configmaps
+    create: false
+  serviceAccount:
+    autoMount: false
+    automountServiceAccountToken: false
+  automountServiceAccountToken: false
   admin:
     existingSecret: grafana-admin
     userKey: admin-user
@@ -187,29 +192,33 @@ grafana:
     news:
       news_feed_enabled: false
   sidecar:
-    image:
-      sha: 52d311dcedd587421a236c4d6c621f05614c40a51386e955e0699dca97ec0880
-    resources:
-      requests: { cpu: 10m, memory: 64Mi }
-      limits: { memory: 128Mi }
-    securityContext:
-      allowPrivilegeEscalation: false
-      readOnlyRootFilesystem: true
-      capabilities: { drop: [ALL] }
-      seccompProfile: { type: RuntimeDefault }
     dashboards:
-      enabled: true
-      searchNamespace: observabilite
-      resource: configmap
-      label: grafana_dashboard
-      labelValue: "1"
-      folderAnnotation: grafana_folder
-      provider:
-        foldersFromFilesStructure: true
-        allowUiUpdates: false
+      enabled: false
     datasources:
-      enabled: true
-      searchNamespace: observabilite
-      resource: configmap
-      defaultDatasourceEnabled: true
-      uid: prometheus
+      enabled: false
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          type: prometheus
+          uid: prometheus
+          url: http://supervision-prometheus.observabilite:9090
+          access: proxy
+          isDefault: true
+          editable: false
+  dashboardsConfigMaps:
+    collector: tableaux-collector
+  dashboardProviders:
+    fournisseurs.yaml:
+      apiVersion: 1
+      providers:
+        - name: collector
+          orgId: 1
+          folder: Collector
+          type: file
+          disableDeletion: true
+          editable: false
+          allowUiUpdates: false
+          options:
+            path: /var/lib/grafana/dashboards/collector

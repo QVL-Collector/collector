@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Pile d'observabilité (D09 option C, US-014, US-015), appelée par up.sh avant up-flux.sh (CRD des relevés et des
 # règles avant les services) : namespaces et politiques réseau, mot de passe Grafana tiré à chaque appel (MO4),
-# kube-prometheus-stack allégé, Fluent Bit (CloudWatch Logs sur AWS, sortie standard sur k3d), puis relevés,
-# règles d'alerte et tableaux de bord du dépôt (chart infra/observabilite).
+# tableaux de bord du dépôt (ConfigMap montée en fichiers dans Grafana), kube-prometheus-stack allégé, Fluent Bit
+# (CloudWatch Logs sur AWS, sortie standard sur k3d), puis relevés et règles d'alerte (chart infra/observabilite).
 #   ./up-observabilite.sh --contexte CONTEXTE --valeurs aws|k3d
 
 set -euo pipefail
@@ -74,6 +74,12 @@ YAML
   journal "mot de passe administrateur de Grafana tiré pour cette session (Secret grafana-admin, hors valeurs Helm)"
 }
 
+poser_tableaux() {
+  kc -n "$NS_OBS" create configmap tableaux-collector --from-file="$(chemin_natif "$DOSSIER_OBS/tableaux")" \
+    --dry-run=client -o yaml | kc label --local -f - app.kubernetes.io/part-of=collector -o yaml | kc apply -f - >/dev/null
+  journal "$(find "$DOSSIER_OBS/tableaux" -name '*.json' | wc -l | tr -d ' ') tableaux de bord posés (ConfigMap tableaux-collector, montée en fichiers dans Grafana)"
+}
+
 installer_supervision() {
   hm upgrade --install supervision kube-prometheus-stack --repo "$DEPOT_PROMETHEUS" --version "$VERSION_SUPERVISION" \
     -n "$NS_OBS" -f "$(valeurs supervision.yaml)" --wait --timeout 10m >/dev/null ||
@@ -94,8 +100,8 @@ installer_journaux() {
 
 installer_releves() {
   hm upgrade --install observabilite "$(chemin_natif "$DOSSIER_OBS")" -n "$NS_OBS" --wait --timeout 3m >/dev/null ||
-    echec "relevés, règles et tableaux en échec"
-  journal "relevés (services, canal), règles d'alerte et $(find "$DOSSIER_OBS/tableaux" -name '*.json' | wc -l | tr -d ' ') tableaux de bord posés"
+    echec "relevés et règles en échec"
+  journal "relevés (services, canal) et règles d'alerte posés"
 }
 
 exiger_outils kubectl helm jq openssl base64
@@ -103,6 +109,7 @@ T0="$(maintenant)"
 exiger_groupes_journaux
 poser_namespaces
 poser_mot_de_passe_grafana
+poser_tableaux
 installer_supervision
 installer_journaux
 installer_releves

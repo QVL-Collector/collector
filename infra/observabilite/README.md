@@ -4,12 +4,12 @@ Option C de [D09](../../docs/decisions/D09-observabilite.md) : Prometheus et Gra
 
 | Fichier | Rôle |
 |---|---|
-| `tiers/supervision.yaml` | Valeurs de `kube-prometheus-stack` 94.5.0 (release `supervision`, namespace `observabilite`) : images épinglées par empreinte, rétention 12 h sur `emptyDir` de 2 Gio, relevé et évaluation toutes les 15 s, API d'administration fermée, kube-state-metrics sans collecteur de Secrets ni de ConfigMaps (MO9), Grafana sans anonyme, sans inscription, sans greffon, mot de passe lu dans le Secret `grafana-admin` (MO4) ; sidecars limités aux ConfigMaps du namespace `observabilite` (`Role supervision-grafana-configmaps`, aucune lecture de Secrets, MO9) ; opérateur limité au namespace `observabilite` (`--namespaces`) |
+| `tiers/supervision.yaml` | Valeurs de `kube-prometheus-stack` 94.5.0 (release `supervision`, namespace `observabilite`) : images épinglées par empreinte, rétention 12 h sur `emptyDir` de 2 Gio, relevé et évaluation toutes les 15 s, API d'administration fermée, kube-state-metrics sans collecteur de Secrets ni de ConfigMaps (MO9), Grafana sans anonyme, sans inscription, sans greffon, mot de passe lu dans le Secret `grafana-admin` (MO4) ; Grafana sans sidecar, sans aucun `Role` ni jeton de compte de service monté : source Prometheus et tableaux provisionnés par fichiers montés (MO9) ; opérateur limité au namespace `observabilite` (`--namespaces`) ; Prometheus `v3.17.0-rc.0`, version candidate validée par Martin (seule corrigée) : repasser en stable à la sortie de 3.17.0 |
 | `tiers/journaux.yaml` | Valeurs de `fluent-bit` 0.59.0 (release `journaux`, namespace `journaux`) : DaemonSet, namespaces de l'application seulement, `Mem_Buf_Limit` 5 Mo (MO8), métadonnées Kubernetes, masquage Lua, aiguillage de l'audit |
 | `tiers/journaux-aws.yaml`, `tiers/journaux-k3d.yaml` | Sorties : CloudWatch Logs (`/collector/app`, `/collector/audit`, groupes jamais créés par Fluent Bit) ou sortie standard |
 | `templates/releves.yaml` | `PodMonitor` des quatre services (port `metriques`, 9091) et du broker (15692 : `/metrics` et `/metrics/detailed` par file) |
 | `templates/alertes.yaml` | `PrometheusRule` : files `.ecartes`, mises à l'écart, outbox, file du Contrôle, alarme du broker, 5xx, p95, cibles injoignables, HPA au maximum, redémarrages, OOMKill |
-| `tableaux/*.json` | Tableaux Grafana versionnés, provisionnés par le sidecar (ConfigMap étiquetée `grafana_dashboard`) : Expérience utilisateur, Mise à l'échelle, Canal et outbox |
+| `tableaux/*.json` | Tableaux Grafana versionnés, posés par `up-observabilite.sh` dans la ConfigMap `tableaux-collector`, montée dans Grafana (dossier Collector, fournisseur de fichiers) : Expérience utilisateur, Mise à l'échelle, Canal et outbox |
 | `tests/alertes-test.yaml` | Tests `promtool` des règles, lancés par `bash tools/tests/alertes.sh` |
 | [../k8s/observabilite.yaml](../k8s/observabilite.yaml) | Namespaces, refus par défaut et flux autorisés, appliqués avant les charts |
 
@@ -57,7 +57,7 @@ kubectl --context <contexte> -n observabilite port-forward svc/supervision-grafa
 kubectl --context <contexte> -n observabilite get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d
 ```
 
-Utilisateur `admin`, mot de passe tiré à chaque `up-observabilite.sh` (Grafana redémarré, base `emptyDir`). Prometheus : `port-forward svc/supervision-prometheus 9090:9090`.
+Utilisateur `admin`, mot de passe tiré à chaque `up-observabilite.sh` (Grafana redémarré, base `emptyDir`, tableaux relus à chaque passage). Prometheus : `port-forward svc/supervision-prometheus 9090:9090`.
 
 ## Contrôles
 
@@ -71,4 +71,4 @@ bash tools/export-mesures.sh --contexte <contexte> --debut <AAAA-MM-JJTHH:MM:SSZ
 
 ## Empreinte
 
-Mesurée au repos sur k3d (`kubectl top`, 2026-12-07), à confirmer sur EKS : Prometheus 206 Mio, Grafana 314 Mio et ses deux sidecars 77 Mio chacun, kube-state-metrics 16 Mio, opérateur 18 Mio, Fluent Bit 6 Mio par nœud ; soit 4 pods plus un Fluent Bit par nœud (6 sur deux nœuds, D09). Demandes : ≈ 1,1 Gio. Grafana 13 dépasse 256 Mio au démarrage (OOMKill constaté) : limite à 512 Mio.
+Mesurée au repos sur k3d (`kubectl top`, 2026-12-07), à confirmer sur EKS : Prometheus 231 Mio, Grafana 379 Mio (sans sidecar), kube-state-metrics 15 Mio, opérateur 17 Mio, Fluent Bit 6 Mio par nœud ; soit 4 pods plus un Fluent Bit par nœud (6 sur deux nœuds, D09). Demandes : ≈ 1 Gio. Grafana 13 dépasse 256 Mio au démarrage (OOMKill constaté) : limite à 512 Mio.

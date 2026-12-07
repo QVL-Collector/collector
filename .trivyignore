@@ -1,6 +1,7 @@
 # Exceptions aux portes Trivy (dépendances, images, configuration en code).
 # Règles : docs/processus/devsecops.md § 3 ; format contrôlé par tools/ci/verifier-exceptions.sh.
-# Une entrée = ses champs en commentaire, sans ligne vide, puis « <identifiant> exp:AAAA-MM-JJ » (30 jours au plus).
+# Une entrée = ses champs en commentaire, sans ligne vide, puis une ligne « <identifiant> exp:AAAA-MM-JJ » (30 jours au plus)
+# par identifiant du même composant.
 # Validation : fonction Sécurité, puis Martin. Une exception échue refait échouer la CI.
 #
 # Exemple (non actif) :
@@ -38,3 +39,35 @@ KSV-0056 exp:2026-12-23
 # validation: Martin, 2026-12-07 ; revue Sécurité à l'audit J6
 # creee: 2026-12-07
 CVE-2026-102554 exp:2026-12-23
+
+# composant: infra/observabilite/tiers/journaux.yaml (image Fluent Bit 5.2.1, paquets Debian 13 libssl3t64 3.5.9-1~deb13u1 et libzstd1 1.5.7+dfsg-1)
+# justification: pas de correctif publié pour le composant ; 5.2.1 est la dernière version de Fluent Bit (chart fluent-bit 0.59.0, le dernier) et l'étiquette n'est pas reconstruite sur les paquets corrigés
+# mesure: aucune entrée réseau (refus par défaut dans journaux), sortie limitée au DNS et aux ports 443 et 6443, IMDS réservée aux pods étiquetés collector/acces-aws, /var/log/containers et /var/log/pods en lecture seule, système de fichiers racine en lecture seule, image remontée dès qu'une version reconstruite sort
+# validation: Martin, 2026-12-07 ; revue Sécurité à l'audit J6
+# creee: 2026-12-07
+CVE-2026-107494 exp:2026-12-23
+CVE-2026-124709 exp:2026-12-23
+CVE-2026-124851 exp:2026-12-23
+
+# composant: infra/observabilite/tiers/supervision.yaml (image Grafana 13.3.2-distroless-slim, bibliothèque github.com/openfga/openfga v1.18.3 embarquée dans usr/share/grafana/bin/grafana)
+# justification: pas de correctif publié pour le composant ; 13.3.2 est la dernière version de Grafana et aucune ne livre openfga 1.23.0
+# mesure: Grafana joignable par port-forward seulement (Service ClusterIP, aucun Ingress), anonyme, inscription et greffons coupés, mot de passe tiré à chaque up, aucun droit Kubernetes ni jeton de compte de service monté, image remontée dès qu'une version corrigée sort
+# validation: Martin, 2026-12-07 ; revue Sécurité à l'audit J6
+# creee: 2026-12-07
+CVE-2026-137181 exp:2026-12-23
+
+# composant: infra/observabilite/tiers/supervision.yaml (image kube-state-metrics v2.20.0, stdlib Go 1.26.6, golang.org/x/net v0.57.0, golang.org/x/text v0.40.0, golang.org/x/crypto v0.54.0, google.golang.org/grpc v1.79.3)
+# justification: pas de correctif publié pour le composant ; v2.20.0 est la dernière version de kube-state-metrics et n'est pas reconstruite sur les bibliothèques corrigées
+# mesure: Service ClusterIP joint par Prometheus seul (refus par défaut dans observabilite), compte en lecture seule sans collecteur de Secrets ni de ConfigMaps, système de fichiers en lecture seule, image remontée dès qu'une version corrigée sort
+# validation: Martin, 2026-12-07 ; revue Sécurité à l'audit J6
+# creee: 2026-12-07
+CVE-2026-111943 exp:2026-12-23
+CVE-2026-78667 exp:2026-12-23
+CVE-2026-78669 exp:2026-12-23
+CVE-2026-97031 exp:2026-12-23
+CVE-2026-78661 exp:2026-12-23
+CVE-2026-56851 exp:2026-12-23
+CVE-2026-56854 exp:2026-12-23
+CVE-2026-84304 exp:2026-12-23
+CVE-2026-84445 exp:2026-12-23
+GHSA-hrxh-6v49-42gf exp:2026-12-23

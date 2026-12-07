@@ -1,6 +1,6 @@
 # Namespaces de l'observabilité (D09, US-014, US-015), appliqués par tools/up-observabilite.sh avant les charts.
 # observabilite : Prometheus, Grafana, kube-state-metrics, opérateur ; PSS restricted ; aucune IMDS (MO1) ;
-# Grafana ne lit que les ConfigMaps de ce namespace (Role supervision-grafana-configmaps, aucun Secret, MO9).
+# Grafana sans aucun droit Kubernetes ni jeton monté (sources et tableaux en fichiers montés, MO9).
 # journaux : Fluent Bit seul ; PSS privileged, seule exception à restricted (hostPath /var/log en lecture, MS5) ;
 # IMDS et 443 sortant pour les seuls pods étiquetés collector/acces-aws (valeurs AWS, MO1, X16 étendu).
 apiVersion: v1
@@ -20,16 +20,6 @@ metadata:
     pod-security.kubernetes.io/enforce-version: latest
     pod-security.kubernetes.io/warn: baseline
     pod-security.kubernetes.io/warn-version: latest
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: supervision-grafana-configmaps
-  namespace: observabilite
-rules:
-  - apiGroups: [""]
-    resources: [configmaps]
-    verbs: [get, watch, list]
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

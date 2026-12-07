@@ -9,6 +9,7 @@
 #   # creee: AAAA-MM-JJ
 #   # renouvelee: AAAA-MM-JJ   (facultatif, un seul renouvellement, nouvelle justification)
 #   <IDENTIFIANT> exp:AAAA-MM-JJ
+#   <IDENTIFIANT> exp:AAAA-MM-JJ   (facultatif : autres identifiants du même composant, mêmes champs, sans ligne vide)
 # Échoue si un champ manque, si l'échéance dépasse 30 jours après la création (ou le renouvellement),
 # ou si une exception est échue. Écrit les compteurs I6 dans rapports/i6-exceptions.json.
 # AUJOURDHUI (AAAA-MM-JJ) remplace la date du jour pour les essais.
@@ -56,13 +57,13 @@ if [[ -f "$FICHIER" ]]; then
     done
     if [[ ! "$LIGNE" =~ exp:([0-9]{4}-[0-9]{2}-[0-9]{2}) ]]; then
       erreur "$N" "exception $ID : échéance exp:AAAA-MM-JJ manquante"
-      BLOC=(); continue
+      continue
     fi
     EXP="${BASH_REMATCH[1]}"
     DEPART="${BLOC[renouvelee]:-${BLOC[creee]:-}}"
     if ! jour "$EXP" > /dev/null || [[ -z "$DEPART" ]] || ! jour "$DEPART" > /dev/null; then
       erreur "$N" "exception $ID : date invalide (creee, renouvelee ou exp)"
-      BLOC=(); continue
+      continue
     fi
     if (( $(ecart_jours "$DEPART" "$EXP") > DUREE_MAX )); then
       erreur "$N" "exception $ID : échéance à plus de $DUREE_MAX jours de $DEPART"
@@ -78,7 +79,6 @@ if [[ -f "$FICHIER" ]]; then
       AGE="$(ecart_jours "${BLOC[creee]}" "$AUJOURDHUI")"
       (( AGE > AGE_MAX )) && AGE_MAX="$AGE"
     fi
-    BLOC=()
   done < "$FICHIER"
 fi
 
