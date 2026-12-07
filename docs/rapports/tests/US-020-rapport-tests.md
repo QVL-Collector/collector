@@ -8,7 +8,7 @@
 | Fonction | Test |
 | Périmètre | Back : Place de marché (dépôt, ré-encodage, S3, URL présignées, droits) et Contrôle (règles v4) ; Front : dépôt, aperçu, retrait, erreurs, rafraîchissement d'URL, accessibilité ; AC8 : partie vérifiable dans le code seulement |
 | Référentiel | AC de l'US, README de `services/place-de-marche` (§ Photos, variables `PHOTOS_*`, S3 local), contrat [`v1.openapi.yaml`](../../../contracts/api/place-de-marche/v1.openapi.yaml), README de `web` |
-| Verdict | **Conforme** : AC1 à AC7 et AC9 couverts et conformes ; aucune anomalie, lot 2 compris (route admin MD7, bornes de configuration, orientation EXIF, journal d'objet orphelin, limites front configurables, photo de l'examen admin). AC8 reporté à l'inventaire après déploiement (DevOps/AWS), partie code conforme. Une clarification ouverte |
+| Verdict | **Conforme** : AC1 à AC7 et AC9 couverts et conformes ; aucune anomalie, lot 2 compris (route admin MD7, bornes de configuration, orientation EXIF, journal d'objet orphelin, limites front configurables, photo de l'examen admin). AC8 reporté à l'inventaire après déploiement (DevOps/AWS), partie code conforme. Aucune clarification ouverte |
 
 ## 1. Livrables de test
 
@@ -275,7 +275,7 @@ Aucune.
 
 | N° | Sujet | Constat | Question |
 |---|---|---|---|
-| C1 | AC2, « règles v2 » | L'US cite « règles v2 » ; les règles en vigueur avant US-020 étaient en v3 (US-019) ; le Contrôle publie désormais la version 4 (README de la Place de marché). | Confirmer que « v2 » dans l'AC signifie « version suivante » et que la v4 est attendue. Tests alignés sur v4. |
+| C1 | AC2, « règles v2 » | L'US cite « règles v2 » ; les règles en vigueur avant US-020 étaient en v3 (US-019) ; le Contrôle publie désormais la version 4 (README de la Place de marché). | **Close** : v4 confirmée par Martin le 2026-12-07, AC2 corrigé dans l’US. |
 | C2 | AC8, « `img-src` limité au bucket » | **Close** : acceptée par la revue (`blob:` nécessaire à l'aperçu, hôte exact du bucket posé au déploiement, documenté dans `web/README.md`). Reste à constater dans l'inventaire AC8. | — |
 
 ## 7. Observations (hors AC)

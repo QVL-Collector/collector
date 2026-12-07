@@ -23,7 +23,7 @@ En tant que vendeur, je veux joindre des photos à mon article, afin que les ach
 ### Fonctionnels
 
 - **AC1** — Given un brouillon, When le vendeur dépose une photo JPEG ou PNG sous la taille maximale, Then elle est ré-encodée, stockée dans le bucket privé sous un nom généré par le serveur et affichée dans son espace.
-- **AC2** — Given un article sans photo, When il est contrôlé, Then il est « refusé » avec le motif « annonce incomplète » (critère photo ajouté à la complétude, règles v2, contrat v1 inchangé).
+- **AC2** — Given un article sans photo, When il est contrôlé, Then il est « refusé » avec le motif « annonce incomplète » (critère photo ajouté à la complétude, règles v4 — version qui suit la v3 d’US-019, tranché par Martin le 2026-12-07 —, contrat v1 inchangé).
 - **AC3** — Given une photo de test portant des coordonnées GPS fictives, When l'article est publié, Then la photo servie ne contient plus aucune métadonnée de localisation.
 - **AC4** — Given un article publié, When un visiteur affiche sa fiche, Then ses photos sont servies par une URL présignée de courte durée.
 

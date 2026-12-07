@@ -112,4 +112,4 @@ Aucune.
 
 Vérifications après corrections : `go build`, `go vet`, `gofmt`, `golangci-lint` (place-de-marche, controle) sans remarque ; `tsc`, `eslint`, `prettier` propres ; `go test` place-de-marche (bancs Docker compris) et controle verts ; Playwright 74 et 145 verts.
 
-Reste ouvert : C1 du rapport de tests (règles « v2 » dans l'US, v4 dans le code), soumis à Martin ; AC8 après déploiement (session AWS 3).
+Reste ouvert : AC8 après déploiement (session AWS 3).
