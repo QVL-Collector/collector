@@ -34,16 +34,22 @@ service:
   type: ClusterIP
 
 daemonSetVolumes:
-  - name: varlog
+  - name: conteneurs
     hostPath:
-      path: /var/log
+      path: /var/log/containers
+  - name: pods
+    hostPath:
+      path: /var/log/pods
   - name: etat
     emptyDir:
       sizeLimit: 64Mi
 
 daemonSetVolumeMounts:
-  - name: varlog
-    mountPath: /var/log
+  - name: conteneurs
+    mountPath: /var/log/containers
+    readOnly: true
+  - name: pods
+    mountPath: /var/log/pods
     readOnly: true
   - name: etat
     mountPath: /var/fluent-bit/state
@@ -59,11 +65,32 @@ luaScripts:
       { "([Xx]%-[Aa][Mm][Zz]%-[Ss][Ii][Gg][Nn][Aa][Tt][Uu][Rr][Ee]=)[^&%s\"]+", "%1" .. MASQUE },
       { "([Xx]%-[Aa][Mm][Zz]%-[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll]=)[^&%s\"]+", "%1" .. MASQUE },
       { "([Xx]%-[Aa][Mm][Zz]%-[Ss][Ee][Cc][Uu][Rr][Ii][Tt][Yy]%-[Tt][Oo][Kk][Ee][Nn]=)[^&%s\"]+", "%1" .. MASQUE },
-      { "([Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]=)[^&%s\"]+", "%1" .. MASQUE },
-      { "([Ss][Ee][Cc][Rr][Ee][Tt]=)[^&%s\"]+", "%1" .. MASQUE },
-      { "([Tt][Oo][Kk][Ee][Nn]=)[^&%s\"]+", "%1" .. MASQUE },
       { "[%w%._%%%+%-]+@[%w%-]+%.[%w%.%-]*%a%a", MASQUE },
     }
+    local CLES = { "password", "passwd", "secret", "token", "authorization", "credential", "cookie" }
+
+    local function sans_casse(mot)
+      return (string.gsub(mot, "%a", function(c) return "[" .. string.upper(c) .. string.lower(c) .. "]" end))
+    end
+
+    for _, cle in ipairs(CLES) do
+      local c = sans_casse(cle)
+      table.insert(motifs, { "(\"[%w_%-]*" .. c .. "[%w_%-]*\"%s*:%s*\")[^\"]*", "%1" .. MASQUE })
+      table.insert(motifs, { "(" .. c .. "[%w_%-]*%s*[:=]%s*)[^&%s\",}]+", "%1" .. MASQUE })
+    end
+
+    local function cle_sensible(cle)
+      if type(cle) ~= "string" then
+        return false
+      end
+      local minuscule = string.lower(cle)
+      for _, c in ipairs(CLES) do
+        if string.find(minuscule, c, 1, true) then
+          return true
+        end
+      end
+      return false
+    end
 
     local function masquer(valeur)
       if type(valeur) == "string" then
@@ -74,7 +101,7 @@ luaScripts:
       end
       if type(valeur) == "table" then
         for cle, v in pairs(valeur) do
-          valeur[cle] = masquer(v)
+          valeur[cle] = cle_sensible(cle) and MASQUE or masquer(v)
         end
       end
       return valeur

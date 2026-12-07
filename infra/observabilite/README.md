@@ -4,7 +4,7 @@ Option C de [D09](../../docs/decisions/D09-observabilite.md) : Prometheus et Gra
 
 | Fichier | Rôle |
 |---|---|
-| `tiers/supervision.yaml` | Valeurs de `kube-prometheus-stack` 94.5.0 (release `supervision`, namespace `observabilite`) : images épinglées par empreinte, rétention 12 h sur `emptyDir` de 2 Gio, relevé et évaluation toutes les 15 s, API d'administration fermée, kube-state-metrics sans collecteur de Secrets ni de ConfigMaps (MO9), Grafana sans anonyme, sans inscription, sans greffon, mot de passe lu dans le Secret `grafana-admin` (MO4) |
+| `tiers/supervision.yaml` | Valeurs de `kube-prometheus-stack` 94.5.0 (release `supervision`, namespace `observabilite`) : images épinglées par empreinte, rétention 12 h sur `emptyDir` de 2 Gio, relevé et évaluation toutes les 15 s, API d'administration fermée, kube-state-metrics sans collecteur de Secrets ni de ConfigMaps (MO9), Grafana sans anonyme, sans inscription, sans greffon, mot de passe lu dans le Secret `grafana-admin` (MO4) ; sidecars limités aux ConfigMaps du namespace `observabilite` (`Role supervision-grafana-configmaps`, aucune lecture de Secrets, MO9) ; opérateur limité au namespace `observabilite` (`--namespaces`) |
 | `tiers/journaux.yaml` | Valeurs de `fluent-bit` 0.59.0 (release `journaux`, namespace `journaux`) : DaemonSet, namespaces de l'application seulement, `Mem_Buf_Limit` 5 Mo (MO8), métadonnées Kubernetes, masquage Lua, aiguillage de l'audit |
 | `tiers/journaux-aws.yaml`, `tiers/journaux-k3d.yaml` | Sorties : CloudWatch Logs (`/collector/app`, `/collector/audit`, groupes jamais créés par Fluent Bit) ou sortie standard |
 | `templates/releves.yaml` | `PodMonitor` des quatre services (port `metriques`, 9091) et du broker (15692 : `/metrics` et `/metrics/detailed` par file) |
@@ -25,10 +25,12 @@ Option C de [D09](../../docs/decisions/D09-observabilite.md) : Prometheus et Gra
 ```
 
 - **Origine de l'audit (MO2, AC6)** : le contenu de la ligne est rangé sous `journal`, jamais à la racine ; `kubernetes`, `origine`, `classe` et `groupe` sont posés par Fluent Bit après lecture du fichier du nœud. Le flux CloudWatch est nommé `<namespace>.<pod>` par les métadonnées : un pod de la Place de marché qui écrit `"service":"transactions","audit":true` est rangé sous `place-de-marche.<pod>`.
-- **Masquage (MO3, AC5)** : valeur remplacée par `[masqué]`, dans toute chaîne de l'enregistrement : JWT, `Bearer`/`Basic`, `X-Amz-Signature`, `X-Amz-Credential`, `X-Amz-Security-Token`, `password=`, `secret=`, `token=`, mot de passe d'une URL de connexion, adresse email. Couvre ce que le gestionnaire `slog` ne voit pas : `panic`, texte brut, Keycloak, RabbitMQ.
+- **Masquage (MO3, AC5)** : valeur remplacée par `[masqué]`, dans toute chaîne de l'enregistrement : JWT, `Bearer`/`Basic`, `X-Amz-Signature`, `X-Amz-Credential`, `X-Amz-Security-Token`, mot de passe d'une URL de connexion, adresse email ; pour les clés `password`, `passwd`, `secret`, `token`, `authorization`, `credential`, `cookie` (insensible à la casse, clés composées comprises) : formes `clé=valeur`, `Clé: valeur` (structure Go imprimée par `%+v`), `"clé":"valeur"` (JSON dans un texte), et tout champ JSON dont la clé est sensible, à toute profondeur. Testé hors cluster par `bash tools/tests/masquage-journaux.sh`. Couvre ce que le gestionnaire `slog` ne voit pas : `panic`, texte brut, Keycloak, RabbitMQ.
 - **IAM** : rôle du nœud `LabRole` par l'IMDSv2 (limite de sauts 2). Ni IRSA ni Pod Identity dans le lab (création de rôle interdite, D09) ; cible V1 : rôle dédié limité à `logs:CreateLogStream`, `logs:PutLogEvents` et `logs:DescribeLogStreams` sur les deux groupes, refus de `logs:Delete*` (MO10). Fluent Bit est le seul pod de la pile à joindre l'IMDS (étiquette `collector/acces-aws`, exception admise par `tools/sortie-sans-imds.jq`, MO1).
 - **Requêtes enregistrées** dans Logs Insights (`infra/persistant/journaux.tf`) : parcours par identifiant de corrélation, décisions d'audit, messages écartés.
-- **Exception PSS** : `journaux` est en `privileged` (hostPath `/var/log` en lecture seule, interdit par `baseline`) ; Fluent Bit tourne en root pour lire les fichiers du runtime, sans capacité, système de fichiers en lecture seule.
+- **Exception PSS** : `journaux` est en `privileged` (hostPath `/var/log/containers` et `/var/log/pods` seuls, en lecture seule, interdit par `baseline`) ; Fluent Bit tourne en root pour lire les fichiers du runtime, sans capacité, système de fichiers en lecture seule.
+
+- **Limite connue** : la base de positions `tail.db` est sur un `emptyDir`. Après un redémarrage du pod Fluent Bit (OOMKill, mise à jour), la lecture reprend en fin de fichier : les lignes écrites pendant l'arrêt ne sont pas collectées. Accepté pour le POC ; une collecte d'audit complète demanderait `Read_from_Head On` et une base sur un `hostPath` dédié.
 
 ## Métriques (US-015)
 
@@ -40,10 +42,11 @@ Option C de [D09](../../docs/decisions/D09-observabilite.md) : Prometheus et Gra
 |---|---|---|
 | `CanalMessageEcarte` | messages d'une file `*.ecartes` > 0 | ≤ 30 s après le relevé |
 | `CanalMiseALEcartParConsommateur` | `increase(canal_messages_ecartes_total[2m]) > 0` | ≤ 30 s |
-| `OutboxNonPubliee` | `max(outbox_plus_ancien_non_publie_age_seconds) > 60` pendant 30 s | ≈ 1 min 45 après le blocage |
+| `OutboxNonPubliee` | `max(outbox_plus_ancien_non_publie_age_seconds) > 45` pendant 30 s | 1 min 30 au test, 1 min 45 au pire (relevé et évaluation toutes les 15 s), sous les 2 min de l'AC3 |
 | `OutboxReleveAbsent` | relevé de l'outbox absent pendant 2 min | 2 min |
 | `FileControleEnRetard` | `controle.demandes` prêts > 20 pendant 5 min | 5 min |
-| `BrokerEnAlarme`, `TauxErreurs5xx` (> 1 %), `LatenceP95Elevee` (> 500 ms), `CibleDeReleveInjoignable`, `HpaAuMaximum`, `ConteneurRedemarre`, `ConteneurOOMKill` | voir `templates/alertes.yaml` | |
+| `BrokerEnAlarme`, `TauxErreurs5xx` (> 1 %), `LatenceP95Elevee` (> 500 ms), `CibleDeReleveInjoignable`, `HpaAuMaximum`, `ConteneurRedemarre` | voir `templates/alertes.yaml` | |
+| `ConteneurOOMKill` | dernière terminaison `OOMKilled` **et** redémarrage dans les 10 dernières minutes | retombe 10 min après le dernier redémarrage |
 
 Les alertes sont visibles dans Grafana (Alerting, règles gérées par la source Prometheus, et panneau « Alertes actives » des tableaux) ; aucune notification externe (hors POC).
 
@@ -60,6 +63,7 @@ Utilisateur `admin`, mot de passe tiré à chaque `up-observabilite.sh` (Grafana
 
 ```bash
 bash tools/tests/alertes.sh
+bash tools/tests/masquage-journaux.sh
 helm lint infra/observabilite
 bash tools/controle-observabilite.sh --contexte <contexte> --valeurs aws|k3d [--ecartes] [--correlation <uuid>]
 bash tools/export-mesures.sh --contexte <contexte> --debut <AAAA-MM-JJTHH:MM:SSZ> [--fin ...]

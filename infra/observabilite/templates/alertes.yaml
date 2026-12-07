@@ -96,8 +96,10 @@ spec:
             summary: "Redémarrage de {{`{{ $labels.namespace }}`}}/{{`{{ $labels.container }}`}}"
             description: "Au moins un redémarrage dans les 10 dernières minutes."
         - alert: ConteneurOOMKill
-          expr: max by (namespace, pod, container) (kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}) == 1
+          expr: |
+            (max by (namespace, pod, container) (kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}) == 1)
+              and on (namespace, pod, container) (increase(kube_pod_container_status_restarts_total[10m]) > 0)
           labels: { severite: critique }
           annotations:
             summary: "OOMKill de {{`{{ $labels.namespace }}`}}/{{`{{ $labels.container }}`}}"
-            description: "Dernière terminaison par manque de mémoire (Keycloak, RabbitMQ : D06, D05)."
+            description: "Redémarrage dans les 10 dernières minutes après une terminaison par manque de mémoire (Keycloak, RabbitMQ : D06, D05)."

@@ -167,6 +167,36 @@ Empreinte mesurée au repos (k3d, `kubectl top`) : Prometheus 206 Mio, Grafana 3
 | `bash tools/tests/*.sh` | Tous verts (dont `alertes.sh`, nouveau) |
 | `trivy.sh config infra infra` | 0 bloquant |
 
+### Retours de revue (2026-12-07)
+
+Rejoué sur un k3d dédié `k3d-collector-us014` (k3s 1.35.5, 1 serveur, 2 agents), application par `up-flux.sh --sans-flux --images-locales`, images construites depuis `main` (`23555c8`, PR #57 fusionnée) ; cluster supprimé ensuite. `controle-observabilite.sh --valeurs k3d --ecartes` : **16 contrôles verts sur 16**.
+
+| Point | Contrôle | Réel | Statut |
+|---|---|---|---|
+| Bloquante 1 | `helm template` de `supervision.yaml` | Aucun `ClusterRole` Grafana ; `RoleBinding supervision-grafana` vers `Role supervision-grafana-configmaps` (`observabilite`, `configmaps` seules, posé par `infra/k8s/observabilite.yaml`) ; sidecars `RESOURCE=configmap`, `NAMESPACE=observabilite` | OK |
+| Bloquante 1 | `MO9-lecture-seule` : `can-i list secrets` (cluster, `observabilite`, `journaux`) pour Grafana, Prometheus, kube-state-metrics, Fluent Bit | `no` partout ; tableaux et source toujours chargés | OK local |
+| Bloquante 1 | `MO10-operateur` | Opérateur lancé avec `--namespaces=observabilite` ; son `ClusterRole` (chart non paramétrable) garde les Secrets : écart inscrit dans D09 (MO10) | OK local, écart écrit |
+| Bloquante 2 | Requête de `controler_montages` sur k3d | Avant : `ko` (`grafana-admin`, `prometheus-supervision`, `prometheus-supervision-tls-assets-0`, `prometheus-supervision-web-config`) ; après ajout à `secrets-autorises.txt` : `ok` | OK local |
+| Mineure 3 | promtool : outbox bloquée, seuil 45 s | `OutboxNonPubliee` active à 1 min 30 (pire cas réel ≈ 1 min 45 < 2 min) | OK |
+| Mineure 4 | promtool : OOMKill suivi d'un redémarrage | Active à 5 min, retombée à 15 min (fenêtre de 10 min) | OK |
+| Mineure 5 | `US-015-AC3-ecartes` : nombre de messages relevé avant, alerte attendue au-dessus, aucune purge | 0 → 1 message en 38 s ; seul le message de sonde (marqué) retiré, file non purgée si elle contenait déjà des messages | OK local |
+| Mineure 6 | `tools/ci/changements.sh` | `infra/observabilite/**` et `infra/k8s/**` déclenchent `outillage` (promtool, masquage, `helm lint infra/observabilite` ajouté au job) | OK |
+
+Empreinte au repos (k3d) : Grafana 13.3.2 `distroless-slim` 368 Mio (limite 512 Mio, aucun redémarrage), Prometheus 3.17.0-rc.0 235 Mio.
+
+Analyse Trivy des images tierces de la supervision (`tools/ci/trivy.sh image`, Trivy 0.76.1 de `tools/ci/outils.yml`, critère de `controler_analyses` : critique ou élevée corrigeable, secrets ; images relevées sur les pods du k3d) :
+
+| Image | Avant | Après | Détail des bloquants restants |
+|---|---|---|---|
+| Grafana `13.3.2-distroless` → `13.3.2-distroless-slim@sha256:1725b68b…` | 16 | **1** | CVE-2026-137181, `github.com/openfga/openfga` v1.18.3 dans `usr/share/grafana/bin/grafana`, corrigé en 1.23.0. La variante `slim` retire les greffons embarqués (15 constats) ; 13.3.2 est la dernière version publiée, aucune ne corrige openfga |
+| Prometheus `v3.16.0-distroless` → `v3.17.0-rc.0-distroless@sha256:1994924c…` | 2 | **0** | Seule version corrigeant `golang.org/x/net` (CVE-2026-78661) : **version candidate**, pas de 3.16.x corrigée |
+| k8s-sidecar `2.14.3@sha256:52d311dc…` | 12 | **12** | CVE-2026-107494, CVE-2026-124709 (`libssl3`, `libcrypto3` 3.5.9-r0), CVE-2026-140044 (`busybox`, `busybox-binsh`, `ssl_client` 1.37.0-r31), CVE-2025-47273 (`setuptools` 70.3.0), CVE-2026-114613 et GHSA-6v7p-g79w-8964 (`msgpack` 1.1.2), CVE-2026-97687 et CVE-2026-97689 (`urllib3` 2.7.0) ; 2.14.3 est la dernière version |
+| kube-state-metrics `v2.20.0@sha256:42cfe372…` | 11 | **11** | `stdlib` Go 1.26.6 (CVE-2026-111943, CVE-2026-78667, CVE-2026-78669, CVE-2026-97031), `golang.org/x/net` v0.57.0 (CVE-2026-78661, CVE-2026-78669), `golang.org/x/text` v0.40.0 (CVE-2026-56851), `golang.org/x/crypto` v0.54.0 (CVE-2026-56854), `google.golang.org/grpc` v1.79.3 (CVE-2026-84304, CVE-2026-84445, GHSA-hrxh-6v49-42gf) ; v2.20.0 est la dernière version |
+| prometheus-operator `v0.95.2@sha256:7986c2af…` | 0 | 0 | |
+| prometheus-config-reloader `v0.95.2@sha256:cc74dded…` | 0 | 0 | |
+
+Charts déjà à leur dernière version (`kube-prometheus-stack` 94.5.0, `fluent-bit` 0.59.0). Aucune exception posée dans `.trivyignore` : tant que Grafana, k8s-sidecar, kube-state-metrics et Fluent Bit (rapport US-014) restent bloquants, `controler_analyses` (X20) reste rouge sur AWS et `up.sh` refuse l'ouverture de l'ALB. Décision attendue de Martin.
+
 ### À prouver sur AWS (session 3)
 
 ```bash

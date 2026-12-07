@@ -53,13 +53,13 @@ tests:
       - eval_time: 1m
         alertname: OutboxNonPubliee
         exp_alerts: []
-      - eval_time: 1m45s
+      - eval_time: 1m30s
         alertname: OutboxNonPubliee
         exp_alerts:
           - exp_labels: { severite: critique, exigence: ES-31 }
             exp_annotations:
-              summary: "Outbox non publiée depuis 1m 45s"
-              description: "La plus ancienne ligne de l'outbox attend depuis plus de 60 s : broker injoignable ou relais bloqué (D05 MC8)."
+              summary: "Outbox non publiée depuis 1m 30s"
+              description: "La plus ancienne ligne de l'outbox attend depuis plus de 45 s : broker injoignable ou relais bloqué (D05 MC8)."
 
   - name: outbox publiée normalement
     interval: 15s
@@ -72,4 +72,23 @@ tests:
         exp_alerts: []
       - eval_time: 2m45s
         alertname: OutboxReleveAbsent
+        exp_alerts: []
+
+  - name: OOMKill suivi d'un redémarrage récent
+    interval: 1m
+    input_series:
+      - series: 'kube_pod_container_status_last_terminated_reason{namespace="observabilite", pod="g", container="grafana", reason="OOMKilled"}'
+        values: '1x20'
+      - series: 'kube_pod_container_status_restarts_total{namespace="observabilite", pod="g", container="grafana"}'
+        values: '0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ConteneurOOMKill
+        exp_alerts:
+          - exp_labels: { severite: critique, namespace: observabilite, pod: g, container: grafana }
+            exp_annotations:
+              summary: "OOMKill de observabilite/grafana"
+              description: "Redémarrage dans les 10 dernières minutes après une terminaison par manque de mémoire (Keycloak, RabbitMQ : D06, D05)."
+      - eval_time: 15m
+        alertname: ConteneurOOMKill
         exp_alerts: []

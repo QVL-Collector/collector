@@ -186,6 +186,24 @@ Le contrôle lance un pod éphémère `sonde-journaux` dans le namespace `contro
 | `trivy.sh config infra infra` | 0 bloquant | OK |
 | Empreinte Fluent Bit (k3d, repos) | 6 Mio et 4 à 5 m CPU par nœud | Mesuré |
 
+### Retours de revue (2026-12-07)
+
+Rejoué sur un k3d dédié `k3d-collector-us014` (k3s 1.35.5, 1 serveur, 2 agents), application par `up-flux.sh --sans-flux --images-locales`, images construites depuis `main` (`23555c8`, PR #57 fusionnée) ; cluster supprimé ensuite. `controle-observabilite.sh --valeurs k3d --ecartes` : **16 contrôles verts sur 16**.
+
+| Point | Scénario | Réel | Statut |
+|---|---|---|---|
+| Mineure 1 | `bash tools/tests/masquage-journaux.sh` (nouveau, hors cluster, Lua des valeurs dans l'image Fluent Bit épinglée) : `"password":"…"` et `"client_secret":"…"` dans un texte, `Password:…` et `Password: …` (structure Go), champs `journal.password`, `journal.client_secret`, `journal.entetes.Authorization`, `password=` d'URL | 9 valeurs piégées absentes, 19 cas verts, champs ordinaires conservés | OK |
+| Mineure 1 | Sonde k3d : 9 valeurs piégées (3 ajoutées : champ JSON `client_secret`, `{"password":"…"}` et `Password:…` dans un `panic` en texte brut) | `US-014-AC5-pieges` vert, aucune valeur retrouvée | OK local |
+| Suggestion 2 | `hostPath` limité à `/var/log/containers` et `/var/log/pods`, lecture seule | Collecte, aiguillage et origine verts | OK local |
+| MO9 | `kubectl auth can-i list secrets` (cluster, `observabilite`, `journaux`) pour Fluent Bit | `no` | OK |
+| X20 montages | Requête de `controler_montages` sur k3d | Fluent Bit ne monte aucun Secret | OK local |
+
+Analyse Trivy de l'image (`tools/ci/trivy.sh image`, Trivy 0.76.1 de `tools/ci/outils.yml`, critère de `controler_analyses` : critique ou élevée corrigeable, secrets) :
+
+| Image | Bloquants | Détail | Version corrigée |
+|---|---|---|---|
+| `cr.fluentbit.io/fluent/fluent-bit:5.2.1@sha256:8db4e4fc…` | 3 | CVE-2026-107494 et CVE-2026-124709 (`libssl3t64` 3.5.9-1~deb13u1, corrigé en 3.5.10-1~deb13u1), CVE-2026-124851 (`libzstd1` 1.5.7+dfsg-1, corrigé en 1.5.7+dfsg-1+deb13u1) | **Aucune** : 5.2.1 est la dernière version publiée (chart 0.59.0, le dernier), étiquette non reconstruite. Non résolu, en attente de décision ; aucune exception posée |
+
 ### À prouver sur AWS (session 3)
 
 ```bash

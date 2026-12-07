@@ -8,7 +8,7 @@ set -euo pipefail
 export MSYS_NO_PATHCONV=1
 
 RACINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && { pwd -W 2>/dev/null || pwd; })"
-PROMETHEUS_IMAGE="quay.io/prometheus/prometheus:v3.16.0-distroless@sha256:9764044e09eb2c9e1abdb12d0f0188d4efb7384b0262d3c080f0fc59045c89ba"
+PROMETHEUS_IMAGE="quay.io/prometheus/prometheus:v3.17.0-rc.0-distroless@sha256:1994924cbc1520c16283d2485383abacfe04b1a08b76b465919bfd74bd79e7ce"
 TRAVAIL="$(mktemp -d)"
 trap 'rm -rf "$TRAVAIL"' EXIT
 

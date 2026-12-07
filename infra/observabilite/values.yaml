@@ -7,7 +7,7 @@ canal:
   port: metriques
 
 alertes:
-  outboxAgeMaxS: 60
+  outboxAgeMaxS: 45
   fileControleMessagesPrets: 20
   latenceP95MaxS: 0.5
   tauxErreursMax: 0.01

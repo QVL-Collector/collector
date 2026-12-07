@@ -73,6 +73,8 @@ kube-state-metrics:
     capabilities: { drop: [ALL] }
 
 prometheusOperator:
+  namespaces:
+    releaseNamespace: true
   admissionWebhooks:
     enabled: false
     patch:
@@ -97,7 +99,8 @@ prometheus:
     selfMonitor: false
   prometheusSpec:
     image:
-      sha: 9764044e09eb2c9e1abdb12d0f0188d4efb7384b0262d3c080f0fc59045c89ba
+      tag: v3.17.0-rc.0-distroless
+      sha: 1994924cbc1520c16283d2485383abacfe04b1a08b76b465919bfd74bd79e7ce
     enableAdminAPI: false
     scrapeInterval: 15s
     evaluationInterval: 15s
@@ -127,7 +130,11 @@ grafana:
   testFramework:
     enabled: false
   image:
-    sha: d9425e704fa9dff189966b827fbc9b63befc5b443999c7b82193f1b1a73c74f7
+    tag: 13.3.2-distroless-slim
+    sha: 1725b68be6b62d7e81c8bee7829b26775b74126647c3d1b19029add4050cb8c5
+  rbac:
+    namespaced: true
+    useExistingRole: supervision-grafana-configmaps
   admin:
     existingSecret: grafana-admin
     userKey: admin-user
@@ -192,6 +199,8 @@ grafana:
       seccompProfile: { type: RuntimeDefault }
     dashboards:
       enabled: true
+      searchNamespace: observabilite
+      resource: configmap
       label: grafana_dashboard
       labelValue: "1"
       folderAnnotation: grafana_folder
@@ -200,5 +209,7 @@ grafana:
         allowUiUpdates: false
     datasources:
       enabled: true
+      searchNamespace: observabilite
+      resource: configmap
       defaultDatasourceEnabled: true
       uid: prometheus

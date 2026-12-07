@@ -5,8 +5,8 @@
 # journaux (valeurs piégées masquées, audit rangé par les métadonnées Kubernetes) ; en option, alerte .ecartes
 # visible dans Grafana en moins de 2 min, et parcours d'un identifiant de corrélation.
 #   ./controle-observabilite.sh --contexte CONTEXTE --valeurs aws|k3d [--ecartes] [--correlation UUID]
-# --ecartes : publie un message non conforme (identité admin-canal) dans controle.demandes, attend l'alerte
-#             CanalMessageEcarte dans Grafana, puis vide controle.demandes.ecartes.
+# --ecartes : publie un message non conforme marqué (identité admin-canal) dans controle.demandes, attend que
+#             CanalMessageEcarte dépasse dans Grafana le nombre de messages relevé avant, sans purger la file.
 # --correlation : journaux de l'identifiant, tous services confondus (Logs Insights sur AWS, Fluent Bit sur k3d).
 
 set -euo pipefail
@@ -54,6 +54,8 @@ FICHIER_CANAL="$DEPOT/infra/canal/.genere/mots-de-passe.env"
 KO=0
 PIDS=()
 MDP_GRAFANA=""
+MDP_CANAL=""
+FILE_ECARTES="controle.demandes.ecartes"
 
 kc() { kubectl --context "$CONTEXTE" --request-timeout=30s "$@"; }
 
@@ -152,11 +154,26 @@ controler_prometheus() {
 }
 
 controler_droits() {
-  local compte refus=""
-  for compte in observabilite:supervision-prometheus observabilite:supervision-kube-state-metrics journaux:fluent-bit; do
-    [ "$(kc auth can-i list secrets -A --as="system:serviceaccount:$compte" 2>/dev/null | tr -d '\r')" = no ] || refus+="$compte "
+  local compte portee refus="" args
+  for compte in observabilite:supervision-grafana observabilite:supervision-prometheus \
+    observabilite:supervision-kube-state-metrics journaux:fluent-bit; do
+    for portee in -A "-n $NS_OBS" "-n $NS_JOURNAUX"; do
+      # shellcheck disable=SC2086
+      [ "$(kc auth can-i list secrets $portee --as="system:serviceaccount:$compte" 2>/dev/null | tr -d '\r')" = no ] ||
+        refus+="$compte($portee) "
+    done
   done
-  if [ -z "$refus" ]; then resultat ok MO9-lecture-seule "Prometheus, kube-state-metrics, Fluent Bit : aucune lecture des Secrets"; else resultat ko MO9-lecture-seule "lecture des Secrets permise : $refus"; fi
+  if [ -z "$refus" ]; then
+    resultat ok MO9-lecture-seule "Grafana, Prometheus, kube-state-metrics, Fluent Bit : aucune lecture des Secrets (cluster, $NS_OBS, $NS_JOURNAUX)"
+  else
+    resultat ko MO9-lecture-seule "lecture des Secrets permise : $refus"
+  fi
+  args="$(kc -n "$NS_OBS" get deployment supervision-operator -o jsonpath='{.spec.template.spec.containers[0].args}')"
+  if grep -q -- "--namespaces=$NS_OBS\"" <<<"$args"; then
+    resultat ok MO10-operateur "opérateur limité au namespace $NS_OBS ; ClusterRole du chart avec Secrets : écart inscrit dans D09 (MO10)"
+  else
+    resultat ko MO10-operateur "opérateur non limité au namespace $NS_OBS"
+  fi
 }
 
 controler_imds() {
@@ -172,13 +189,16 @@ lignes_sonde() {
   printf '{"time":"%s","level":"WARN","msg":"sonde app Authorization: Bearer %s https://b.s3.amazonaws.com/p?X-Amz-Credential=%s&X-Amz-Signature=%s postgres://role:%s@base:5432/db contact %s@exemple.fr","service":"controle","event":"sonde.masquage","marqueur":"%s"}\n' \
     "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${PIEGES[0]}" "${PIEGES[1]}" "${PIEGES[2]}" "${PIEGES[3]}" "${PIEGES[4]}" "$MARQUEUR"
   printf 'sonde texte %s password=%s\n' "$MARQUEUR" "${PIEGES[5]}"
+  printf '{"time":"%s","level":"ERROR","msg":"sonde champ sensible","service":"controle","client_secret":"%s","marqueur":"%s"}\n' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${PIEGES[6]}" "$MARQUEUR"
+  printf 'panic sonde %s corps {"password":"%s"} config {Login:sonde Password:%s}\n' "$MARQUEUR" "${PIEGES[7]}" "${PIEGES[8]}"
 }
 
 lancer_sonde() {
   local p
   MARQUEUR="sonde-$(openssl rand -hex 6)"
   PIEGES=()
-  for p in 1 2 3 4 5 6; do PIEGES+=("piege$(openssl rand -hex 10)"); done
+  for p in 1 2 3 4 5 6 7 8 9; do PIEGES+=("piege$(openssl rand -hex 10)"); done
   kc -n controle create configmap sonde-journaux --from-literal=lignes="$(lignes_sonde)" --dry-run=client -o yaml | kc apply -f - >/dev/null
   kc apply -f - >/dev/null <<YAML
 apiVersion: v1
@@ -272,7 +292,7 @@ controler_journaux() {
       done
     fi
     if [ -z "$fuites" ] && grep -qF "[masqué]" <<<"$APP"; then
-      resultat ok US-014-AC5-pieges "6 valeurs piégées (Bearer, X-Amz-Credential, X-Amz-Signature, mot de passe d'URL, email, password=) absentes, masquées par Fluent Bit"
+      resultat ok US-014-AC5-pieges "${#PIEGES[@]} valeurs piégées (Bearer, X-Amz-Credential, X-Amz-Signature, mot de passe d'URL, email, password=, champ client_secret, \"password\":\"…\" et Password:… dans un texte) absentes, masquées par Fluent Bit"
     else
       resultat ko US-014-AC5-pieges "valeurs retrouvées : ${fuites:-aucune, mais aucun masquage observé}"
     fi
@@ -291,32 +311,58 @@ controler_retention() {
   fi
 }
 
+canal() { printf 'user = "admin-canal:%s"\n' "$MDP_CANAL" | curl -s -K - --max-time 10 "$@"; }
+
+messages_ecartes() {
+  canal "http://127.0.0.1:$PORT_CANAL/api/queues/collector/$FILE_ECARTES" | jq -r '.messages // empty'
+}
+
+retirer_message_sonde() {
+  local tete
+  [ "$(messages_ecartes)" = 1 ] || return 1
+  tete="$(canal -H 'Content-Type: application/json' -d '{"count":1,"ackmode":"ack_requeue_true","encoding":"auto"}' \
+    "http://127.0.0.1:$PORT_CANAL/api/queues/collector/$FILE_ECARTES/get" | jq -r '.[0].payload // empty')"
+  grep -qF "$1" <<<"$tete" || return 1
+  canal -o "$NUL" -H 'Content-Type: application/json' -d '{"count":1,"ackmode":"ack_requeue_false","encoding":"auto"}' \
+    "http://127.0.0.1:$PORT_CANAL/api/queues/collector/$FILE_ECARTES/get"
+}
+
 declencher_ecartes() {
-  local mdp debut limite etat="" duree
+  local avant marqueur debut limite valeur=0 duree
   [ "$ECARTES" -eq 1 ] || return 0
   [ -f "$FICHIER_CANAL" ] || echec "identifiants du canal absents ($FICHIER_CANAL)"
-  mdp="$(sed -n 's/^MDP_ADMIN_CANAL=//p' "$FICHIER_CANAL" | tr -d '\r')"
+  MDP_CANAL="$(sed -n 's/^MDP_ADMIN_CANAL=//p' "$FICHIER_CANAL" | tr -d '\r')"
   relayer canal svc/rabbitmq "$PORT_CANAL:15672" /
+  avant="$(messages_ecartes)"
+  if ! [[ "$avant" =~ ^[0-9]+$ ]]; then
+    resultat ko US-015-AC3-ecartes "file $FILE_ECARTES illisible"
+    MDP_CANAL=""
+    return 0
+  fi
+  marqueur="sonde-$(openssl rand -hex 6)"
   debut="$(maintenant)"
-  printf 'user = "admin-canal:%s"\n' "$mdp" | curl -s -o "$NUL" -K - --max-time 10 -H 'Content-Type: application/json' \
-    -d '{"properties":{"content_type":"application/json"},"routing_key":"v1","payload":"{\"sonde\":\"non conforme\"}","payload_encoding":"string"}' \
+  canal -o "$NUL" -H 'Content-Type: application/json' \
+    -d "$(jq -cn --arg m "$marqueur" '{properties: {content_type: "application/json"}, routing_key: "v1", payload: ({sonde: $m} | tojson), payload_encoding: "string"}')" \
     "http://127.0.0.1:$PORT_CANAL/api/exchanges/collector/controle.demandes/publish"
   limite=$((debut + 180))
   while [ "$(maintenant)" -lt "$limite" ]; do
-    etat="$(grafana '/api/datasources/proxy/uid/prometheus/api/v1/alerts' |
-      jq -r '[.data.alerts[] | select(.labels.alertname == "CanalMessageEcarte" and .state == "firing")] | length')"
-    [ "${etat:-0}" -gt 0 ] && break
+    valeur="$(grafana '/api/datasources/proxy/uid/prometheus/api/v1/alerts' | jq -r --arg f "$FILE_ECARTES" \
+      '[.data.alerts[] | select(.labels.alertname == "CanalMessageEcarte" and .labels.queue == $f and .state == "firing") | .value | tonumber | floor] | max // 0')"
+    [ "${valeur:-0}" -gt "$avant" ] && break
     sleep 5
   done
   duree=$(($(maintenant) - debut))
-  if [ "${etat:-0}" -gt 0 ] && [ "$duree" -le 120 ]; then
-    resultat ok US-015-AC3-ecartes "message écarté : CanalMessageEcarte active dans Grafana en $duree s (< 120 s)"
+  if [ "${valeur:-0}" -gt "$avant" ] && [ "$duree" -le 120 ]; then
+    resultat ok US-015-AC3-ecartes "message écarté : CanalMessageEcarte active dans Grafana, $avant → $valeur message(s) en $duree s (< 120 s)"
   else
-    resultat ko US-015-AC3-ecartes "alerte CanalMessageEcarte non active dans Grafana après $duree s"
+    resultat ko US-015-AC3-ecartes "CanalMessageEcarte pas au-dessus de $avant message(s) dans Grafana après $duree s"
   fi
-  printf 'user = "admin-canal:%s"\n' "$mdp" | curl -s -o "$NUL" -K - --max-time 10 -X DELETE \
-    "http://127.0.0.1:$PORT_CANAL/api/queues/collector/controle.demandes.ecartes/contents" || true
-  mdp=""
+  if [ "$avant" -eq 0 ] && retirer_message_sonde "$marqueur"; then
+    journal "message de sonde $marqueur retiré de $FILE_ECARTES, file laissée vide"
+  else
+    journal "$FILE_ECARTES non purgée : $avant message(s) présent(s) avant la sonde, message $marqueur laissé en file"
+  fi
+  MDP_CANAL=""
 }
 
 parcours() {
