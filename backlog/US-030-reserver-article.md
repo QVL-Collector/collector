@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E6 Réservation |
-| Statut | Livrée |
+| Statut | Livrée partiellement, AC AWS à prouver (AC7) |
 | Sprint | 3 (J5 bis) |
 | Engagement | Ferme |
 | Estimation | 5 points |
@@ -85,4 +85,4 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Validation Martin | 2026-11-16 |
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/45 |
 
-AC7 (route « réserver » absente de l'ALB, politique réseau) : non testé localement, preuve reportée à la session AWS ([rapport de test](../docs/rapports/tests/US-030-rapport-tests.md), « Hors périmètre »).
+AC7 (route « réserver » absente de l'ALB, politique réseau) : non testé localement, preuve reportée à la session AWS 2 du [sprint 3](sprints/sprint-3.md) ([rapport de test](../docs/rapports/tests/US-030-rapport-tests.md), « Hors périmètre »).

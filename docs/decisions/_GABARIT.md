@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | Proposée / Candidate (XPnn) / Décidée / Rejetée / Remplacée (par Dyy) |
+| Statut | Proposée / Candidate (XPnn) / Décidée / Confirmée (XPnn, date) / Rejetée / Remplacée (par Dyy) |
 | Date | AAAA-MM-JJ |
 | Décideur | Martin |
 | Dépend de | Dxx, … |

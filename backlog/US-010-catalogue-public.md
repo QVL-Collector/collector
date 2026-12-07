@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E3 Mise en vente contrôlée |
-| Statut | Livrée côté front ; AC3 et AC5 (API publique, déploiement) à prouver |
+| Statut | Livrée partiellement, AC AWS à prouver (AC3 et AC5 : API publique, déploiement) |
 | Sprint | 1 (J4) |
 | Engagement | Ferme |
 | Estimation | 3 points |

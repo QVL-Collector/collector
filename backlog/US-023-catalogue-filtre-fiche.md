@@ -73,3 +73,5 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Rapport de revue de code | [US-023-revue-code.md](../docs/rapports/revues/US-023-revue-code.md) |
 | Validation Martin | 2026-10-28 |
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/24 |
+
+AC2 (photos sur la fiche) : livrée sans photos, US-020 n'étant pas encore faite ([revue](../docs/rapports/revues/US-023-revue-code.md), « point à trancher »). Décision de Martin du 2026-12-07 : la partie photos d'AC2 est couverte par [US-020](US-020-photo-securisee.md) et rejouée à sa livraison ([PR #59](https://github.com/QVL-Collector/collector/pull/59)).

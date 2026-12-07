@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | Livrée |
+| Statut | Livrée partiellement, AC AWS à prouver (AC4, AC5) |
 | Sprint | 2 (J5) |
 | Engagement | Coupable (ordre de coupe S2 n° 1 : premier élément repoussé au sprint 3) |
 | Estimation | 2 points |
@@ -75,3 +75,5 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Rapport de revue de code | [US-027-revue-code.md](../docs/rapports/revues/US-027-revue-code.md) |
 | Validation Martin | 2026-11-06 |
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/35 |
+
+AC4 et AC5 (script curl derrière l'ALB) : preuve après déploiement, en session AWS 2 du [sprint 3](sprints/sprint-3.md) ; AC5 rejoué ensuite après chaque tir de la session 3.

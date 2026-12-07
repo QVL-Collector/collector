@@ -61,12 +61,14 @@ Mesures : MP8. Frontière : chaîne de livraison.
 
 Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 
-- [ ] Tous les AC sont couverts par des tests verts en CI (`ci-ok`) ou, avant l'existence de la CI, par une preuve tracée.
-- [ ] Revue de code faite, retours traités.
-- [ ] Martin a testé et prononcé « je valide la livraison de la feature ».
-- [ ] Documentation touchée à jour.
-- [ ] Statut, date de validation et liens des rapports renseignés ci-dessous.
-- [ ] Aucune donnée sensible ni credential ajouté au dépôt.
+Cochée le 2026-12-07 : revue a posteriori au J6, sur les preuves du Suivi ci-dessous.
+
+- [x] Tous les AC sont couverts par des tests verts en CI (`ci-ok`) ou, avant l'existence de la CI, par une preuve tracée.
+- [x] Revue de code faite, retours traités.
+- [x] Martin a testé et prononcé « je valide la livraison de la feature ».
+- [x] Documentation touchée à jour.
+- [x] Statut, date de validation et liens des rapports renseignés ci-dessous.
+- [x] Aucune donnée sensible ni credential ajouté au dépôt.
 
 ## Suivi
 

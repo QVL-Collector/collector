@@ -5,7 +5,7 @@ Processus et cérémonies : [developpement.md](../../docs/processus/developpemen
 | Champ | Valeur |
 |---|---|
 | Jalon | J5 bis |
-| Dates | Prévues : 2026-11-15 → 2026-11-17. Observée : premier merge le 2026-11-13 ; date de fin à fixer par Martin (avant J6) |
+| Dates | 2026-11-13 (premier merge) → 2026-12-10 (J6, fin fixée par Martin le 2026-12-07). Prévues au plan : 2026-11-15 → 2026-11-17 |
 | Statut | En cours |
 
 ## Objectif
@@ -24,7 +24,7 @@ Statuts au 2026-11-20.
 
 | US | Titre | Fonction(s) | Engagement | Statut | Dépend de | PR |
 |---|---|---|---|---|---|---|
-| [US-030](../US-030-reserver-article.md) | Réserver un article publié | Back, Front, DevOps | Ferme | Livrée (AC7 à prouver sur AWS) | US-006, US-008, US-010 | [#45](https://github.com/QVL-Collector/collector/pull/45) |
+| [US-030](../US-030-reserver-article.md) | Réserver un article publié | Back, Front, DevOps | Ferme | Livrée partiellement, AC AWS à prouver (AC7, session 2) | US-006, US-008, US-010 | [#45](https://github.com/QVL-Collector/collector/pull/45) |
 | [US-031](../US-031-garanties-reservation.md) | Garantir qu'un objet unique n'est réservé qu'une fois | Back | Ferme | Livrée | US-030 | [#46](https://github.com/QVL-Collector/collector/pull/46) |
 | [US-028](../US-028-notification-vendeur.md) | Être notifié de la décision de publication | Back, Front, DevOps | Ferme | Livrée | US-011, US-013, US-025 | [#37](https://github.com/QVL-Collector/collector/pull/37) |
 | [US-029](../US-029-reprise-interactions.md) | Aucune notification perdue quand Interactions est arrêté | Back, DevOps | Ferme | Livrée | US-028 | [#38](https://github.com/QVL-Collector/collector/pull/38) |
@@ -39,9 +39,9 @@ Statuts au 2026-11-20.
 | [US-005](../US-005-garde-fous-cout.md) | Garde-fous de coût | 1 | À faire | 2 | — |
 | [US-006](../US-006-cloisonnement-cluster.md) | Cloisonnement du cluster | 1 | À faire | 2 | — |
 | [US-007](../US-007-livraison-images-signees-flux.md) | Livraison continue : images signées et Flux | 1 | À faire | 2 | — |
-| [US-008](../US-008-connexion-keycloak.md) | Se connecter par le serveur d'autorisation : AC d'environnement | 1 | Livrée côté front ; AC3, AC6 à AC9 à prouver | 2 | [#15](https://github.com/QVL-Collector/collector/pull/15) |
+| [US-008](../US-008-connexion-keycloak.md) | Se connecter par le serveur d'autorisation : AC d'environnement | 1 | Livrée partiellement, AC AWS à prouver (AC3, AC6 à AC9) | 2 | [#15](https://github.com/QVL-Collector/collector/pull/15) |
 | [US-009](../US-009-brouillon-article-vendeur.md) | Créer et modifier un brouillon d'article : AC d'environnement | 1 | Livrée côté back ; AC5, AC10, AC11 à faire | 2 (AC10) | [#14](https://github.com/QVL-Collector/collector/pull/14) |
-| [US-010](../US-010-catalogue-public.md) | Consulter le catalogue public : AC d'environnement | 1 | Livrée côté front ; AC3, AC5 à prouver | 2 | [#6](https://github.com/QVL-Collector/collector/pull/6) |
+| [US-010](../US-010-catalogue-public.md) | Consulter le catalogue public : AC d'environnement | 1 | Livrée partiellement, AC AWS à prouver (AC3, AC5) | 2 | [#6](https://github.com/QVL-Collector/collector/pull/6) |
 | [US-014](../US-014-journaux-centralises.md) | Journaux centralisés et corrélés (partie DevOps) | 1 | À faire | 3 | — |
 | [US-015](../US-015-metriques-tableaux-de-bord.md) | Métriques et tableaux de bord | 2 | À faire | 3 | — |
 | [US-016](../US-016-montee-en-charge-catalogue.md) | Absorber un pic de visiteurs sur le catalogue | 2 | À faire | 3 | — |
@@ -56,12 +56,12 @@ Session de 4 h au plus (Learner Lab), `down.sh` terminé avant « End Lab ». Jo
 | Session | Date | Contenu | Résultat |
 |---|---|---|---|
 | 1 | 2026-11-20 | US-004 : `bootstrap.sh`, premier `up` (HTTPS 200 en 16 min), contrôle après déploiement, `down` (9 min, inventaire vide) | Faite : 58 min, ≈ 0,33 $ ; AC9 rouge (image nginx provisoire) |
-| 2 | À fixer | **US-004 fin** (seconde mesure d'AC2 et AC4, AC9 avec l'image de la CI) ; **US-005** ; **US-006** ; **US-007** ; **AC AWS d'US-008, US-009 et US-010** (realm importé à chaque `up`, X17 étendu à Keycloak, en-têtes servis par nginx, Job d'amorçage et rôles de la base, jeu de démonstration et temps de réponse à vide) | — |
+| 2 | À fixer | **US-004 fin** (seconde mesure d'AC2 et AC4, AC9 avec l'image de la CI) ; **US-005** ; **US-006** ; **US-007** ; **AC AWS d'US-008, US-009 et US-010** (realm importé à chaque `up`, X17 étendu à Keycloak, en-têtes servis par nginx, Job d'amorçage et rôles de la base, jeu de démonstration et temps de réponse à vide) ; **AC après déploiement d'US livrées** : US-030 AC7 (route « réserver » absente de l'ALB, politique réseau), US-027 AC4 et AC5 (limitation de débit derrière l'ALB), US-022 AC6 (second facteur admin), parcours Playwright sur l'environnement déployé | — |
 | 3 | À fixer | **US-014** (partie DevOps : Fluent Bit, groupes de journaux) ; **US-015** ; **US-016** ; **US-017** ; **US-020** ; **US-026** ; **US-033** | — |
 
 Ordre dans la session 2 : US-007 avant la clôture d'US-004, puisque AC9 d'US-004 se rejoue avec l'image publiée par la CI (décision du 2026-11-20).
 
-AC après déploiement d'US déjà livrées, absents du plan ci-dessus (à placer par Martin) : US-030 AC7 (route « réserver » absente de l'ALB, politique réseau), US-027 AC4 et AC5 (limitation de débit derrière l'ALB, après chaque tir), US-022 AC6 et parcours Playwright sur environnement déployé.
+AC après déploiement d'US déjà livrées : placés en session 2 (décision du 2026-12-07). US-027 AC5 est rejoué en plus après chaque tir de la session 3.
 
 ## Capacité
 
@@ -99,8 +99,8 @@ Dettes ouvertes héritées : DT-01 ([sprint-1.md](sprint-1.md)), DT-02 et DT-03 
 
 | Date | Décision | Où elle est consignée |
 |---|---|---|
-| 2026-11-16 | Réservation par le vendeur de son propre article : 422, réponse identique à un article non réservable ; commission de 5 % du total, demi-centime arrondi vers le haut (US-030) | [Rapport de test](../../docs/rapports/tests/US-030-rapport-tests.md) et [revue](../../docs/rapports/revues/US-030-revue-code.md) d'US-030 seulement |
-| 2026-11-16 | Pas de route « retirer » : le refus de modification d'un article réservé couvre le retrait ; statut `expiree` dérivé à la lecture avec l'horloge de Transactions, écart assumé avec « seule l'horloge de la base fait foi » de D07 (US-031) | [Revue d'US-031](../../docs/rapports/revues/US-031-revue-code.md) seulement |
+| 2026-11-16 | Réservation par le vendeur de son propre article : 422, réponse identique à un article non réservable ; commission de 5 % du total, demi-centime arrondi vers le haut (US-030) | [D07](../../docs/decisions/D07-donnees.md), « Suivi » |
+| 2026-11-16 | Pas de route « retirer » : le refus de modification d'un article réservé couvre le retrait ; statut `expiree` dérivé à la lecture avec l'horloge de Transactions, écart assumé avec « seule l'horloge de la base fait foi » de D07 (US-031) | [D07](../../docs/decisions/D07-donnees.md), « Suivi » |
 | 2026-11-20 | EKS confirmé (XP01) | [D03](../../docs/decisions/D03-hebergement-orchestration.md), [PR #48](https://github.com/QVL-Collector/collector/pull/48) |
 | 2026-11-20 | RabbitMQ confirmé avec réserves (XP02) ; Keycloak et liste blanche de l'ALB confirmés, un 400 de l'ALB accepté comme refus (XP03) | [XP02](../../docs/experimentations/XP02-canal-rabbitmq.md), [XP03](../../docs/experimentations/XP03-identite-exposition.md), [PR #49](https://github.com/QVL-Collector/collector/pull/49) ; D05, D06, D08 |
 | 2026-11-20 | Exceptions Trivy AWS-0053 (ALB public) et AWS-0040 (API EKS publique) à échéance de 30 jours ; clé KMS persistante pour les Secrets EKS ; le front déployé sera l'image de la CI (US-007) | [D08](../../docs/decisions/D08-exposition-tls-domaine.md), [US-004](../US-004-environnement-aws-https.md) |

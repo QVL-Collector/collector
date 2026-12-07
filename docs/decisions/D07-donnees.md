@@ -390,6 +390,16 @@ La recommandation est retenue ; ses conséquences :
 - **Coût** : ≈ 0,085 $ par session pour la base, ≈ 2,1 $ sur le projet ; S3 négligeable.
 - **Index** : D07 à mettre à jour dans [INDEX.md](INDEX.md).
 
+## Suivi
+
+Décisions de Martin prises au fil des US, reportées depuis les rapports de test et de revue.
+
+- 2026-11-06 (US-019) : suspension d'un compte vendeur par les sous-commandes d'exploitation `place-de-marche suspendre <compte-id>` et `retablir <compte-id>`, jouées avec le rôle de migration ; module Comptes interne, sans API, sans jointure avec `article`. Le compte est inscrit à la création du premier brouillon (table `compte`, migration 00006, ancienneté réelle). Événement d'audit `comptes.suspension`. Source : [revue d'US-019 lot 2](../rapports/revues/US-019-revue-code-lot-2.md), [rapport de test du lot 2](../rapports/tests/US-019-rapport-tests-lot-2.md).
+- 2026-11-16 (US-030) : un vendeur qui réserve son propre article publié reçoit 422 `article-non-reservable`, réponse identique à celle d'un article non réservable. Source : [rapport de test](../rapports/tests/US-030-rapport-tests.md) et [revue](../rapports/revues/US-030-revue-code.md) d'US-030.
+- 2026-11-16 (US-030) : commission de 5 % du total payé (prix + frais de port), arrondie au centime, demi-centime vers le haut ; commission + montant vendeur = total (ENF-01). Source : idem.
+- 2026-11-16 (US-031) : pas de route « retirer » ; le refus de modifier ou de soumettre un article réservé (409 `article-reserve`) couvre le retrait. Source : [revue d'US-031](../rapports/revues/US-031-revue-code.md), [rapport de test](../rapports/tests/US-031-rapport-tests.md).
+- 2026-11-16 (US-031) : statut `expiree` d'une commande dérivé à la lecture avec l'horloge de Transactions ; l'échéance reste tirée par la base. Écart assumé avec Q3 (« seule l'horloge de la base fait foi »), sans effet au-delà de quelques millisecondes. Source : idem.
+
 ## À savoir défendre en soutenance
 
 1. **« Quatre services, mais une seule base : où est l'isolement ? »**

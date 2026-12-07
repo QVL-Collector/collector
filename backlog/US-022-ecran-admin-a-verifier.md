@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E3 Mise en vente contrôlée |
-| Statut | Livrée |
+| Statut | Livrée partiellement, AC AWS à prouver (AC6) |
 | Sprint | 2 (J5) |
 | Engagement | Ferme (ordre de coupe S2 n° 3 : écran minimal, une liste et deux actions) |
 | Estimation | 5 points |
@@ -81,3 +81,5 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Rapport de revue de code | [US-022-revue-code.md](../docs/rapports/revues/US-022-revue-code.md) |
 | Validation Martin | 2026-11-06 |
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/28 |
+
+AC6 (second facteur de l'admin) et parcours Playwright sur l'environnement déployé : preuve en session AWS 2 du [sprint 3](sprints/sprint-3.md).
