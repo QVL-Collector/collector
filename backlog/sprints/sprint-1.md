@@ -5,7 +5,7 @@ Processus et cérémonies : [developpement.md](../../docs/processus/developpemen
 | Champ | Valeur |
 |---|---|
 | Jalon | J4 |
-| Dates | Prévues : 2026-11-03 → 2026-11-09. Observées (premier et dernier merge du sprint) : 2026-10-26 → 2026-10-28 |
+| Dates | 2026-10-26 → 2026-10-28 (dates des merges, retenues par Martin le 2026-12-07). Prévues au plan : 2026-11-03 → 2026-11-09 |
 | Statut | Clos sur le périmètre local ; US AWS reportées au sprint 3 (bilan du 2026-11-20) |
 
 ## Objectif
@@ -14,7 +14,7 @@ Processus et cérémonies : [developpement.md](../../docs/processus/developpemen
 
 **Conditions d'entrée** ([PILOTAGE.md](../../docs/PILOTAGE.md) § 3.4, [D14](../../docs/decisions/D14-experimentations.md)) :
 
-- verdicts de XP01, XP02 et XP03 rendus au 2026-11-02 ; D03, D05, D06 et D08 passées de `Candidate` à `Décidée` ;
+- verdicts de XP01, XP02 et XP03 rendus au 2026-11-02 ; D03, D05, D06 et D08 passées de `Candidate` à `Confirmée` ;
 - XP02 concluant sur l'environnement managé, sinon variante WS-1 (US-011 à US-013 au sprint 2) ;
 - adresse e-mail publique des commits choisie par Martin (US-001).
 
@@ -31,12 +31,12 @@ Ordre d'engagement = rang du backlog. Statuts au 2026-11-20.
 | [US-004](../US-004-environnement-aws-https.md) | Allumer, exposer en HTTPS et éteindre l'environnement AWS (X17, X20 bloquants) | DevOps | En cours, reportée au sprint 3 | US-001, XP01, XP03 | [#50](https://github.com/QVL-Collector/collector/pull/50) (partiel, sprint 3) |
 | [US-003](../US-003-portes-securite-ci.md) | Portes de sécurité bloquantes dans la CI | DevOps | Livrée | US-002 | [#2](https://github.com/QVL-Collector/collector/pull/2) |
 | [US-005](../US-005-garde-fous-cout.md) | Garde-fous de coût | DevOps | À faire, reportée au sprint 3 | US-004 | — |
-| [US-008](../US-008-connexion-keycloak.md) | Se connecter par le serveur d'autorisation | DevOps / Front | Livrée côté front ; AC3, AC6 à AC9 à prouver | US-002, US-004 | [#15](https://github.com/QVL-Collector/collector/pull/15) |
+| [US-008](../US-008-connexion-keycloak.md) | Se connecter par le serveur d'autorisation | DevOps / Front | Livrée partiellement, AC AWS à prouver (AC3, AC6 à AC9) | US-002, US-004 | [#15](https://github.com/QVL-Collector/collector/pull/15) |
 | [US-006](../US-006-cloisonnement-cluster.md) | Cloisonnement du cluster | DevOps | À faire, reportée au sprint 3 | US-004 | — |
 | [US-011](../US-011-canal-rabbitmq-identites.md) | Canal asynchrone avec une identité par service | DevOps | Livrée (en local) | US-004, US-006, XP02 | [#19](https://github.com/QVL-Collector/collector/pull/19) |
 | [US-012](../US-012-contrat-controle-v1.md) | Contrat v1 du contrôle de publication | Back | Livrée | US-002 | [#4](https://github.com/QVL-Collector/collector/pull/4) |
 | [US-009](../US-009-brouillon-article-vendeur.md) | Créer et modifier un brouillon d'article | Back / Front / DevOps | Livrée côté back ; AC5, AC10, AC11 à faire | US-008 | [#14](https://github.com/QVL-Collector/collector/pull/14) |
-| [US-010](../US-010-catalogue-public.md) | Consulter le catalogue public sans compte | Back / Front / DevOps | Livrée côté front ; AC3, AC5 à prouver | US-009 | [#6](https://github.com/QVL-Collector/collector/pull/6) |
+| [US-010](../US-010-catalogue-public.md) | Consulter le catalogue public sans compte | Back / Front / DevOps | Livrée partiellement, AC AWS à prouver (AC3, AC5) | US-009 | [#6](https://github.com/QVL-Collector/collector/pull/6) |
 | [US-013](../US-013-soumission-controle-completude.md) | Soumettre un article au contrôle de complétude | Back / Front | Livrée (en local) | US-009 à US-012 | [#21](https://github.com/QVL-Collector/collector/pull/21) |
 | [US-007](../US-007-livraison-images-signees-flux.md) | Livraison continue : images signées et Flux | DevOps | À faire, reportée au sprint 3 | US-002, US-004 | — |
 | [US-014](../US-014-journaux-centralises.md) | Journaux centralisés et corrélés | DevOps / Back | À faire, reportée au sprint 3 | US-004, US-013 | — |
@@ -83,7 +83,7 @@ Aucune revue de sprint consignée à la date de clôture ; bilan établi le 2026
 - **Parcours démontré** : walking skeleton WS-2 complet **en local** (docker compose et k3d) : connexion par Keycloak (US-008), brouillon (US-009), soumission, contrôle de complétude par le canal RabbitMQ avec une identité par service (US-011, US-012, US-013), publication au catalogue public (US-010). Chaîne de livraison en place sur GitHub : `ci-ok` requis, portes de sécurité bloquantes (US-001 à US-003).
 - **Écarts constatés par rapport à l'objectif** :
   - rien n'a tourné sur AWS : pas d'URL publique, pas d'allumage ni d'extinction depuis zéro, pas de Flux ni d'images signées, pas de journaux centralisés ;
-  - WS-2 a été retenu sans le verdict de XP02 sur l'environnement managé, condition de [PILOTAGE.md](../../docs/PILOTAGE.md) § 3.4 : le canal a été validé en local (XP02 en compose et k3d, [PR #23](https://github.com/QVL-Collector/collector/pull/23)), le verdict sur EKS n'est venu que le 2026-11-20. Le repli WS-1 n'a pas été appliqué ; le choix n'est pas consigné comme décision ;
+  - WS-2 a été retenu sans le verdict de XP02 sur l'environnement managé, condition de [PILOTAGE.md](../../docs/PILOTAGE.md) § 3.4 : le canal a été validé en local (XP02 en compose et k3d, [PR #23](https://github.com/QVL-Collector/collector/pull/23)), le verdict sur EKS n'est venu que le 2026-11-20. Le repli WS-1 n'a pas été appliqué ; choix consigné a posteriori dans [D02](../../docs/decisions/D02-decoupage-applicatif.md), « Suivi » (2026-11-20) ;
   - le travail a commencé avant les dates prévues (2026-10-26 au lieu du 2026-11-03) et a enchaîné sur le sprint 2 sans clôture formelle ; US-025 lot 1 (sprint 2) a été mergée pendant le sprint 1 ([PR #20](https://github.com/QVL-Collector/collector/pull/20)).
 - **US non livrées et motif** : US-004, US-005, US-006, US-007 et US-014 (23 points). **AWS bloqué jusqu'aux verdicts XP** : US-004 dépend des verdicts de XP01 et XP03, prévus le 2026-11-02 ; la session EKS 1 de XP01 ([PR #34](https://github.com/QVL-Collector/collector/pull/34), 2026-11-06) n'a pas suffi à conclure ; la session EKS 2 a permis la **décision EKS du 2026-11-20** ([PR #48](https://github.com/QVL-Collector/collector/pull/48), D03) et les verdicts de XP02 et XP03 ([PR #49](https://github.com/QVL-Collector/collector/pull/49)). Les autres US en dépendent (US-004 → US-005, US-006, US-007, US-014). Les AC d'environnement d'US-008, US-009 et US-010 (realm importé à chaque `up`, Job d'amorçage, jeu de démonstration) attendent la même session.
 - **Ordre de coupe appliqué** : coupe n° 2 (US-014 hors du sprint 1), au-delà de ce qui était prévu : US-014 n'a pas été reprise en tête du sprint 2 mais reportée au sprint 3, avec toutes les US AWS. Coupe n° 1 (US-007 réduite) sans objet tant qu'US-004 n'est pas livrée. Le parcours WS-2 n'a pas été coupé.
@@ -96,6 +96,7 @@ Aucune revue de sprint consignée à la date de clôture ; bilan établi le 2026
 | 2026-10-26 | Texte saisi (titre, description bornés) dans `controle.demande` v1, écart assumé à l'avis sécurité, compensé par trois règles (validation d'US-012) | [D05](../../docs/decisions/D05-communication-interservice.md), complément |
 | 2026-10-26 | Accès des pods aux identifiants du nœud : « 2 sauts + filtre réseau » | [D03](../../docs/decisions/D03-hebergement-orchestration.md), complément |
 | 2026-10-26 | Repli P1 si le sprint 3 ne tient pas, décidé à la revue du sprint 2 | [D02](../../docs/decisions/D02-decoupage-applicatif.md), complément |
+| 2026-11-20 | WS-2 maintenu sans le verdict de XP02 sur EKS, repli WS-1 non appliqué (consigné a posteriori : verdicts XP tardifs) | [D02](../../docs/decisions/D02-decoupage-applicatif.md), « Suivi » |
 
 ## Rétrospective
 

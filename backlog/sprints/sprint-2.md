@@ -5,7 +5,7 @@ Processus et cérémonies : [developpement.md](../../docs/processus/developpemen
 | Champ | Valeur |
 |---|---|
 | Jalon | J5 |
-| Dates | Prévues : 2026-11-10 → 2026-11-14. Observées (premier et dernier merge du sprint) : 2026-10-28 → 2026-11-06 |
+| Dates | 2026-10-28 → 2026-11-06 (dates des merges, retenues par Martin le 2026-12-07). Prévues au plan : 2026-11-10 → 2026-11-14 |
 | Statut | Clos sur le périmètre local ; US AWS reportées au sprint 3 (bilan du 2026-11-20) |
 
 ## Objectif
@@ -25,12 +25,12 @@ Ordre d'engagement = rang du backlog. Statuts au 2026-11-20.
 | [US-019](../US-019-regles-prix-statut-vendeur.md) | Mettre à vérifier les prix incohérents et les vendeurs à risque | Back | Ferme | Livrée | US-013 | [#26](https://github.com/QVL-Collector/collector/pull/26), [#32](https://github.com/QVL-Collector/collector/pull/32) |
 | [US-021](../US-021-revalidation-apres-modification.md) | Recontrôler toute modification d'un article | Back, Front | Ferme | Livrée | US-013 | [#27](https://github.com/QVL-Collector/collector/pull/27) |
 | [US-020](../US-020-photo-securisee.md) | Ajouter une photo à un article, en toute sécurité | Back, Front, DevOps | Ferme | À faire, reportée au sprint 3 | US-013, X6 | — |
-| [US-022](../US-022-ecran-admin-a-verifier.md) | Trancher les articles « à vérifier » | Back, Front, DevOps | Ferme | Livrée | US-019, US-021 | [#28](https://github.com/QVL-Collector/collector/pull/28) |
+| [US-022](../US-022-ecran-admin-a-verifier.md) | Trancher les articles « à vérifier » | Back, Front, DevOps | Ferme | Livrée partiellement, AC AWS à prouver (AC6, session 2) | US-019, US-021 | [#28](https://github.com/QVL-Collector/collector/pull/28) |
 | [US-024](../US-024-controle-ferme-par-defaut.md) | Aucune annonce publiée ni perdue quand le contrôle est indisponible | Back, DevOps | Ferme | Livrée | US-013, US-015 | [#36](https://github.com/QVL-Collector/collector/pull/36) |
 | [US-023](../US-023-catalogue-filtre-fiche.md) | Filtrer le catalogue et consulter la fiche d'un article | Back, Front | Ferme | Livrée | US-010, US-020 | [#24](https://github.com/QVL-Collector/collector/pull/24) |
 | [US-025](../US-025-francais-anglais-accessibilite.md) | Utiliser Collector en anglais, avec des écrans accessibles | Front, DevOps | Ferme | Livrée | US-022, US-023 | [#20](https://github.com/QVL-Collector/collector/pull/20), [#33](https://github.com/QVL-Collector/collector/pull/33) |
 | [US-026](../US-026-controle-echelle-file.md) | Absorber une vague de soumissions (KEDA sur le Contrôle) | DevOps, Test | Coupable | À faire, reportée au sprint 3 | US-016, US-024, X8 | — |
-| [US-027](../US-027-limitation-debit.md) | Limiter le débit sur les routes sensibles | Back, DevOps | Coupable | Livrée | US-016 | [#35](https://github.com/QVL-Collector/collector/pull/35) |
+| [US-027](../US-027-limitation-debit.md) | Limiter le débit sur les routes sensibles | Back, DevOps | Coupable | Livrée partiellement, AC AWS à prouver (AC4, AC5, session 2) | US-016 | [#35](https://github.com/QVL-Collector/collector/pull/35) |
 
 ## Capacité
 
@@ -62,7 +62,7 @@ Aucune revue de sprint consignée à la date de clôture ; bilan établi le 2026
 - **Parcours démontré** : mise en vente contrôlée complète **en local**, sans photo : coordonnées refusées (US-018), prix incohérents et vendeurs à risque mis « à vérifier », module Comptes minimal (US-019), revalidation de toute modification (US-021), écran admin avec décision sur une révision et 409 (US-022), catalogue filtré et fiche (US-023), contrôle fermé par défaut et reprise sans perte (US-024), français et anglais avec portes axe (US-025), limitation de débit (US-027).
 - **Écarts constatés par rapport à l'objectif** :
   - aucune démonstration de charge ni d'autoscaling : I2 et I3 non mesurés, premier tir reporté au sprint 3 ;
-  - pas de photo : US-020 non livrée ; US-023 est livrée alors que son AC2 exige des photos (« point à trancher » de la [revue d'US-023](../../docs/rapports/revues/US-023-revue-code.md), sans décision consignée) ;
+  - pas de photo : US-020 non livrée ; US-023 est livrée alors que son AC2 exige des photos (« point à trancher » de la [revue d'US-023](../../docs/rapports/revues/US-023-revue-code.md)) ; tranché le 2026-12-07 : AC2 couvert par US-020 et rejoué à sa livraison ([US-023](../US-023-catalogue-filtre-fiche.md), « Suivi ») ;
   - contrôle manuel au clavier d'US-025 (AC5) « à tracer par Martin en fin de sprint » : grille non remplie ([rapport du lot 2](../../docs/rapports/tests/US-025-rapport-tests-lot-2.md)) ;
   - AC sans preuve sur environnement déployé : US-022 AC6 (second facteur admin) et parcours Playwright hors campagne, US-027 AC4 et AC5 (script curl contre l'ALB).
 - **US non livrées et motif** : US-015, US-016, US-017, US-020 et US-026 (18 points). **AWS bloqué jusqu'aux verdicts XP** : US-015 dépend d'US-007, elle-même d'US-004 ; US-016, US-017 et US-026 dépendent d'US-015 ; US-020 demande le bucket de la couche persistante et X6. Déblocage par la **décision EKS du 2026-11-20** (D03, [PR #48](https://github.com/QVL-Collector/collector/pull/48)) ; reprise en sessions AWS 2 et 3 du sprint 3.
@@ -72,7 +72,7 @@ Aucune revue de sprint consignée à la date de clôture ; bilan établi le 2026
   - n° 5, US-022 réduite : non appliqué, US-022 livrée sur ses AC hors environnement ;
   - n° 6, US-020 réduite à une photo : sans objet, US-020 entièrement reportée ;
   - le parcours soumission → contrôle → publication → consultation n'a pas été coupé.
-- **Repli P1 du sprint 3** ([D02](../../docs/decisions/D02-decoupage-applicatif.md), complément du 2026-10-26 : « décidé à la revue du sprint 2 et consigné dans le bilan de sprint ») : **non déclenché**. Constat : Interactions et Transactions ont été développés au sprint 3 (US-028 à US-032 livrées). Aucune décision explicite de Martin n'est consignée à cette revue.
+- **Repli P1 du sprint 3** ([D02](../../docs/decisions/D02-decoupage-applicatif.md), complément du 2026-10-26 : « décidé à la revue du sprint 2 et consigné dans le bilan de sprint ») : **non déclenché**. Constat : Interactions et Transactions ont été développés au sprint 3 (US-028 à US-032 livrées). Décision consignée a posteriori dans [D02](../../docs/decisions/D02-decoupage-applicatif.md), « Suivi » (2026-11-20, verdicts XP tardifs).
 
 ### Décisions prises pendant le sprint
 
@@ -81,7 +81,8 @@ Aucune revue de sprint consignée à la date de clôture ; bilan établi le 2026
 | 2026-11-06 | Filet de l'outbox : délai doublé à chaque relance, plafonné à 1 h, sans arrêt (arbitrage demandé par la revue d'US-024) | [D05](../../docs/decisions/D05-communication-interservice.md), « Précisé le 2026-11-06 (US-024) » |
 | 2026-11-06 | Rejeu : sous-commande `rejouer --depuis` obligatoire, fenêtre de 7 jours au plus (MC9) | [D05](../../docs/decisions/D05-communication-interservice.md), MC9 |
 | 2026-11-06 | Idempotence d'Interactions sur l'`id` de l'enveloppe, conservé au rejeu (préparation d'US-028) | [D05](../../docs/decisions/D05-communication-interservice.md), « Précisé le 2026-11-06 (US-028) » |
-| Non datée | Suspension d'un compte par sous-commande, module Comptes interne sans API (US-019 lot 2) | [Revue d'US-019 lot 2](../../docs/rapports/revues/US-019-revue-code-lot-2.md) seulement |
+| 2026-11-06 | Suspension d'un compte par sous-commande, module Comptes interne sans API (US-019 lot 2) | [D07](../../docs/decisions/D07-donnees.md), « Suivi » |
+| 2026-11-20 | Repli P1 non déclenché (consigné a posteriori : verdicts XP tardifs) | [D02](../../docs/decisions/D02-decoupage-applicatif.md), « Suivi » |
 
 Expérimentation pendant le sprint : session EKS 1 de XP01 ([PR #34](https://github.com/QVL-Collector/collector/pull/34), 2026-11-06), sans verdict.
 

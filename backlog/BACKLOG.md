@@ -25,9 +25,9 @@ Règles du circuit : [PILOTAGE.md](../docs/PILOTAGE.md) § 3.3 et § 5 ; cycle d
 
 | Sprint | Jalon | Dates proposées | Capacité | Réserve dette (20 %) | Engageable | Ferme | Coupable | Sessions AWS prévues | Coût estimé |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | J4 | 2026-11-03 → 2026-11-09 (7 j) | 70 | 14 | 56 | 54 | 0 | 4 | ≈ 5,4 $ |
-| 2 | J5 | 2026-11-10 → 2026-11-14 (5 j) | 50 | 10 | 40 | 37 | 5 | 4 | ≈ 5,4 $ |
-| 3 | J5 bis | 2026-11-15 → 2026-11-17 (3 j) | 30 | 6 | 24 | 15 | 4 | 2 | ≈ 2,7 $ |
+| 1 | J4 | 2026-11-03 → 2026-11-09 (7 j) ; réelles : 2026-10-26 → 2026-10-28 | 70 | 14 | 56 | 54 | 0 | 4 | ≈ 5,4 $ |
+| 2 | J5 | 2026-11-10 → 2026-11-14 (5 j) ; réelles : 2026-10-28 → 2026-11-06 | 50 | 10 | 40 | 37 | 5 | 4 | ≈ 5,4 $ |
+| 3 | J5 bis | 2026-11-15 → 2026-11-17 (3 j) ; réelles : 2026-11-13 → 2026-12-10 (J6) | 30 | 6 | 24 | 15 | 4 | 2 | ≈ 2,7 $ |
 | **Total** | | | **150** | **30** | **120** | **106** | **9** | **10** | **≈ 13,5 $** |
 
 - Une US **coupable** n'est engagée que si la réserve de dette du sprint n'est pas consommée ; sinon elle passe au sprint suivant ou sort du POC, selon l'ordre de coupe (§ 5).

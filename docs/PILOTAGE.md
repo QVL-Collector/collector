@@ -59,7 +59,7 @@ Les rôles sont des fonctions. Une même personne peut en tenir plusieurs, mais 
 Règles :
 - Une décision n'est jamais écrite comme prise tant que Martin ne l'a pas tranchée.
 - Les décisions sont instruites par session, en respectant la colonne « Dépend de » de l'index : S1 = D01 · S2 = D02 · S3 = D03 + D04 · S4 = D05 à D11 · S5 = D12 à D14.
-- Une décision de plateforme qui demande une vérification sur le terrain est prise en statut `Candidate (XPnn)`, puis confirmée ou rejetée après l'expérimentation.
+- Une décision de plateforme qui demande une vérification sur le terrain est prise en statut `Candidate (XPnn)`, puis `Confirmée (XPnn, date)` ou `Rejetée` après l'expérimentation.
 
 ### 3.2 Expérimentation (XP)
 
@@ -67,7 +67,7 @@ Règles :
 2. Martin exécute lui-même l'expérimentation et note les difficultés et les limites.
 3. Les résultats sont complétés dans le protocole.
 4. Relecture architecture (pertinence et conclusions) et sécurité (IAM, TLS).
-5. Martin rend le verdict : la décision liée passe de `Candidate (XPnn)` à `Décidée` ou `Rejetée`. Le fichier de décision et l'index sont mis à jour.
+5. Martin rend le verdict : la décision liée passe de `Candidate (XPnn)` à `Confirmée (XPnn, date)` ou `Rejetée`. Le fichier de décision et l'index sont mis à jour.
 
 Règles :
 - Expérimentations locales d'abord.
@@ -110,6 +110,7 @@ Le contenu et les objectifs de chaque sprint sont dans `backlog/sprints/sprint-N
 | Proposée | Options et recommandation rédigées, en attente des avis puis de Martin |
 | Candidate (XPnn) | Option retenue provisoirement, à confirmer par l'expérimentation XPnn |
 | Décidée | Tranchée par Martin |
+| Confirmée (XPnn, date) | Tranchée par Martin et validée par l'expérimentation XPnn, verdict rendu à la date indiquée |
 | Rejetée | Écartée par Martin, directement ou après expérimentation |
 | Remplacée (par Dyy) | Remplacée par une décision ultérieure ; le fichier est conservé |
 
@@ -122,6 +123,7 @@ Le contenu et les objectifs de chaque sprint sont dans `backlog/sprints/sprint-N
 | En test | Tests sur les AC en cours |
 | En review | Revue de code en cours |
 | Validée Martin | Martin a prononcé « je valide la livraison de la feature » |
+| Livrée partiellement, AC AWS à prouver | Mergée sur `main` avec CI verte ; les AC qui exigent l'environnement AWS restent à prouver en session AWS (`backlog/sprints/sprint-N.md`, plan des sessions) |
 | Livrée | Mergée sur `main` avec CI verte |
 
 ## 5. Definition of Done d'une US

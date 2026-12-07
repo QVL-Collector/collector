@@ -82,3 +82,5 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Rapport de revue de code | |
 | Validation Martin | AAAA-MM-JJ |
 | Livraison (PR / merge) | |
+
+À la livraison ([PR #59](https://github.com/QVL-Collector/collector/pull/59)) : rejouer AC2 d'[US-023](US-023-catalogue-filtre-fiche.md) (photos sur la fiche), couvert par cette US (décision du 2026-12-07).

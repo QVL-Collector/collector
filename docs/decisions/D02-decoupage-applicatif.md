@@ -762,6 +762,13 @@ Conséquences immédiates à reporter : schéma du POC de l'architecture (v0.1 d
 
 **Ordre de coupe** : en S2, celui de D01 (vague de soumissions en charge, confort de l'écran admin, photos multiples) ; en S3, d'abord le confort de l'espace acheteur, puis le troisième profil de mise à l'échelle ; en dernier recours, repli sur l'option P1 (Transactions documenté, appel synchrone validé en bac à sable), assumé et documenté. Le parcours soumission → contrôle → publication → consultation n'est jamais coupé.
 
+## Suivi
+
+Décisions consignées a posteriori le 2026-12-07 : les verdicts XP sont arrivés tard (2026-11-20 au lieu du 2026-11-02), après les sprints 1 et 2.
+
+- 2026-11-20 (sprint 1) : walking skeleton WS-2 maintenu sans le verdict de XP02 sur l'environnement managé, l'une des deux conditions de la décision du 2026-10-09. Le canal était validé en local (XP02 en compose et k3d, [PR #23](https://github.com/QVL-Collector/collector/pull/23)) ; le repli WS-1 n'est pas appliqué. Le verdict de XP02 sur EKS (2026-11-20, conforme avec réserves) confirme le choix.
+- 2026-11-20 (revue du sprint 2) : repli P1 non déclenché. Interactions et Transactions sont développés au sprint 3 (US-028 à US-032 livrées) ; la cible P2 est tenue.
+
 ## À savoir défendre en soutenance
 
 Questions préparées pour l'option retenue (B, quatre services) et le périmètre du POC (option P2).

@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E3 Mise en vente contrôlée |
-| Statut | Livrée côté front ; AC3, AC6 à AC9 (realm, infra) à prouver |
+| Statut | Livrée partiellement, AC AWS à prouver (AC3, AC6 à AC9 : realm, infra) |
 | Sprint | 1 (J4) |
 | Engagement | Ferme |
 | Estimation | 5 points |
