@@ -180,7 +180,7 @@ Tarifs us-east-1 du cadrage, à confirmer par la mesure (X13).
 | Poste de la couche éphémère | Base | $/h |
 |---|---|---|
 | Plan de contrôle EKS, support standard | 0,10 $/h | 0,100 |
-| 2 nœuds t3.medium au repos | 2 × 0,0416 $/h | 0,083 |
+| 3 nœuds t3.medium au repos (2 jusqu'au 2026-12-07, D03) | 3 × 0,0416 $/h | 0,125 |
 | Nœuds de pointe en moyenne, disques des nœuds | estimation | 0,010 |
 | NAT gérée et données traitées (≈ 1 Go d'images par session) | 0,045 $/h + 0,045 $/Go | 0,056 |
 | ALB et unités de capacité | 0,0225 $/h + ≈ 0,008 | 0,031 |
@@ -188,7 +188,7 @@ Tarifs us-east-1 du cadrage, à confirmer par la mesure (X13).
 | IPv4 publiques : NAT 1, ALB 2 | 3 × 0,005 $/h | 0,015 |
 | Journaux CloudWatch, rétention courte | estimation | 0,020 |
 | Secrets Manager, une dizaine au prorata | 0,40 $ par mois et par secret | 0,005 |
-| **Total** | | **≈ 0,34** |
+| **Total** | | **≈ 0,38** (0,34 avec 2 nœuds) |
 
 | Indicateur | Valeur |
 |---|---|

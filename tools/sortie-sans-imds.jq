@@ -19,8 +19,11 @@ def regle_sans_imds:
 def regle_imds_seule: .to == [{"ipBlock": {"cidr": "169.254.169.254/32"}}];
 
 def exception_aws:
-  (.metadata.namespace | IN("place-de-marche", "journaux"))
-  and (.spec.podSelector.matchLabels // {})["collector/acces-aws"] == "true";
+  (.spec.podSelector.matchLabels // {}) as $etiquettes
+  | $etiquettes["collector/acces-aws"] == "true"
+    and (.metadata.namespace == "place-de-marche"
+      or .metadata.namespace == "journaux"
+      or (.metadata.namespace == "autoscaler" and $etiquettes["app.kubernetes.io/name"] == "cluster-autoscaler"));
 
 def regle_admise($politique): regle_sans_imds or (($politique | exception_aws) and regle_imds_seule);
 

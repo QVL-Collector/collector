@@ -6,17 +6,20 @@
 #   tools/demo.sh --contexte CONTEXTE [--profil k3d|aws] [--perte pod|noeud|aucune] [--sans-vague] [--sans-amorcage]
 #                 [--source cluster|poste] [--base URL] [--emetteur URL] [--adresse-tir IP] [--repos-min N]
 #   tools/demo.sh --contexte CONTEXTE --reservations
+#   tools/demo.sh --contexte CONTEXTE --autoscaler
 # --source : générateur du tir de consultation, Job k6 dans le cluster (défaut) ou k6 du poste par l'ALB (--base).
 # La vague et l'amorçage partent toujours du poste (jetons hors dépôt, adresse du tir admise par la limite de débit).
+# En fin de tir, la limite de débit nominale est rétablie et rejouée (429 attendu, US-027 AC5 ; D13).
+# --autoscaler : pods de lest en attente faute de place, délai jusqu'au nœud prêt, retour au plancher (US-016 AC4).
 # Débits et durées du profil surchargés par DEBIT_NOMINAL, DEBIT_PIC, NOMINAL, MONTEE, PIC, DESCENTE, FIN,
-# DEBIT_VAGUE, DUREE_VAGUE, VENDEURS, ARTICLES_AMORCE, SEUIL_PERTE.
+# DEBIT_VAGUE, DUREE_VAGUE, VENDEURS, ARTICLES_AMORCE, SEUIL_PERTE ; lest par LEST_CPU_M (millicœurs par pod).
 
 set -euo pipefail
 # shellcheck source=lib.sh
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 usage() {
-  sed -n '5,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+  sed -n '6,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
   exit 2
 }
 
@@ -31,6 +34,7 @@ EMETTEUR=""
 ADRESSE_TIR=""
 REPOS_MIN=""
 RESERVATIONS=0
+AUTOSCALER=0
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --contexte) CONTEXTE="${2:-}"; shift 2 ;;
@@ -44,6 +48,7 @@ while [ "$#" -gt 0 ]; do
     --adresse-tir) ADRESSE_TIR="${2:-}"; shift 2 ;;
     --repos-min) REPOS_MIN="${2:-}"; shift 2 ;;
     --reservations) RESERVATIONS=1; shift ;;
+    --autoscaler) AUTOSCALER=1; shift ;;
     *) usage ;;
   esac
 done
@@ -55,10 +60,15 @@ case "$SOURCE" in cluster | poste) ;; *) usage ;; esac
 
 K6_IMAGE="grafana/k6:2.2.0@sha256:9bd01d6941fca969cb61bb57d2da5ee9b385fe2aa8881df3798c196564d6ace6"
 POSTGRES_IMAGE="postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db"
+PAUSE_IMAGE="registry.k8s.io/pause:3.10.1@sha256:278fb9dbcca9518083ad1e11276933a2e96f23de604a3a08cc3c80002767d24c"
 DOSSIER_CHARGE="$DEPOT/tests/charge"
 BASE_CLUSTER="http://place-de-marche.place-de-marche.svc:8080"
 PORT_TIR=18082
 PORT_VAGUE=18083
+PORT_SONDE=18084
+SONDE_REQUETES=60
+ARTICLE_SONDE="00000000-0000-0000-0000-000000000000"
+: "${LEST_CPU_M:=900}"
 PORT_TABLEAU=5665
 
 if [ "$PROFIL" = k3d ]; then
@@ -84,11 +94,20 @@ CSV="$ARCHIVE/suivi.csv"
 EVENEMENTS="$ARCHIVE/evenements.md"
 PIDS=()
 NOEUD_DRAINE=""
+ADRESSE_POSEE=0
+CODE_SONDE=0
 
 nettoyer() {
   local pid
   for pid in "${PIDS[@]}"; do kill "$pid" 2>/dev/null || true; done
   [ -z "$NOEUD_DRAINE" ] || kc uncordon "$NOEUD_DRAINE" >/dev/null 2>&1 || true
+  if [ "$ADRESSE_POSEE" -eq 1 ]; then
+    if ! (retirer_adresse_tir); then
+      journal "ATTENTION : limite de débit du tir peut-être encore posée ; vider placeDeMarche.limiteDebit.tirAdresse avant d'ouvrir l'ALB"
+    elif ! (sonder_limitation); then
+      journal "ATTENTION (US-027 AC5) : 429 non obtenu après le retrait de la limite de tir"
+    fi
+  fi
   kc delete -f "$(chemin_natif "$DOSSIER_CHARGE/k8s/tir.yaml")" --ignore-not-found --wait=false >/dev/null 2>&1 || true
   if [ -f "$SESSION_TIR/vendeurs" ]; then
     bash "$DOSSIER_CHARGE/jetons-vendeurs.sh" --contexte "$CONTEXTE" --retirer >/dev/null 2>&1 || true
@@ -151,28 +170,68 @@ valeur_deploiement() {
   kc -n "$1" get deployment "$1" -o jsonpath="{.spec.template.spec.containers[0].env[?(@.name==\"$2\")].value}"
 }
 
-appliquer_adresse_tir() {
-  local courante limite
-  courante="$(valeur_deploiement place-de-marche LIMITE_DEBIT_TIR_ADRESSE)"
-  if [ "$courante" = "$ADRESSE_TIR" ]; then
-    journal "limite de débit du tir déjà posée pour l'adresse du poste (D13 voie b)"
-    return 0
-  fi
+poser_tir_adresse() {
+  local adresse="$1" limite
   if kc -n collector get helmrelease application >/dev/null 2>&1; then
     kc -n collector patch helmrelease application --type merge \
-      -p "{\"spec\":{\"values\":{\"placeDeMarche\":{\"limiteDebit\":{\"tirAdresse\":\"$ADRESSE_TIR\"}}}}}" >/dev/null
+      -p "{\"spec\":{\"values\":{\"placeDeMarche\":{\"limiteDebit\":{\"tirAdresse\":\"$adresse\"}}}}}" >/dev/null
     kc -n collector annotate helmrelease application --overwrite "reconcile.fluxcd.io/requestedAt=$(date -u +%s)" >/dev/null
   else
     hm upgrade application "$(chemin_natif "$DEPOT/infra/application")" -n collector --reuse-values \
-      --set "placeDeMarche.limiteDebit.tirAdresse=$ADRESSE_TIR" --wait --timeout 10m >/dev/null
+      --set "placeDeMarche.limiteDebit.tirAdresse=$adresse" --wait --timeout 10m >/dev/null
   fi
   limite=$(($(maintenant) + 600))
-  until [ "$(valeur_deploiement place-de-marche LIMITE_DEBIT_TIR_ADRESSE)" = "$ADRESSE_TIR" ]; do
-    [ "$(maintenant)" -lt "$limite" ] || echec "limite de débit du tir non appliquée"
+  until [ "$(valeur_deploiement place-de-marche LIMITE_DEBIT_TIR_ADRESSE || true)" = "$adresse" ]; do
+    [ "$(maintenant)" -lt "$limite" ] || echec "limite de débit du tir non appliquée (adresse « $adresse » attendue)"
     sleep 5
   done
   kc -n place-de-marche rollout status deployment/place-de-marche --timeout=5m >/dev/null
+}
+
+appliquer_adresse_tir() {
+  ADRESSE_POSEE=1
+  if [ "$(valeur_deploiement place-de-marche LIMITE_DEBIT_TIR_ADRESSE)" = "$ADRESSE_TIR" ]; then
+    journal "limite de débit du tir déjà posée pour l'adresse du poste (D13 voie b)"
+    return 0
+  fi
+  poser_tir_adresse "$ADRESSE_TIR"
   journal "limite de débit du tir posée pour l'adresse du poste (D13 voie b), Place de marché redéployée"
+}
+
+retirer_adresse_tir() {
+  [ "$ADRESSE_POSEE" -eq 1 ] || return 0
+  poser_tir_adresse ""
+  ADRESSE_POSEE=0
+  evenement "limite de débit du tir retirée (tirAdresse vide), Place de marché redéployée avec la limite nominale"
+}
+
+sonder_limitation() {
+  local base code codes="" i options=()
+  mkdir -p "$SESSION_TIR"
+  [ -z "$EMETTEUR" ] || options+=(--emetteur "$EMETTEUR")
+  if [ "$PROFIL" = k3d ]; then
+    port_forward place-de-marche svc/place-de-marche "$PORT_SONDE"
+    base="http://127.0.0.1:$PORT_SONDE"
+  else
+    base="${BASE_VAGUE:-https://$DOMAINE}"
+  fi
+  : >"$SESSION_TIR/vendeurs"
+  bash "$DOSSIER_CHARGE/jetons-vendeurs.sh" --contexte "$CONTEXTE" --nombre 1 --sortie "$SESSION_TIR/sonde.json" \
+    "${options[@]}" >/dev/null
+  (umask 077 && jq -r '.[0].jeton' "$SESSION_TIR/sonde.json" | sed 's/.*/header = "Authorization: Bearer &"/' >"$SESSION_TIR/sonde.conf")
+  for i in $(seq 1 "$SONDE_REQUETES"); do
+    code="$(curl -s -o "$NUL" -w '%{http_code}' --max-time 5 -K "$SESSION_TIR/sonde.conf" -X POST \
+      -H 'Content-Type: application/json' --data '{"revision":1}' \
+      "$base/marche/v1/vendeur/articles/$ARTICLE_SONDE/soumission" || printf 000)"
+    codes="$codes $code"
+    if [ "$code" = 429 ]; then
+      evenement "US-027 AC5 : test de limitation rejoué après le tir, 429 à la requête $i (limite nominale rétablie)"
+      return 0
+    fi
+  done
+  CODE_SONDE=1
+  evenement "US-027 AC5 : aucun 429 en $SONDE_REQUETES requêtes après le tir (codes :$(tr ' ' '\n' <<<"$codes" | grep . | sort | uniq -c | awk '{ printf " %s×%s", $1, $2 }'))"
+  return 1
 }
 
 preparer_vague() {
@@ -317,30 +376,39 @@ recuperer_vague() {
   evenement "vague de soumissions terminée, code de sortie k6 $(cat "$SESSION_TIR/vague.code" 2>/dev/null || printf '?')"
 }
 
+pods_prets_pdm() {
+  kc -n place-de-marche get pods -l app.kubernetes.io/name=place-de-marche \
+    -o jsonpath='{range .items[*]}{.metadata.name} {.status.containerStatuses[0].ready}{"\n"}{end}' | awk '$2 == "true" { print $1 }'
+}
+
 perdre_pod() {
-  local avant prets victime t0 limite
-  avant="$(kc -n place-de-marche get pods -l app.kubernetes.io/name=place-de-marche -o jsonpath='{.items[*].metadata.name}')"
-  prets="$(kc -n place-de-marche get pods -l app.kubernetes.io/name=place-de-marche \
-    -o jsonpath='{range .items[*]}{.metadata.name} {.status.containerStatuses[0].ready}{"\n"}{end}' | awk '$2 == "true" { print $1 }')"
+  local prets victime nombre t0 limite
+  prets="$(pods_prets_pdm || true)"
   victime="$(head -n 1 <<<"$prets")"
+  if [ -z "$victime" ]; then
+    evenement "perte d'un pod : aucun pod prêt, perte sautée"
+    return 0
+  fi
+  nombre="$(grep -c . <<<"$prets")"
   t0="$(maintenant)"
-  kc -n place-de-marche delete pod "$victime" --force --grace-period=0 >/dev/null 2>&1
-  evenement "perte d'un pod : $victime supprimé de force ($(grep -c . <<<"$prets") pods prêts sur $(wc -w <<<"$avant"))"
+  kc -n place-de-marche delete pod "$victime" --force --grace-period=0 >/dev/null 2>&1 || {
+    evenement "perte d'un pod : suppression de $victime refusée"
+    return 0
+  }
+  evenement "perte d'un pod : $victime supprimé de force ($nombre pods prêts)"
   limite=$((t0 + 180))
-  until kc -n place-de-marche get pods -l app.kubernetes.io/name=place-de-marche \
-    -o jsonpath='{range .items[*]}{.metadata.name} {.status.containerStatuses[0].ready}{"\n"}{end}' |
-    awk '$2 == "true" { print $1 }' | grep -qvxF -f <(tr ' ' '\n' <<<"$avant"); do
-    [ "$(maintenant)" -lt "$limite" ] || { evenement "perte d'un pod : aucun remplaçant prêt en 180 s"; return 0; }
+  until [ "$({ pods_prets_pdm || true; } | grep -vxF "$victime" | grep -c . || true)" -ge "$nombre" ]; do
+    [ "$(maintenant)" -lt "$limite" ] || { evenement "perte d'un pod : $nombre pods prêts non retrouvés en 180 s"; return 0; }
     sleep 1
   done
-  evenement "perte d'un pod : remplaçant prêt en $(($(maintenant) - t0)) s (X10 : 60 s au plus)"
+  evenement "perte d'un pod : retour à $nombre pods prêts en $(($(maintenant) - t0)) s (X10 : 60 s au plus)"
 }
 
 perdre_noeud() {
   local occupes noeud t0
   occupes="$(kc get pods -A -o json | jq -r '.items[] | select(
       (.metadata.namespace == "canal") or (.metadata.namespace == "base-locale") or (.metadata.namespace == "identite") or
-      (.metadata.namespace == "charge") or (.metadata.namespace == "keda")) | .spec.nodeName // empty' | sort -u)"
+      (.metadata.namespace == "charge") or (.metadata.namespace == "keda")) | .spec.nodeName // empty' | sort -u || true)"
   noeud="$(kc -n place-de-marche get pods -l app.kubernetes.io/name=place-de-marche -o jsonpath='{range .items[*]}{.spec.nodeName}{"\n"}{end}' |
     sort | uniq -c | sort -rn | awk '{ print $2 }' | grep -vxF -f <(printf '%s\n' "$occupes" | grep .) | head -n 1 || true)"
   [ -n "$noeud" ] || { evenement "perte d'un nœud : aucun nœud de la Place de marché sans broker, base, Keycloak, KEDA ni k6 ; drain sauté"; return 0; }
@@ -372,13 +440,15 @@ attendre_repos() {
 }
 
 bilan() {
-  local debut_pic="$1" debut_vague="$2" fin_tir="$3"
-  awk -F';' -v pic="$debut_pic" -v vague="$debut_vague" -v fin="$fin_tir" '
+  local debut_pic="$1" debut_vague="$2" fin_tir="$3" cible
+  cible="$(kc -n place-de-marche get hpa place-de-marche -o jsonpath='{.spec.metrics[0].resource.target.averageUtilization}' 2>/dev/null || true)"
+  awk -F';' -v pic="$debut_pic" -v vague="$debut_vague" -v fin="$fin_tir" -v cible="${cible:-0}" '
     function s(h) { split(h, t, ":"); return t[1] * 3600 + t[2] * 60 + t[3] }
     NR == 2 { init = $2; ci = $7; ii = $10 }
     NR > 1 {
       x = s($1)
-      if (!seuil && $2 > init) seuil = x
+      if (!seuil && cible > 0 && $4 != "" && $4 + 0 >= cible) seuil = x
+      if (!seuil && cible == 0 && $2 > init) seuil = x
       if (seuil && !pret && $3 > init) pret = x
       if ($2 > maxp) maxp = $2
       if (vague > 0 && x >= vague && !cs && $7 >= 2) cs = x
@@ -395,7 +465,7 @@ bilan() {
     END {
       printf "| Mesure | Valeur | Attendu |\n|---|---|---|\n"
       printf "| Place de marché au repos | %d réplicas | 2 (AWS) |\n", init
-      printf "| HPA : seuil franchi → nouveau pod prêt | %s | ≤ 90 s (US-016 AC2) |\n", (seuil && pret) ? (pret - seuil) " s" : "non observé"
+      printf "| %s → nouveau pod prêt | %s | ≤ 90 s (US-016 AC2) |\n", (cible > 0 ? "CPU ≥ cible du HPA (" cible " %)" : "Montée décidée par le HPA"), (seuil && pret) ? (pret - seuil) " s" : "non observé"
       printf "| Place de marché au plus | %d réplicas | ≤ 6 (US-016 AC2) |\n", maxp
       printf "| Retour à %d réplicas après le tir | %s | ≤ 10 min (US-016 AC3) |\n", init, retour ? (retour - fin) " s" : "non observé"
       printf "| Contrôle : seuil KEDA franchi → 2 consommateurs prêts | %s | ≤ 60 s (US-026 AC1) |\n", c2 ? (c2 - cs) " s (" (c2 - vague) " s après le début de la vague)" : "non observé"
@@ -406,6 +476,99 @@ bilan() {
       printf "| Nœuds prêts au plus | %d | ≤ 4 |\n", maxn
       printf "| Pods non planifiables au plus | %d | 0 hors drain |\n", attente
     }' "$CSV"
+}
+
+noeuds_prets() {
+  kc get nodes -o json | jq '[.items[] | select(any(.status.conditions[]; .type == "Ready" and .status == "True"))] | length'
+}
+
+repliques_lest() {
+  kc get nodes -o json >"$SESSION_TIR/noeuds.json"
+  kc get pods -A --field-selector=status.phase!=Succeeded,status.phase!=Failed -o json >"$SESSION_TIR/pods.json"
+  jq -n --slurpfile n "$SESSION_TIR/noeuds.json" --slurpfile p "$SESSION_TIR/pods.json" --argjson lest "$LEST_CPU_M" '
+    def milli: if endswith("m") then .[:-1] | tonumber else tonumber * 1000 end;
+    ($p[0].items | map(select(.spec.nodeName != null)) | group_by(.spec.nodeName)
+      | map({key: .[0].spec.nodeName, value: (map([.spec.containers[].resources.requests.cpu // "0" | milli] | add) | add)})
+      | from_entries) as $demandes
+    | [$n[0].items[] | select(.spec.unschedulable != true)
+        | ((.status.allocatable.cpu | milli) - ($demandes[.metadata.name] // 0)) / $lest | floor | if . < 0 then 0 else . end]
+    | add + 1'
+}
+
+poser_lest() {
+  kc apply -f - >/dev/null <<YAML
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lest
+  namespace: charge
+spec:
+  replicas: $1
+  selector:
+    matchLabels: { app.kubernetes.io/name: lest }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: lest }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 0
+      securityContext: { runAsNonRoot: true, runAsUser: 65535, runAsGroup: 65535, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: pause
+          image: $PAUSE_IMAGE
+          resources:
+            requests: { cpu: ${LEST_CPU_M}m, memory: 16Mi }
+            limits: { memory: 32Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+YAML
+}
+
+lest_en_attente() {
+  kc -n charge get pods -l app.kubernetes.io/name=lest --field-selector=status.phase=Pending -o json |
+    jq '[.items[] | select(any(.status.conditions[]?; .type == "PodScheduled" and .status == "False"))] | length'
+}
+
+scenario_autoscaler() {
+  local plancher repliques t0 t_attente=0 t_pret=0 limite prets attente
+  kc -n autoscaler get deployment cluster-autoscaler >/dev/null 2>&1 ||
+    echec "Cluster Autoscaler absent (installé par up-flux.sh sur AWS seulement ; non testable sur k3d)"
+  plancher="$(noeuds_prets)"
+  repliques="$(repliques_lest)"
+  kc apply -f "$(chemin_natif "$DOSSIER_CHARGE/k8s/tir.yaml")" >/dev/null
+  t0="$(maintenant)"
+  poser_lest "$repliques"
+  evenement "lest : $repliques pods de ${LEST_CPU_M}m demandés sur $plancher nœuds prêts, un de plus que la place libre"
+  limite=$((t0 + 600))
+  while [ "$(maintenant)" -lt "$limite" ]; do
+    prets="$(noeuds_prets || printf 0)"
+    attente="$(lest_en_attente || printf 0)"
+    [ "$t_attente" -gt 0 ] || [ "${attente:-0}" -eq 0 ] || {
+      t_attente="$(maintenant)"
+      evenement "lest : $attente pod(s) en attente faute de place"
+    }
+    if [ "${prets:-0}" -gt "$plancher" ]; then
+      t_pret="$(maintenant)"
+      break
+    fi
+    sleep 5
+  done
+  if [ "$t_pret" -gt 0 ] && [ "$t_attente" -gt 0 ]; then
+    evenement "US-016 AC4 : nœud supplémentaire prêt $((t_pret - t_attente)) s après le premier pod en attente ($prets nœuds ; attendu ≤ 300 s, ≤ 4 nœuds)"
+  elif [ "$t_attente" -eq 0 ]; then
+    evenement "US-016 AC4 : aucun pod de lest en attente (place libre sous-estimée ?), aucun nœud demandé"
+  else
+    evenement "US-016 AC4 : aucun nœud supplémentaire prêt en 600 s"
+  fi
+  kc -n charge delete deployment lest --wait=false >/dev/null || true
+  t0="$(maintenant)"
+  evenement "lest retiré, attente du retour à $plancher nœuds (Cluster Autoscaler : nœud inutile 2 min, délai après ajout 2 min)"
+  limite=$((t0 + 1200))
+  until [ "$(kc get nodes -o name | grep -c . || true)" -le "$plancher" ]; do
+    [ "$(maintenant)" -lt "$limite" ] || { evenement "US-016 AC4 : toujours plus de $plancher nœuds 20 min après le retrait du lest"; return 1; }
+    sleep 10
+  done
+  evenement "US-016 AC4 : retour à $plancher nœuds $(($(maintenant) - t0)) s après le retrait du lest"
+  [ "$t_pret" -gt 0 ] && [ $((t_pret - t_attente)) -le 300 ]
 }
 
 controler_reservations() {
@@ -463,6 +626,19 @@ if [ "$RESERVATIONS" -eq 1 ]; then
   controler_reservations
   exit 0
 fi
+if [ "$AUTOSCALER" -eq 1 ]; then
+  ARCHIVE="$ARCHIVE-autoscaler"
+  EVENEMENTS="$ARCHIVE/evenements.md"
+  mkdir -p "$ARCHIVE" "$SESSION_TIR"
+  trap nettoyer EXIT
+  printf '# Cluster Autoscaler du %s (US-016 AC4)\n\n' "$HORODATAGE" >"$EVENEMENTS"
+  kc get nodes -o wide | masquer_ip >&2
+  CODE_AUTOSCALER=0
+  scenario_autoscaler || CODE_AUTOSCALER=1
+  cat "$EVENEMENTS" >&2
+  journal "mesures archivées dans docs/mesures/charge/$(basename "$ARCHIVE")"
+  exit "$CODE_AUTOSCALER"
+fi
 [ "$VAGUE" -eq 0 ] && [ "$AMORCAGE" -eq 0 ] && [ "$SOURCE" = cluster ] || exiger_outils k6 openssl
 mkdir -p "$ARCHIVE" "$SESSION_TIR"
 trap nettoyer EXIT
@@ -497,7 +673,7 @@ while ! tir_termine; do
     T_VAGUE="$(maintenant)"
   fi
   if [ "$PERTE_FAITE" -eq 0 ] && [ "$(maintenant)" -ge $((DEBUT_PIC + 30)) ]; then
-    prets="$(kc -n place-de-marche get deployment place-de-marche -o jsonpath='{.status.readyReplicas}')"
+    prets="$(kc -n place-de-marche get deployment place-de-marche -o jsonpath='{.status.readyReplicas}' || true)"
     if [ "${prets:-0}" -ge "$SEUIL_PERTE" ] || [ "$(maintenant)" -ge $((DEBUT_PIC + $(secondes "$PIC") - 60)) ]; then
       PERTE_FAITE=1
       if [ "$PERTE" = pod ]; then perdre_pod; else perdre_noeud; fi
@@ -520,6 +696,10 @@ for f in "$ARCHIVE"/*.html; do
   [ ! -f "$f" ] || ! grep -qE '([0-9]{1,3}\.){3}[0-9]{1,3}' "$f" ||
     journal "ATTENTION (MT7) : adresse IP dans $(basename "$f"), à relire avant commit"
 done
+if [ "$ADRESSE_POSEE" -eq 1 ]; then
+  retirer_adresse_tir
+  sonder_limitation || true
+fi
 cat "$EVENEMENTS" >&2
 journal "mesures archivées dans docs/mesures/charge/$(basename "$ARCHIVE")"
-[ "$CODE_TIR" = 0 ] || exit 1
+[ "$CODE_TIR" = 0 ] && [ "$CODE_SONDE" = 0 ] || exit 1

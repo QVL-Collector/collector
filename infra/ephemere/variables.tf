@@ -122,9 +122,9 @@ variable "type_noeuds" {
 }
 
 variable "noeuds_souhaites" {
-  description = "Nœuds au démarrage, plancher du node group."
+  description = "Nœuds au démarrage, plancher du node group et du Cluster Autoscaler."
   type        = number
-  default     = 2
+  default     = 3
 
   validation {
     condition     = var.noeuds_souhaites >= 1 && var.noeuds_souhaites <= var.noeuds_max
@@ -133,7 +133,7 @@ variable "noeuds_souhaites" {
 }
 
 variable "noeuds_max" {
-  description = "Plafond du node group (MS10, D11 G4, US-004 AC6)."
+  description = "Plafond du node group et du Cluster Autoscaler (MS10, D11 G4, US-004 AC6, US-016 AC4)."
   type        = number
   default     = 4
 

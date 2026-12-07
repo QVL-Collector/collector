@@ -178,6 +178,7 @@ metadata:
     {{- include "collector.etiquettes" . | nindent 4 }}
 spec:
   minAvailable: {{ .valeurs.pdb.minDisponible }}
+  unhealthyPodEvictionPolicy: AlwaysAllow
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ .nom }}

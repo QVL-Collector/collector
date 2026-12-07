@@ -51,14 +51,14 @@ Aucune exigence ES directement servie ; la disponibilité est un risque relevé 
 
 ## Avancement (préparation hors ligne du 2026-12-07)
 
-Livrables : `preStop` de 5 s (sortie des endpoints avant l'arrêt), budget d'interruption `minAvailable: 1`, répartition par nœud `DoNotSchedule` ; palier « perte » de `tools/demo.sh` (`--perte pod` : suppression forcée d'un pod prêt au pic, délai du remplaçant ; `--perte noeud` : drain hors X11). Rapport : [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md).
+Livrables : `preStop` de 5 s (sortie des endpoints avant l'arrêt), budget d'interruption `minAvailable: 1`, répartition par nœud `DoNotSchedule` ; palier « perte » de `tools/demo.sh` (`--perte pod` : suppression forcée d'un pod prêt au pic, délai de retour au nombre de pods prêts d'avant, perte sautée sans pod prêt ; `--perte noeud` : drain hors X11). Rapport : [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md).
 
 | AC | État | Preuve ou reste à faire |
 |---|---|---|
 | AC1 | Prouvé sur k3d | Suppression forcée sous tir : 0,00 % d'erreurs sur 12 736 requêtes, remplaçant prêt en 5 s. AWS : jouer la perte à 4 réplicas prêts au moins (`SEUIL_PERTE`), car l'ALB vise les nœuds et le Service est en `externalTrafficPolicy: Local` (rapport, risque R2) |
 | AC2 | À faire après la session | Inscrire I3 (taux d'erreurs de la fenêtre) dans le relevé du sprint depuis `catalogue-resume.json` |
 | AC3 | Prouvé sur k3d | Palier « perte d'un pod » de `tools/demo.sh`, reprise affichée (`remplaçant prêt en N s`) |
-| AC4 | Prouvé (rendu et k3d) | Plancher 2 sur AWS, `PodDisruptionBudget` `minAvailable: 1`, `topologySpreadConstraints` par nœud ; k3d : 2 pods sur 2 nœuds, drain parallèle des deux nœuds : éviction du dernier pod refusée 24 fois par le budget en 2 min (rapport) |
+| AC4 | Prouvé (rendu et k3d) | Plancher 2 sur AWS, `PodDisruptionBudget` `minAvailable: 1` et `unhealthyPodEvictionPolicy: AlwaysAllow` (un pod non prêt reste évinçable, le drain n'est plus bloqué par une base perdue), `topologySpreadConstraints` par nœud ; k3d : 2 pods sur 2 nœuds, drain parallèle des deux nœuds : éviction du dernier pod refusée 24 fois par le budget en 2 min (rapport) |
 
 ## Definition of Done
 
@@ -76,6 +76,6 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Étape | Lien / date |
 |---|---|
 | Rapport de test | [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md) (k3d ; mesures AWS à ajouter) |
-| Rapport de revue de code | |
+| Rapport de revue de code | [US-016-017-026-033-revue-code.md](../docs/rapports/revues/US-016-017-026-033-revue-code.md) (retours traités le 2026-12-07) |
 | Validation Martin | AAAA-MM-JJ |
 | Livraison (PR / merge) | |

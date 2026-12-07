@@ -32,7 +32,7 @@ rules:
     resources: [poddisruptionbudgets]
     verbs: [get, list, watch, create, update, patch, delete]
   - apiGroups: [keda.sh]
-    resources: [scaledobjects, triggerauthentications]
+    resources: [scaledobjects]
     verbs: [get, list, watch, create, update, patch, delete]
   - apiGroups: [networking.k8s.io]
     resources: [networkpolicies]

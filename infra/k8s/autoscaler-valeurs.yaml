@@ -1,0 +1,34 @@
+nameOverride: cluster-autoscaler
+fullnameOverride: cluster-autoscaler
+cloudProvider: aws
+awsRegion: us-east-1
+autoDiscovery:
+  clusterName: collector
+image:
+  tag: v1.35.3@sha256:d45370bcadf7ae5e7a52281ccd79f7c0a72d0cf983b036bdc4f1afb2c34eebe3
+  pullPolicy: IfNotPresent
+podLabels:
+  collector/acces-aws: "true"
+extraArgs:
+  logtostderr: true
+  stderrthreshold: info
+  v: 2
+  expander: least-waste
+  balance-similar-node-groups: true
+  skip-nodes-with-local-storage: false
+  skip-nodes-with-system-pods: false
+  scale-down-delay-after-add: 2m
+  scale-down-unneeded-time: 2m
+  max-node-provision-time: 5m
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  seccompProfile: { type: RuntimeDefault }
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: [ALL] }
+resources:
+  requests: { cpu: 50m, memory: 128Mi }
+  limits: { memory: 384Mi }

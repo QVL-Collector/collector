@@ -70,7 +70,7 @@ controle:
     file: controle.demandes
     min: 1
     max: 3
-    seuilFile: 20
+    seuilFile: 5
     refroidissementS: 60
 
 interactions:
@@ -84,7 +84,7 @@ interactions:
     file: interactions.publication-decidee
     min: 1
     max: 2
-    seuilFile: 20
+    seuilFile: 2
     refroidissementS: 60
 
 transactions:

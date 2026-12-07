@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | En cours (préparée hors ligne le 2026-12-07, prouvée sur k3d ; mesures en session AWS 3) |
+| Statut | En cours (préparée hors ligne le 2026-12-07, prouvée sur k3d, revue traitée ; mesures en session AWS 3) |
 | Sprint | 2 (J5), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 5 points |
@@ -65,9 +65,9 @@ Livrables : HPA de la Place de marché et du front (déjà en place, cible CPU 7
 | AC | État | Preuve ou reste à faire |
 |---|---|---|
 | AC1 | Prêt, vert sur k3d | Seuils `p(95)<500`, erreurs `<1 %`, contrôles `≥99 %` écrits dans `tests/charge/catalogue.js` avant tout tir ; k3d : code de sortie 0 aux quatre tirs. AWS : `demo.sh --source poste` par l'ALB (lettre de l'AC) |
-| AC2 | Mécanisme prouvé sur k3d | 2 → 4 réplicas (plafond local), nouveau pod prêt 0 à 9 s après le seuil (4 tirs). AWS : ≤ 90 s et ≤ 6 à mesurer ; capacité : 3 nœuds recommandés (rapport, § Capacité) |
+| AC2 | Mécanisme prouvé sur k3d | 2 → 4 réplicas (plafond local), nouveau pod prêt 0 à 9 s après le seuil (4 tirs). Le bilan de `demo.sh` mesure désormais le délai depuis le premier relevé où la CPU atteint la cible du HPA (lettre de l'AC). AWS : ≤ 90 s et ≤ 6 à mesurer ; capacité : 3 nœuds t3.medium (décision de Martin du 2026-12-07) |
 | AC3 | Mécanisme prouvé sur k3d | Retour à 2 réplicas 32 à 70 s après le tir (descente 60 s, valeur AWS). À mesurer sur EKS |
-| AC4 | **Bloqué, décision de Martin** | Cluster Autoscaler jamais installé ni expérimenté (X9 reporté) ; repli D03 proposé : node group fixe de 3 nœuds |
+| AC4 | Outillé ; **à prouver en session AWS 3** | Cluster Autoscaler retenu (décision de Martin du 2026-12-07, [D03](../docs/decisions/D03-hebergement-orchestration.md) complément) : installé par `tools/up-flux.sh` (namespace `autoscaler`, chart 9.61.0, image 1.35.3 épinglée), `LabRole` du nœud par l'IMDS (exception de `tools/sortie-sans-imds.jq`), node group 3 → 4 découvert par ses étiquettes (Terraform). Scénario `tools/demo.sh --autoscaler` : lest de pods en attente, délai jusqu'au nœud prêt (≤ 300 s), retour à 3. Non testable sur k3d : rendu Helm, admission PSA `restricted` (dry-run serveur) et filtre IMDS prouvés. Repli si échec : node group fixe de 3 nœuds |
 | AC5 | Prouvé sur k3d | `tools/demo.sh` : nœuds, pods, CPU, consommateurs et files toutes les 5 s, tableau de bord k6 (latence, erreurs) sur `127.0.0.1:5665`, paliers nominal, montée, pic, descente. AWS : `tools/status.sh` vert avant |
 | AC6 | Prouvé sur k3d | `docs/mesures/charge/<date>-<profil>/` : rapport HTML k6, résumés JSON, `suivi.csv`, `evenements.md` avec bilan par AC |
 | AC7 | Outillé, relecture manuelle restante | Adresses masquées à l'écriture (`masquer_ip`), alerte si une adresse reste dans le HTML ; aucun jeton ni identifiant dans les sorties (vérifié sur les archives k3d) |
@@ -88,6 +88,6 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Étape | Lien / date |
 |---|---|
 | Rapport de test | [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md) (k3d ; mesures AWS à ajouter) |
-| Rapport de revue de code | |
+| Rapport de revue de code | [US-016-017-026-033-revue-code.md](../docs/rapports/revues/US-016-017-026-033-revue-code.md) (fusion après correction ; retours traités le 2026-12-07) |
 | Validation Martin | AAAA-MM-JJ |
 | Livraison (PR / merge) | |

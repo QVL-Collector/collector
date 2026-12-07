@@ -47,6 +47,11 @@ retirer_charges_cluster() {
     journal "ATTENTION : API du cluster injoignable (adresse du poste changée ?) ; releases non retirées, l'inventaire tranchera"
     return 0
   fi
+  if command -v helm >/dev/null 2>&1 && helm --kube-context "$NOM" status cluster-autoscaler -n autoscaler >/dev/null 2>&1; then
+    journal "retrait du Cluster Autoscaler en premier (plus aucun nœud ajouté ; le node group est détruit quelle que soit sa taille)"
+    helm --kube-context "$NOM" uninstall cluster-autoscaler -n autoscaler --wait --timeout 3m >/dev/null ||
+      journal "ATTENTION : Cluster Autoscaler non retiré ; le destroy supprime le node group quelle que soit sa taille"
+  fi
   retirer_flux
   if command -v helm >/dev/null 2>&1; then
     { helm --kube-context "$NOM" list -A -o json || printf '[]'; } | tr -d '\r' | jq -r '.[] | "\(.namespace) \(.name)"' |
