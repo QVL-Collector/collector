@@ -66,11 +66,11 @@ admission() {
   if sortie="$("$@" 2>&1)"; then
     if [ "$attendu" = admis ]; then resultat "$ac" ok "admis : $detail"; else resultat "$ac" ko "admis à tort : $detail"; fi
   elif raison="$(printf '%s' "$sortie" | motif)" && [ -n "$raison" ]; then
-    if [ "$attendu" = refuse ]; then
-      resultat "$ac" ok "refusé : $detail ($raison)"
-    else
-      resultat "$ac" ko "refusé à tort : $detail ($raison)"
-    fi
+    case "$attendu:$raison" in
+      admis:*) resultat "$ac" ko "refusé à tort : $detail ($raison)" ;;
+      *:*"$attendu"*) resultat "$ac" ok "refusé : $detail ($raison)" ;;
+      *) resultat "$ac" ko "refusé par un autre motif que $attendu : $detail ($raison)" ;;
+    esac
   else
     resultat "$ac" ko "erreur inattendue : $detail : $(printf '%s' "$sortie" | tr '\n' ' ' | cut -c1-200)"
   fi
@@ -137,10 +137,10 @@ controler_pss() {
     fi
     base="$(pod_json "$ns" essai-admission '{}' 'true')"
     admission AC2 admis "$ns : pod conforme" essai_serveur <<<"$base"
-    admission AC2 refuse "$ns : pod privilégié" essai_serveur \
+    admission AC2 PodSecurity "$ns : pod privilégié" essai_serveur \
       <<<"$(printf '%s' "$base" | jq '.spec.containers[0].securityContext |= (del(.allowPrivilegeEscalation) | .privileged = true)')"
-    admission AC2 refuse "$ns : pod hostNetwork" essai_serveur <<<"$(printf '%s' "$base" | jq '.spec.hostNetwork = true')"
-    admission AC2 refuse "$ns : pod hostPath" essai_serveur <<<"$(printf '%s' "$base" |
+    admission AC2 PodSecurity "$ns : pod hostNetwork" essai_serveur <<<"$(printf '%s' "$base" | jq '.spec.hostNetwork = true')"
+    admission AC2 PodSecurity "$ns : pod hostPath" essai_serveur <<<"$(printf '%s' "$base" |
       jq '.spec.volumes = [{ name: "hote", hostPath: { path: "/" } }]
         | .spec.containers[0].volumeMounts = [{ name: "hote", mountPath: "/hote", readOnly: true }]')"
   done
@@ -156,11 +156,11 @@ service_json() {
 controler_exposition() {
   local ns cle port liste
   for ns in "${NS_APPLI[@]}" default; do
-    admission AC3 refuse "$ns : Service LoadBalancer" essai_serveur <<<"$(service_json "$ns" essai-exposition LoadBalancer "")"
+    admission AC3 collector-exposition "$ns : Service LoadBalancer" essai_serveur <<<"$(service_json "$ns" essai-exposition LoadBalancer "")"
   done
-  admission AC3 refuse "place-de-marche : NodePort sans port fixé" essai_serveur \
+  admission AC3 collector-exposition "place-de-marche : NodePort sans port fixé" essai_serveur \
     <<<"$(service_json place-de-marche essai-exposition NodePort "")"
-  admission AC3 refuse "place-de-marche : NodePort 31999 hors liste" essai_serveur \
+  admission AC3 collector-exposition "place-de-marche : NodePort 31999 hors liste" essai_serveur \
     <<<"$(service_json place-de-marche essai-exposition NodePort 31999)"
   liste="$(kc -n kube-system get configmap collector-nodeports-autorises -o json 2>/dev/null |
     jq -r '.data // {} | to_entries[] | "\(.key) \(.value)"')"
@@ -176,7 +176,7 @@ controler_exposition() {
     fi
     admission AC3 admis "$cle : NodePort $port de la liste (mise à jour)" kc -n "$ns" patch service "${cle#*.}" \
       --dry-run=server --type merge -p '{"metadata":{"annotations":{"collector/essai-admission":"1"}}}'
-    admission AC3 refuse "$cle : NodePort déplacé sur 31999" kc -n "$ns" patch service "${cle#*.}" \
+    admission AC3 collector-exposition "$cle : NodePort déplacé sur 31999" kc -n "$ns" patch service "${cle#*.}" \
       --dry-run=server --type json -p '[{"op":"replace","path":"/spec/ports/0/nodePort","value":31999}]'
   done <<<"$liste"
 }
@@ -186,26 +186,26 @@ controler_plafonds() {
   kc get crd scaledobjects.keda.sh >/dev/null 2>&1 && keda=1
   while read -r ns plafond; do
     [ -n "$ns" ] || continue
-    admission AC4 refuse "$ns : Deployment à $((plafond + 1)) répliques (plafond $plafond)" essai_serveur \
+    admission AC4 collector-plafonds "$ns : Deployment à $((plafond + 1)) répliques (plafond $plafond)" essai_serveur \
       <<<"$(kc -n "$ns" create deployment essai-plafond --image="$IMAGE_SONDE" --replicas=$((plafond + 1)) \
         --dry-run=client -o json)"
     admission AC4 admis "$ns : Deployment à $plafond répliques" essai_serveur \
       <<<"$(kc -n "$ns" create deployment essai-plafond --image="$IMAGE_SONDE" --replicas="$plafond" \
         --dry-run=client -o json)"
-    admission AC4 refuse "$ns : HPA à $((plafond + 1)) répliques au plus" essai_serveur <<<"$(jq -n --arg ns "$ns" \
+    admission AC4 collector-plafonds "$ns : HPA à $((plafond + 1)) répliques au plus" essai_serveur <<<"$(jq -n --arg ns "$ns" \
       --argjson max $((plafond + 1)) '{ apiVersion: "autoscaling/v2", kind: "HorizontalPodAutoscaler",
         metadata: { name: "essai-plafond", namespace: $ns },
         spec: { scaleTargetRef: { apiVersion: "apps/v1", kind: "Deployment", name: "essai-plafond" },
           minReplicas: 1, maxReplicas: $max } }')"
     if [ "$keda" -eq 1 ]; then
-      admission AC4 refuse "$ns : ScaledObject à $((plafond + 1)) répliques au plus" essai_serveur <<<"$(jq -n \
+      admission AC4 collector-plafonds "$ns : ScaledObject à $((plafond + 1)) répliques au plus" essai_serveur <<<"$(jq -n \
         --arg ns "$ns" --argjson max $((plafond + 1)) '{ apiVersion: "keda.sh/v1alpha1", kind: "ScaledObject",
           metadata: { name: "essai-plafond", namespace: $ns },
           spec: { scaleTargetRef: { name: "essai-plafond" }, maxReplicaCount: $max,
             triggers: [{ type: "cpu", metricType: "Utilization", metadata: { value: "70" } }] } }')"
     fi
     for deploiement in $(kc -n "$ns" get deployment,statefulset -o name); do
-      admission AC4 refuse "$ns : ${deploiement#*/} mis à l'échelle à $((plafond + 1))" \
+      admission AC4 collector-plafonds "$ns : ${deploiement#*/} mis à l'échelle à $((plafond + 1))" \
         kc -n "$ns" scale "$deploiement" --replicas=$((plafond + 1)) --dry-run=server
     done
     if kc -n "$ns" get resourcequota plafonds -o jsonpath='{.spec.hard.services\.loadbalancers}' 2>/dev/null |
@@ -232,6 +232,17 @@ retirer_sondes() {
   kc delete pods --all-namespaces -l "$ETIQUETTE_SONDE=true" --wait=false >/dev/null 2>&1 || true
 }
 
+attendre_retrait_sondes() {
+  local i restantes
+  retirer_sondes
+  for ((i = 0; i < 30; i++)); do
+    restantes="$(kc get pods --all-namespaces -l "$ETIQUETTE_SONDE=true" -o name)"
+    [ -n "$restantes" ] || return 0
+    sleep 2
+  done
+  echec "sondes d'un contrôle précédent encore présentes après 60 s"
+}
+
 ip_sonde() { kc -n "${1%%/*}" get pod "${1#*/}" -o jsonpath='{.status.podIP}'; }
 
 dans() {
@@ -240,7 +251,7 @@ dans() {
   kc -n "${sonde%%/*}" exec "${sonde#*/}" -- "$@"
 }
 
-flux() {
+essai_flux() {
   local attendu="$1" source="$2" cible="$3" port="$4" detail="$5" essais=1 i ouvert=0
   [ "$attendu" = ouvert ] && essais=10
   for ((i = 0; i < essais; i++)); do
@@ -296,42 +307,42 @@ controler_flux() {
   base="${BASE:-$(ip_sonde base-locale/sonde-postgres)}"
   journal "sondes démarrées : ${#SONDES[@]} ; flux autorisés d'abord (jusqu'à 30 s pour l'application des politiques)"
 
-  flux ouvert "$pdm" "$base" 5432 "Place de marché vers la base"
-  flux ouvert "$itr" "$base" 5432 "Interactions vers la base"
-  flux ouvert "$trx" "$base" 5432 "Transactions vers la base"
-  flux ferme "$ctl" "$base" 5432 "Contrôle vers la base (X19)"
-  flux ferme "$frt" "$base" 5432 "front vers la base"
-  flux ferme "$intrus" "$base" 5432 "pod non déclaré de place-de-marche vers la base"
-  flux ferme "$quelconque" "$base" 5432 "pod quelconque (default) vers la base"
+  essai_flux ouvert "$pdm" "$base" 5432 "Place de marché vers la base"
+  essai_flux ouvert "$itr" "$base" 5432 "Interactions vers la base"
+  essai_flux ouvert "$trx" "$base" 5432 "Transactions vers la base"
+  essai_flux ferme "$ctl" "$base" 5432 "Contrôle vers la base (X19)"
+  essai_flux ferme "$frt" "$base" 5432 "front vers la base"
+  essai_flux ferme "$intrus" "$base" 5432 "pod non déclaré de place-de-marche vers la base"
+  essai_flux ferme "$quelconque" "$base" 5432 "pod quelconque (default) vers la base"
 
-  flux ouvert "$pdm" "$ip_mq" 5672 "Place de marché vers le broker"
-  flux ouvert "$ctl" "$ip_mq" 5672 "Contrôle vers le broker"
-  flux ouvert "$itr" "$ip_mq" 5672 "Interactions vers le broker"
-  flux ferme "$trx" "$ip_mq" 5672 "Transactions vers le broker"
-  flux ferme "$frt" "$ip_mq" 5672 "front vers le broker"
-  flux ferme "$intrus" "$ip_mq" 5672 "pod non déclaré de place-de-marche vers le broker"
-  flux ferme "$quelconque" "$ip_mq" 5672 "pod quelconque (default) vers le broker"
-  flux ferme "$pdm" "$ip_mq" 15672 "Place de marché vers la console du broker"
+  essai_flux ouvert "$pdm" "$ip_mq" 5672 "Place de marché vers le broker"
+  essai_flux ouvert "$ctl" "$ip_mq" 5672 "Contrôle vers le broker"
+  essai_flux ouvert "$itr" "$ip_mq" 5672 "Interactions vers le broker"
+  essai_flux ferme "$trx" "$ip_mq" 5672 "Transactions vers le broker"
+  essai_flux ferme "$frt" "$ip_mq" 5672 "front vers le broker"
+  essai_flux ferme "$intrus" "$ip_mq" 5672 "pod non déclaré de place-de-marche vers le broker"
+  essai_flux ferme "$quelconque" "$ip_mq" 5672 "pod quelconque (default) vers le broker"
+  essai_flux ferme "$pdm" "$ip_mq" 15672 "Place de marché vers la console du broker"
 
-  flux ouvert "$pdm" "$ip_kc" 8080 "Place de marché vers Keycloak"
-  flux ouvert "$itr" "$ip_kc" 8080 "Interactions vers Keycloak"
-  flux ouvert "$trx" "$ip_kc" 8080 "Transactions vers Keycloak"
-  flux ferme "$ctl" "$ip_kc" 8080 "Contrôle vers Keycloak et sa console"
-  flux ferme "$frt" "$ip_kc" 8080 "front vers Keycloak et sa console"
-  flux ferme "$quelconque" "$ip_kc" 8080 "pod quelconque (default) vers Keycloak et sa console (X19)"
-  flux ferme "$pdm" "$ip_kc" 9000 "Place de marché vers la gestion de Keycloak"
+  essai_flux ouvert "$pdm" "$ip_kc" 8080 "Place de marché vers Keycloak"
+  essai_flux ouvert "$itr" "$ip_kc" 8080 "Interactions vers Keycloak"
+  essai_flux ouvert "$trx" "$ip_kc" 8080 "Transactions vers Keycloak"
+  essai_flux ferme "$ctl" "$ip_kc" 8080 "Contrôle vers Keycloak et sa console"
+  essai_flux ferme "$frt" "$ip_kc" 8080 "front vers Keycloak et sa console"
+  essai_flux ferme "$quelconque" "$ip_kc" 8080 "pod quelconque (default) vers Keycloak et sa console (X19)"
+  essai_flux ferme "$pdm" "$ip_kc" 9000 "Place de marché vers la gestion de Keycloak"
 
-  flux ouvert "$trx" "$ip_pdm" 8081 "Transactions vers « réserver » (X12)"
-  flux ferme "$itr" "$ip_pdm" 8081 "Interactions vers « réserver » (X12)"
-  flux ferme "$ctl" "$ip_pdm" 8081 "Contrôle vers « réserver » (X12)"
-  flux ferme "$frt" "$ip_pdm" 8081 "front vers « réserver »"
-  flux ferme "$intrus" "$ip_pdm" 8081 "pod non déclaré de place-de-marche vers « réserver »"
-  flux ferme "$quelconque" "$ip_pdm" 8081 "pod quelconque (default) vers « réserver »"
+  essai_flux ouvert "$trx" "$ip_pdm" 8081 "Transactions vers « réserver » (X12)"
+  essai_flux ferme "$itr" "$ip_pdm" 8081 "Interactions vers « réserver » (X12)"
+  essai_flux ferme "$ctl" "$ip_pdm" 8081 "Contrôle vers « réserver » (X12)"
+  essai_flux ferme "$frt" "$ip_pdm" 8081 "front vers « réserver »"
+  essai_flux ferme "$intrus" "$ip_pdm" 8081 "pod non déclaré de place-de-marche vers « réserver »"
+  essai_flux ferme "$quelconque" "$ip_pdm" 8081 "pod quelconque (default) vers « réserver »"
 
-  flux ferme "$ctl" "$ip_pdm" 9090 "Contrôle vers la gestion de la Place de marché"
-  flux ferme "$trx" "$ip_itr" 8080 "Transactions vers l'API d'Interactions"
-  flux ferme "$ctl" "$INTERNET" 443 "Contrôle vers Internet"
-  flux ferme "$pdm" "$INTERNET" 443 "Place de marché sans étiquette d'accès AWS vers Internet"
+  essai_flux ferme "$ctl" "$ip_pdm" 9090 "Contrôle vers la gestion de la Place de marché"
+  essai_flux ferme "$trx" "$ip_itr" 8080 "Transactions vers l'API d'Interactions"
+  essai_flux ferme "$ctl" "$INTERNET" 443 "Contrôle vers Internet"
+  essai_flux ferme "$pdm" "$INTERNET" 443 "Place de marché sans étiquette d'accès AWS vers Internet"
   dns ouvert "$ctl" "Contrôle"
   dns ferme "$frt" "front, sans sortie DNS"
 }
@@ -382,7 +393,7 @@ controler_imds() {
   else
     resultat AC5 ko "Place de marché (collector/acces-aws) : identifiants non obtenus ($code)"
   fi
-  flux ouvert "$sonde" "s3.$AWS_REGION.amazonaws.com" 443 "Place de marché (collector/acces-aws) vers S3"
+  essai_flux ouvert "$sonde" "s3.$AWS_REGION.amazonaws.com" 443 "Place de marché (collector/acces-aws) vers S3"
   resultat AC5 na "Fluent Bit et Cluster Autoscaler : non déployés (US-014, US-017), accès à prouver à leur installation"
 }
 
@@ -424,12 +435,12 @@ controler_secrets() {
   else
     resultat AC7 ko "pods avec jeton monté : $(printf '%s' "$pods" | tr '\n' ' ')"
   fi
-  admission AC7 refuse "place-de-marche : pod qui monte le jeton de son compte de service" essai_serveur \
+  admission AC7 collector-jeton-compte-service "place-de-marche : pod qui monte le jeton de son compte de service" essai_serveur \
     <<<"$(pod_json place-de-marche essai-admission '{}' 'true' | jq '.spec.automountServiceAccountToken = true')"
 }
 
 trap retirer_sondes EXIT
-retirer_sondes
+attendre_retrait_sondes
 journal "contrôle du cloisonnement sur $CONTEXTE"
 printf 'Contrôle du cloisonnement (US-006) : %s, %s\n' "$CONTEXTE" "$(date -u +%Y-%m-%dT%H:%MZ)"
 controler_politiques

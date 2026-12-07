@@ -2,7 +2,7 @@
 # Banc local d'US-006, sans AWS ni images de l'application : cluster k3d dédié (kube-router applique les politiques
 # réseau), socle, namespaces et admission de infra/k8s, charts du canal et de l'application avec des empreintes
 # factices (pods non démarrés ; politiques, Services, quotas et HPA réels), CRD ScaledObject minimale, puis
-# controle-cloisonnement.sh. Cluster supprimé en sortie, sauf --garder.
+# controle-cloisonnement.sh. Cluster créé par le banc supprimé en sortie, sauf --garder ; cluster existant refusé, intact.
 #   ./k3d-cloisonnement.sh [--nom NOM] [--garder]
 
 set -euo pipefail
@@ -37,9 +37,12 @@ supprimer_cluster() {
 
 creer_cluster() {
   local serveur
-  k3d cluster list "$NOM_CLUSTER" >/dev/null 2>&1 && echec "cluster $NOM_CLUSTER déjà présent : k3d cluster delete $NOM_CLUSTER"
+  if k3d cluster list "$NOM_CLUSTER" >/dev/null 2>&1; then
+    echec "cluster $NOM_CLUSTER déjà présent, laissé intact : le supprimer (k3d cluster delete $NOM_CLUSTER) ou choisir --nom"
+  fi
   k3d cluster create "$NOM_CLUSTER" --agents 1 --no-lb --k3s-arg "--disable=traefik@server:0" \
     --k3s-arg "--disable=servicelb@server:0" --kubeconfig-switch-context=false --wait --timeout 300s >/dev/null
+  trap supprimer_cluster EXIT
   serveur="$(kubectl config view -o jsonpath="{.clusters[?(@.name==\"$CONTEXTE\")].cluster.server}")"
   kubectl config set-cluster "$CONTEXTE" --server="$(printf '%s' "$serveur" | sed -E 's|//[^:]+:|//127.0.0.1:|')" >/dev/null
   kc wait --for=condition=Ready nodes --all --timeout=180s >/dev/null
@@ -77,9 +80,20 @@ spec:
 YAML
 }
 
+attendre_pods_crees() {
+  local i
+  for ((i = 0; i < 60; i++)); do
+    kc get deployment,statefulset --all-namespaces -o json |
+      jq -e '[.items[] | select((.status.replicas // 0) != (.spec.replicas // 1))] | length == 0' >/dev/null && return 0
+    sleep 2
+  done
+  return 1
+}
+
 installer() {
-  kc apply -f "$DOSSIER_K8S/socle.yaml" -f "$DOSSIER_K8S/application.yaml" -f "$DOSSIER_K8S/admission.yaml" \
-    -f "$DOSSIER_K8S/base-locale.yaml" >/dev/null
+  local crees=1
+  kc apply -f "$DOSSIER_K8S/socle.yaml" -f "$DOSSIER_K8S/application.yaml" -f "$DOSSIER_K8S/nodeports-autorises.yaml" \
+    -f "$DOSSIER_K8S/admission.yaml" -f "$DOSSIER_K8S/base-locale.yaml" >/dev/null
   crd_scaledobject
   hm template application "$(chemin_natif "$DEPOT/infra/application")" -n collector \
     -f "$(chemin_natif "$DEPOT/infra/application/valeurs-aws.yaml")" -f "$(chemin_natif "$EMPREINTES")" |
@@ -88,16 +102,16 @@ installer() {
   hm upgrade --install canal "$(chemin_natif "$DEPOT/infra/canal")" -n canal >/dev/null
   hm upgrade --install application "$(chemin_natif "$DEPOT/infra/application")" -n collector --no-hooks \
     -f "$(chemin_natif "$DEPOT/infra/application/valeurs-k3d.yaml")" -f "$(chemin_natif "$EMPREINTES")" >/dev/null
-  sleep 15
+  attendre_pods_crees || crees=0
   if kc get events --all-namespaces --field-selector reason=FailedCreate -o name | grep -q .; then
     kc get events --all-namespaces --field-selector reason=FailedCreate >&2
     echec "pods du chart refusés à la création"
   fi
+  [ "$crees" -eq 1 ] || echec "pods du chart non créés en 120 s"
   journal "charts installés : aucun pod refusé par Pod Security, l'admission ou les quotas"
 }
 
 exiger_outils k3d kubectl helm jq
-trap supprimer_cluster EXIT
 creer_cluster
 ecrire_empreintes
 installer

@@ -152,6 +152,8 @@ lire_ports() {
 
 poser_nodeports_autorises() {
   local valeur cle donnees=()
+  kc -n kube-system get configmap collector-nodeports-autorises >/dev/null 2>&1 ||
+    kc create -f "$DOSSIER_K8S/nodeports-autorises.yaml" >/dev/null
   [ "${#VALEURS_PORTS[@]}" -gt 0 ] || return 0
   for valeur in "${VALEURS_PORTS[@]}"; do
     case "${valeur%%.*}" in
@@ -171,8 +173,8 @@ poser_nodeports_autorises() {
 poser_namespaces() {
   kc apply -f "$DOSSIER_K8S/socle.yaml" >/dev/null
   kc apply -f "$DOSSIER_K8S/application.yaml" >/dev/null
-  kc apply -f "$DOSSIER_K8S/admission.yaml" >/dev/null
   poser_nodeports_autorises
+  kc apply -f "$DOSSIER_K8S/admission.yaml" >/dev/null
   kc -n front delete networkpolicy sortie-sans-imds --ignore-not-found >/dev/null
   journal "namespaces applicatifs (PSS restricted, quotas, plafonds), refus par défaut, DNS et admission posés"
 }
