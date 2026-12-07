@@ -207,6 +207,7 @@ func (b *bancDesJournaux) soumettreAvec(t *testing.T, corps string, entetes map[
 	t.Helper()
 	v := b.nouveauVendeur()
 	cree, creation := b.creerAvec(t, v, corps)
+	b.assurerUnePhoto(t, v.jeton, cree.ID)
 	debut := time.Now()
 	var soumis articleRecu
 	r := b.requete(t, http.MethodPost, cheminSoumission(cree.ID)+suffixe, v.jeton, fmt.Sprintf(`{"revision":%d}`, cree.Revision), entetes).exiger(t, http.StatusAccepted)
