@@ -65,6 +65,9 @@ func lancerLeProcessusPlaceDeMarche(t *testing.T, binaire string, canal *canalDe
 	variables["ADRESSE_METRIQUES"] = adresses.metriques
 	variables["LIMITE_DEBIT_PAR_MINUTE"] = "6000000"
 	variables["LIMITE_DEBIT_RAFALE"] = "100000"
+	for nom, valeur := range nouveauBucket(t).variables() {
+		variables[nom] = valeur
+	}
 	journal := &journalPartage{}
 	processus := exec.Command(binaire, "serve")
 	processus.Env = environnementDuProcessus(variables)
