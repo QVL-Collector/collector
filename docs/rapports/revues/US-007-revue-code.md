@@ -7,7 +7,7 @@
 | Date | 2026-11-25 |
 | Périmètre | chart `infra/application` ; `infra/flux` ; `infra/k8s/{application,base-locale}.yaml`, `secrets-autorises.txt` ; `infra/identite/Dockerfile` ; `infra/ephemere/{application,sorties}.tf` ; `tools/ci/{publier.sh,outils.yml}` ; job `publication` de `.github/workflows/ci.yml` ; `tools/up-flux.sh` ; `tools/github/configurer-depot.sh` ; retouches `infra/canal` ; `.trivyignore` (KSV-0056) ; `infra/README.md` |
 | Références | [D03](../../decisions/D03-hebergement-orchestration.md) (MS3 à MS5, X16), [D06](../../decisions/D06-authentification-autorisation.md), [D07](../../decisions/D07-donnees.md) (MD2), [D08](../../decisions/D08-exposition-tls-domaine.md) (liste blanche de l'ALB), [D09](../../decisions/D09-observabilite.md), [D10](../../decisions/D10-forge-ci-cd.md) (R1, P2, filet P1, MP4 à MP6), [D11](../../decisions/D11-iac-allumage-cout.md) ; [cicd.md](../../processus/cicd.md) ; précédent [US-004](US-004-revue-code.md) |
-| Hors revue (connu) | Revérification continue des signatures dans le cluster (V1, hors périmètre de l'US) ; passage des paquets GHCR en public (manuel, D10) ; validation Sécurité de KSV-0056 (en cours) |
+| Hors revue (connu) | Revérification continue des signatures dans le cluster (V1, hors périmètre de l'US) ; passage des paquets GHCR en public (manuel, D10) ; KSV-0056 validée par Martin le 2026-12-07, revue Sécurité à l’audit J6 |
 | Verdict | **Non fusionnable en l'état** (3 bloquantes, 6 majeures, 8 mineures, 6 suggestions) |
 
 ## Vérifications exécutées
