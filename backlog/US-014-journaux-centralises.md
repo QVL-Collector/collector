@@ -32,6 +32,19 @@ En tant qu'exploitant, je veux retrouver dans CloudWatch tous les journaux d'une
 - **AC5 (Sécurité)** — Given un jeton, une URL présignée ou un secret dans une requête, When il est journalisé, Then il est masqué à la source puis dans Fluent Bit ; une valeur piégée est absente de CloudWatch.
 - **AC6 (Sécurité)** — Given un événement d'audit émis par un service, When il est rangé, Then son origine vient des métadonnées Kubernetes, pas du contenu du message.
 
+## Avancement par AC
+
+Au 2026-12-07. Back : PR #56 fusionnée ([rapport](../docs/rapports/tests/US-014-rapport-tests.md), section Back). DevOps : branche `feat/US-014-015-observabilite-plateforme`, prouvée sur k3d (section DevOps du rapport).
+
+| AC | Back | DevOps (k3d) | Reste sur AWS |
+|---|---|---|---|
+| AC1 | Prouvé | Journaux corrélés relus après collecte | — |
+| AC2 | — | Aiguillage app/audit prouvé (sortie standard) ; groupes et rétentions déjà en IaC | Arrivée dans CloudWatch, rétentions : `controle-observabilite.sh --valeurs aws` |
+| AC3 | Corrélation de bout en bout prouvée en test | Commande `--correlation` et requête enregistrée prêtes | Incident provoqué (Contrôle arrêté), parcours dans Logs Insights |
+| AC4 | Prouvé | — | Visible dans `/collector/audit` |
+| AC5 | Source prouvée | Seconde couche prouvée (6 valeurs piégées) | Valeurs piégées absentes de CloudWatch |
+| AC6 | Côté service prouvé | Origine par les métadonnées prouvée | Flux CloudWatch `namespace.pod` |
+
 ## Sécurité
 
 | Exigence | Comment l'US la sert | AC |

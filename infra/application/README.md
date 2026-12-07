@@ -20,6 +20,7 @@ Un seul chart pour les quatre services Go, le front et Keycloak ([D03](../../doc
 | `placeDeMarche.accesAws` | Seul pod à joindre l'IMDS (rôle du nœud) et HTTPS sortant, pour les photos (MS3, X16) ; étiquette `collector/acces-aws`, seule exception admise par `tools/sortie-sans-imds.jq` |
 | `placeDeMarche.rejeu.depuis` | Rend le Job de rejeu de l'outbox (MC9), lancé par l'exploitation |
 | `migrations.imageAttente` | Conteneur d'initialisation qui attend la base : une politique réseau n'admet un pod neuf qu'après quelques secondes (constaté sur k3d), et `goose` ne réessaie pas |
+| `metriques.port`, `metriques.namespace` | Port `metriques` (9091) et `ADRESSE_METRIQUES` des quatre services Go ; entrée ouverte aux seuls pods Prometheus du namespace `observabilite` (US-015, MO5) ; jamais ajouté aux Services NodePort, relevé par `PodMonitor` ([infra/observabilite](../observabilite/README.md)) |
 | `<service>.nodePort` | Repris des sorties Terraform (`nodeport_front`, `nodeports_application`) par `up-flux.sh` sur AWS |
 
 AWS (`valeurs-aws.yaml`, `cidr_vpc` 10.30.0.0/16) : sources = sous-réseaux publics de l'ALB 10.30.0.0/24 et 10.30.1.0/24, base = sous-réseaux privés 10.30.16.0/20 et 10.30.32.0/20, `accesAws` actif, descente HPA en 60 s (X7 bis de XP01 : 10 min 16 s avec 300 s). k3d (`valeurs-k3d.yaml`) : domaine `collector.localhost`, base locale sans TLS, une réplique par service, IMDS absente.
@@ -43,7 +44,7 @@ ConfigMap `autorites-rds` (clé `ca.pem`) sur AWS, monté en `/etc/autorites-rds
 - Non root, système de fichiers en lecture seule, `drop: [ALL]`, `seccomp` `RuntimeDefault`, aucun jeton de compte de service monté ; PSS `restricted` sur chaque namespace.
 - Image refusée au rendu si elle n'est pas épinglée par empreinte ou hors de `registreAttendu`.
 - HPA : Place de marché et front, 2 à 6 (D03) ; Contrôle mis à l'échelle par KEDA (US-026).
-- Flux ouverts ([templates/politiques-reseau.yaml](templates/politiques-reseau.yaml)) : ALB vers 8080 du front, des API et de Keycloak ; 8081 (« réserver ») depuis Transactions seul, jamais exposé ; base pour les services, leurs migrations et Keycloak ; 5672 du canal pour la Place de marché, le Contrôle et Interactions ; Keycloak pour les trois API. IMDS et HTTPS sortant pour la seule Place de marché (`placeDeMarche.accesAws`, MS3, X16).
+- Flux ouverts ([templates/politiques-reseau.yaml](templates/politiques-reseau.yaml)) : ALB vers 8080 du front, des API et de Keycloak ; 8081 (« réserver ») depuis Transactions seul, jamais exposé ; base pour les services, leurs migrations et Keycloak ; 5672 du canal pour la Place de marché, le Contrôle et Interactions ; Keycloak pour les trois API. IMDS et HTTPS sortant pour la seule Place de marché (`placeDeMarche.accesAws`, MS3, X16). 9091 (métriques) des quatre services depuis Prometheus seul.
 
 ## Contrôles hors ligne
 

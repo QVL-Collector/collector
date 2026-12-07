@@ -149,3 +149,75 @@ Aucune : aucun comportement observé ne contredit un AC du périmètre.
 | AC3 | Contrôle arrêté pendant une soumission ; reconstitution du parcours par l'identifiant de corrélation dans Logs Insights | DevOps, Test |
 | AC5 (seconde couche) | Filtre Fluent Bit ; valeur piégée recherchée dans CloudWatch | DevOps, Test |
 | AC6 (collecte) | Origine de l'audit tirée des métadonnées Kubernetes, jamais du contenu | DevOps, Test |
+
+## DevOps
+
+| Champ | Valeur |
+|---|---|
+| Branche | `feat/US-014-015-observabilite-plateforme` (non commitée, hors fusion de `main`) |
+| Date | 2026-12-07 |
+| Fonction | DevOps |
+| Périmètre | Collecte : Fluent Bit en DaemonSet ([infra/observabilite](../../../infra/observabilite/README.md)), aiguillage de l'audit par les métadonnées Kubernetes (MO2), masquage de seconde couche (MO3), sortie CloudWatch Logs vers les groupes persistants, requêtes Logs Insights enregistrées en Terraform, exception IMDS de Fluent Bit (MO1) |
+| Environnement prouvé | k3d dédié `k3d-collector-us014` (k3s 1.35.5, 1 serveur, 2 agents), application déployée par `up-flux.sh --sans-flux --images-locales` (images construites depuis cette branche augmentée de la partie back d'US-015, PR #57), Fluent Bit en sortie standard (`journaux-k3d.yaml`) ; cluster supprimé ensuite |
+| Outil | `bash tools/controle-observabilite.sh --contexte <ctx> --valeurs k3d\|aws` (même script sur EKS : lecture CloudWatch Logs au lieu de la sortie standard) |
+| Verdict | **Prouvé localement** : AC2 (aiguillage), AC5 (seconde couche), AC6 (origine) ; **à prouver sur AWS** : AC2 (arrivée dans CloudWatch, rétentions), AC3, AC5 (recherche dans CloudWatch) |
+
+### Sonde de journaux
+
+Le contrôle lance un pod éphémère `sonde-journaux` dans le namespace `controle` (PSS `restricted`), qui écrit trois lignes marquées d'un identifiant aléatoire : un événement `audit=true` qui se déclare `service=transactions` ; une ligne JSON piégée (Bearer, `X-Amz-Credential`, `X-Amz-Signature`, mot de passe d'URL `postgres://`, email) ; une ligne de texte brut `password=…`. Les six valeurs piégées sont tirées au hasard à chaque passe. Elles ne passent pas par `libs/platform/logging` : seule la seconde couche (Fluent Bit) peut les masquer.
+
+| AC | Scénario | Attendu | Réel (k3d, 2026-12-07) | Statut |
+|---|---|---|---|---|
+| AC2 | Ligne `audit=true` | Groupe `/collector/audit` | `groupe=/collector/audit`, `classe=audit` | OK local |
+| AC2 | Lignes sans audit | Groupe `/collector/app` | 2 lignes `groupe=/collector/app` | OK local |
+| AC5 | Six valeurs piégées | Absentes de toute la sortie de Fluent Bit, remplacées par `[masqué]` | Aucune retrouvée ; `Bearer [masqué]`, `X-Amz-Credential=[masqué]&X-Amz-Signature=[masqué]`, `postgres://role:[masqué]@`, email `[masqué]`, `password=[masqué]` | OK local |
+| AC6 | Audit d'un pod de `controle` qui se déclare `service=transactions` | Rangé sous le pod réel | Flux `controle.sonde-journaux`, `origine=controle/sonde-journaux`, contenu sous `journal` (`journal.service=transactions` conservé comme simple déclaration) | OK local |
+| AC1 (collecte) | Requêtes HTTP avec `X-Correlation-Id` sur la Place de marché | Journaux retrouvés par l'identifiant | `auth.jeton_refuse` et deux `http.requete` portant `correlation_id`, `trace_id`, `service`, origine Kubernetes | OK local |
+
+### Contrôles d'accompagnement
+
+| Contrôle | Réel | Statut |
+|---|---|---|
+| MO1 : union des politiques de `journaux` et `observabilite` (`sortie-sans-imds.jq`) | IMDS fermée ; seule exception : pods `fluent-bit` étiquetés `collector/acces-aws` (valeurs AWS) | OK |
+| `bash tools/tests/sortie-sans-imds.sh` (2 cas ajoutés) | Tous les cas passent | OK |
+| MO9 : `kubectl auth can-i list secrets -A` pour Fluent Bit | `no` | OK |
+| MO8 : `Mem_Buf_Limit 5MB` sur l'entrée, `Emitter_Mem_Buf_Limit 5M` sur l'aiguillage | Configuré ; tir massif non joué | Non prouvé |
+| `terraform fmt -check -recursive infra`, `validate` (persistant, éphémère) | Conformes, valides (3 `aws_cloudwatch_query_definition`) | OK |
+| `trivy.sh config infra infra` | 0 bloquant | OK |
+| Empreinte Fluent Bit (k3d, repos) | 6 Mio et 4 à 5 m CPU par nœud | Mesuré |
+
+### Retours de revue (2026-12-07)
+
+Rejoué sur un k3d dédié `k3d-collector-us014` (k3s 1.35.5, 1 serveur, 2 agents), application par `up-flux.sh --sans-flux --images-locales`, images construites depuis `main` (`23555c8`, PR #57 fusionnée) ; cluster supprimé ensuite. `controle-observabilite.sh --valeurs k3d --ecartes` : **16 contrôles verts sur 16**.
+
+| Point | Scénario | Réel | Statut |
+|---|---|---|---|
+| Mineure 1 | `bash tools/tests/masquage-journaux.sh` (nouveau, hors cluster, Lua des valeurs dans l'image Fluent Bit épinglée) : `"password":"…"` et `"client_secret":"…"` dans un texte, `Password:…` et `Password: …` (structure Go), champs `journal.password`, `journal.client_secret`, `journal.entetes.Authorization`, `password=` d'URL | 9 valeurs piégées absentes, 19 cas verts, champs ordinaires conservés | OK |
+| Mineure 1 | Sonde k3d : 9 valeurs piégées (3 ajoutées : champ JSON `client_secret`, `{"password":"…"}` et `Password:…` dans un `panic` en texte brut) | `US-014-AC5-pieges` vert, aucune valeur retrouvée | OK local |
+| Suggestion 2 | `hostPath` limité à `/var/log/containers` et `/var/log/pods`, lecture seule | Collecte, aiguillage et origine verts | OK local |
+| MO9 | `kubectl auth can-i list secrets` (cluster, `observabilite`, `journaux`) pour Fluent Bit | `no` | OK |
+| X20 montages | Requête de `controler_montages` sur k3d | Fluent Bit ne monte aucun Secret | OK local |
+
+Analyse Trivy de l'image (`tools/ci/trivy.sh image`, Trivy 0.76.1 de `tools/ci/outils.yml`, critère de `controler_analyses` : critique ou élevée corrigeable, secrets) :
+
+| Image | Bloquants | Détail | Version corrigée |
+|---|---|---|---|
+| `cr.fluentbit.io/fluent/fluent-bit:5.2.1@sha256:8db4e4fc…` | 3 | CVE-2026-107494 et CVE-2026-124709 (`libssl3t64` 3.5.9-1~deb13u1, corrigé en 3.5.10-1~deb13u1), CVE-2026-124851 (`libzstd1` 1.5.7+dfsg-1, corrigé en 1.5.7+dfsg-1+deb13u1) | **Aucune** : 5.2.1 est la dernière version publiée (chart 0.59.0, le dernier), étiquette non reconstruite. Non résolu, en attente de décision ; aucune exception posée |
+
+**Décision de Martin (2026-12-07)** : exception datée dans `.trivyignore` pour les trois CVE (composant `infra/observabilite/tiers/journaux.yaml`, échéance 2026-12-23, revue Sécurité à l'audit J6), validée par `verifier-exceptions.sh`. Rejouée avec `tools/ci/trivy.sh image` (Trivy lit `.trivyignore` à la racine du dépôt, comme dans `controler_analyses`) : **0 bloquant** (3 sans `.trivyignore`). Sur le k3d `k3d-collector-us014` reconstruit (sidecars de Grafana retirés, voir rapport US-015) : `US-014-AC2-aiguillage`, `US-014-AC6-origine` et `US-014-AC5-pieges` (9 valeurs piégées) toujours verts ; Fluent Bit ne monte toujours aucun Secret.
+
+### À prouver sur AWS (session 3)
+
+```bash
+bash tools/up.sh --fin-lab HH:MM          # up-observabilite.sh appelé avant up-flux.sh
+bash tools/controle-observabilite.sh --contexte collector --valeurs aws
+bash tools/controle-observabilite.sh --contexte collector --valeurs aws --correlation <uuid de la soumission>
+```
+
+| AC | Ce qui reste | Preuve attendue |
+|---|---|---|
+| AC2 | Écriture dans CloudWatch par le rôle du nœud (IMDSv2, 2 sauts) ; rétentions 7 j et 30 j | `US-014-AC2-aiguillage` et `US-014-AC2-retention` verts |
+| AC3 | Contrôle arrêté (`kubectl -n controle scale deploy/controle --replicas=0`) pendant une soumission, puis relancé | `--correlation <id>` : requête HTTP, outbox, relance, décision du Contrôle, audit, dans l'ordre ; ou requête enregistrée `collector/parcours-par-correlation` dans Logs Insights |
+| AC5 | Valeurs piégées recherchées dans les deux groupes | `US-014-AC5-pieges` vert (recherche `filter-log-events` sur `/collector/app` et `/collector/audit`) |
+| AC6 | Flux CloudWatch nommé par les métadonnées | `US-014-AC6-origine` vert (`controle.sonde-journaux`) |
+| MO6 | Événements Keycloak (connexion, administration) dans le groupe d'audit | Non couvert : realm et journaux JSON de Keycloak à régler (voir décisions) |

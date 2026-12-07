@@ -19,7 +19,7 @@ def regle_sans_imds:
 def regle_imds_seule: .to == [{"ipBlock": {"cidr": "169.254.169.254/32"}}];
 
 def exception_aws:
-  .metadata.namespace == "place-de-marche"
+  (.metadata.namespace | IN("place-de-marche", "journaux"))
   and (.spec.podSelector.matchLabels // {})["collector/acces-aws"] == "true";
 
 def regle_admise($politique): regle_sans_imds or (($politique | exception_aws) and regle_imds_seule);

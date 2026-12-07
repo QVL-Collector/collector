@@ -86,7 +86,7 @@ Le chart ne crée ni namespace ni RBAC (D10) : `kubernetes.sh namespaces` les po
 
 - **AC3, stockage éphémère** : `emptyDir`, qui survit au redémarrage du conteneur mais pas à la suppression du pod (constaté sur k3d). Couverture : filet de la Place de marché (renvoi des articles « en contrôle »), rejeu de l'outbox (MC9).
 - Pas de TLS interne : confinement réseau seul (D05, écart documenté pour la V1).
-- Collecte des métriques (15692) fermée tant que D09 n'est pas installé (`metriques.namespaces`).
+- Collecte des métriques (15692) ouverte au seul namespace `observabilite` (`metriques.namespaces`, D09, US-015) ; le relevé par file passe par `/metrics/detailed` ([infra/observabilite](../observabilite/README.md)).
 - **Sondes** : démarrage, disponibilité et vivacité en `tcpSocket` sur 5672, faites par le kubelet. Les sondes `exec` `rabbitmq-diagnostics` démarraient une VM Erlang à chaque passage (~17 s CPU, XP02) et tenaient le broker à 0,5-1,1 vCPU au repos pour une demande de 0,25. Le port AMQP n'ouvre qu'en fin de démarrage (définitions importées) et se ferme si l'application s'arrête : vivacité en échec, redémarrage après 4 × 15 s. Pas de sonde HTTP sur la gestion : il faudrait une identité dans la spécification du pod. Non couvert : une VM figée dont le port reste ouvert (le noyau accepte encore la connexion), et les alarmes mémoire ou disque, qui ne retirent plus le pod du Service (le retirer empêcherait aussi les consommateurs de vider les files) ; elles relèvent de la supervision (D09).
 
 ## En cas de verdict ECS (XP01, 2026-11-02)

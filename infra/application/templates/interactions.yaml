@@ -26,8 +26,10 @@ spec:
           ports:
             - { name: api, containerPort: 8080 }
             - { name: gestion, containerPort: 9090 }
+            - { name: metriques, containerPort: {{ .Values.metriques.port }} }
           env:
             - { name: JOURNAL_NIVEAU, value: {{ .Values.journalNiveau | quote }} }
+            - { name: ADRESSE_METRIQUES, value: {{ printf ":%v" .Values.metriques.port | quote }} }
             - { name: CANAL_EMETTEUR_ATTENDU, value: marche }
             {{- include "collector.oidc" . | nindent 12 }}
             {{- include "collector.canal" (dict "racine" . "identite" "interactions") | nindent 12 }}

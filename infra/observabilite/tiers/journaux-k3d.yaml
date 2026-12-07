@@ -1,0 +1,8 @@
+# k3d : sortie standard du DaemonSet, une ligne JSON par enregistrement ; le champ groupe porte le groupe
+# CloudWatch qu'aurait reçu l'enregistrement (aiguillage par étiquette, comme sur EKS).
+config:
+  outputs: |
+    [OUTPUT]
+        Name stdout
+        Match *
+        Format json_lines

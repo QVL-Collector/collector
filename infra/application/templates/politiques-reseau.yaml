@@ -91,6 +91,29 @@ spec:
       ports:
         - { protocol: TCP, port: 8080 }
 {{- end }}
+{{- range $nom := list "place-de-marche" "controle" "interactions" "transactions" }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: entree-metriques
+  namespace: {{ $nom }}
+  labels:
+    {{- include "collector.etiquettes" (dict "racine" $ "nom" $nom) | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $nom }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: {{ $.Values.metriques.namespace }} }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: prometheus }
+      ports:
+        - { protocol: TCP, port: {{ $.Values.metriques.port }} }
+{{- end }}
 {{- range $nom := list "place-de-marche" "controle" "interactions" }}
 ---
 apiVersion: networking.k8s.io/v1

@@ -1,0 +1,94 @@
+# Tests unitaires des règles d'alerte (promtool test rules), lancés par tools/tests/alertes.sh.
+# Exigence US-015 AC3 : alerte en moins de 2 min après l'entrée en .ecartes ou l'arrêt de la publication de l'outbox.
+rule_files:
+  - regles.yaml
+
+evaluation_interval: 15s
+
+tests:
+  - name: entrée dans une file .ecartes
+    interval: 15s
+    input_series:
+      - series: 'rabbitmq_detailed_queue_messages{queue="controle.demandes.ecartes", vhost="collector"}'
+        values: '0 0 0 0 1 1 1 1 1 1 1 1'
+      - series: 'rabbitmq_detailed_queue_messages{queue="controle.demandes", vhost="collector"}'
+        values: '5 5 5 5 5 5 5 5 5 5 5 5'
+    alert_rule_test:
+      - eval_time: 45s
+        alertname: CanalMessageEcarte
+        exp_alerts: []
+      - eval_time: 1m15s
+        alertname: CanalMessageEcarte
+        exp_alerts:
+          - exp_labels: { severite: critique, exigence: ES-31, queue: controle.demandes.ecartes }
+            exp_annotations:
+              summary: "Message en file controle.demandes.ecartes"
+              description: "1 message(s) dans controle.demandes.ecartes : l'identifiant de corrélation du message mène au parcours dans CloudWatch Logs (D09)."
+
+  - name: mise à l'écart par le consommateur
+    interval: 15s
+    input_series:
+      - series: 'canal_messages_ecartes_total{service="controle", file="controle.demandes", motif="emetteur_inattendu"}'
+        values: '0 0 0 0 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: CanalMiseALEcartParConsommateur
+        exp_alerts: []
+      - eval_time: 1m15s
+        alertname: CanalMiseALEcartParConsommateur
+        exp_alerts:
+          - exp_labels: { severite: critique, exigence: ES-31, service: controle, file: controle.demandes, motif: emetteur_inattendu }
+            exp_annotations:
+              summary: "Mise à l'écart par controle (emetteur_inattendu)"
+              description: "Le consommateur de controle.demandes a écarté au moins un message dans les 2 dernières minutes."
+
+  - name: outbox qui n'est plus publiée
+    interval: 15s
+    input_series:
+      - series: 'outbox_plus_ancien_non_publie_age_seconds{service="place-de-marche", pod="a"}'
+        values: '0+15x12'
+      - series: 'outbox_plus_ancien_non_publie_age_seconds{service="place-de-marche", pod="b"}'
+        values: '0+15x12'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: OutboxNonPubliee
+        exp_alerts: []
+      - eval_time: 1m30s
+        alertname: OutboxNonPubliee
+        exp_alerts:
+          - exp_labels: { severite: critique, exigence: ES-31 }
+            exp_annotations:
+              summary: "Outbox non publiée depuis 1m 30s"
+              description: "La plus ancienne ligne de l'outbox attend depuis plus de 45 s : broker injoignable ou relais bloqué (D05 MC8)."
+
+  - name: outbox publiée normalement
+    interval: 15s
+    input_series:
+      - series: 'outbox_plus_ancien_non_publie_age_seconds{service="place-de-marche", pod="a"}'
+        values: '0 2 0 1 0 0 3 0 0 0 0 0'
+    alert_rule_test:
+      - eval_time: 2m45s
+        alertname: OutboxNonPubliee
+        exp_alerts: []
+      - eval_time: 2m45s
+        alertname: OutboxReleveAbsent
+        exp_alerts: []
+
+  - name: OOMKill suivi d'un redémarrage récent
+    interval: 1m
+    input_series:
+      - series: 'kube_pod_container_status_last_terminated_reason{namespace="observabilite", pod="g", container="grafana", reason="OOMKilled"}'
+        values: '1x20'
+      - series: 'kube_pod_container_status_restarts_total{namespace="observabilite", pod="g", container="grafana"}'
+        values: '0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ConteneurOOMKill
+        exp_alerts:
+          - exp_labels: { severite: critique, namespace: observabilite, pod: g, container: grafana }
+            exp_annotations:
+              summary: "OOMKill de observabilite/grafana"
+              description: "Redémarrage dans les 10 dernières minutes après une terminaison par manque de mémoire (Keycloak, RabbitMQ : D06, D05)."
+      - eval_time: 15m
+        alertname: ConteneurOOMKill
+        exp_alerts: []

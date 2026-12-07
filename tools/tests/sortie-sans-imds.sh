@@ -62,6 +62,10 @@ cas false "étiquette accesAws hors du namespace place-de-marche" "$REFUS,$(aws 
 cas false "exception accesAws qui ouvre aussi toute la sortie" "$REFUS,$(aws place-de-marche "$ACCES_AWS" '[{"to":[{"ipBlock":{"cidr":"169.254.169.254/32"}}]},{}]')"
 cas false "exception accesAws vers 169.254.0.0/16" "$REFUS,$(aws place-de-marche "$ACCES_AWS" '[{"to":[{"ipBlock":{"cidr":"169.254.0.0/16"}}]}]')"
 cas false "politique allow-egress de flux install" "$FLUX"
+FLUENT_BIT='{"matchLabels":{"app.kubernetes.io/name":"fluent-bit","collector/acces-aws":"true"}}'
+REFUS_JOURNAUX='{"metadata":{"namespace":"journaux"},"spec":{"podSelector":{},"policyTypes":["Ingress","Egress"]}}'
+cas true "Fluent Bit : exception accesAws du namespace journaux (MO1)" "$REFUS_JOURNAUX,$(aws journaux "$FLUENT_BIT" '[{"to":[{"ipBlock":{"cidr":"169.254.169.254/32"}}],"ports":[{"port":80,"protocol":"TCP"}]}]')"
+cas false "étiquette accesAws dans observabilite (Grafana, Prometheus sans IMDS)" "$REFUS,$(aws observabilite "$FLUENT_BIT" '[{"to":[{"ipBlock":{"cidr":"169.254.169.254/32"}}]}]')"
 [ "$ECHECS" -eq 0 ] || {
   printf '%s cas en échec\n' "$ECHECS"
   exit 1

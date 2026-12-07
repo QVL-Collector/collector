@@ -1,0 +1,44 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: services-collector
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "observabilite.etiquettes" . | nindent 4 }}
+spec:
+  namespaceSelector:
+    matchNames:
+      {{- toYaml .Values.services.namespaces | nindent 6 }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/part-of: collector
+  podMetricsEndpoints:
+    - port: {{ .Values.services.port }}
+      path: /metrics
+      interval: 15s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_namespace]
+          targetLabel: service
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: canal
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "observabilite.etiquettes" . | nindent 4 }}
+spec:
+  namespaceSelector:
+    matchNames: [{{ .Values.canal.namespace }}]
+  selector:
+    matchLabels:
+      app: rabbitmq
+  podMetricsEndpoints:
+    - port: {{ .Values.canal.port }}
+      path: /metrics
+      interval: 15s
+    - port: {{ .Values.canal.port }}
+      path: /metrics/detailed
+      interval: 15s
+      params:
+        family: [queue_coarse_metrics, queue_consumer_count]

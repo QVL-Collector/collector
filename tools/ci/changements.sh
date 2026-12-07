@@ -8,7 +8,7 @@
 #   modules_go  tableau JSON des modules Go concernés (services/<service>, libs/<module>, infra/<module>)
 #   go          true si au moins un module Go est concerné
 #   web         true si le front existe et est concerné
-#   outillage   true si les workflows ou les scripts sont concernés
+#   outillage   true si les workflows, les scripts, infra/observabilite ou infra/k8s sont concernés
 #   analyse     true si un fichier hors documentation est concerné (Semgrep, Trivy config et dépendances)
 #
 # Règles : services/<service>/** et infra/<module>/** déclenchent ce module ; libs/**, contracts/** et l'outillage de CI
@@ -77,7 +77,7 @@ for f in "${FICHIERS[@]}"; do
       WEB=true ;;
   esac
   case "$f" in
-    *.sh|tools/*) OUTILLAGE=true ;;
+    *.sh|tools/*|infra/observabilite/*|infra/k8s/*) OUTILLAGE=true ;;
   esac
   case "$f" in
     docs/*|backlog/*|presentation/*|*.md) ;;

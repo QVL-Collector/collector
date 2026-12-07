@@ -24,8 +24,10 @@ spec:
           image: {{ include "collector.image" (dict "racine" . "cle" "controle") }}
           ports:
             - { name: gestion, containerPort: 9090 }
+            - { name: metriques, containerPort: {{ .Values.metriques.port }} }
           env:
             - { name: JOURNAL_NIVEAU, value: {{ .Values.journalNiveau | quote }} }
+            - { name: ADRESSE_METRIQUES, value: {{ printf ":%v" .Values.metriques.port | quote }} }
             - { name: CANAL_EMETTEUR_ATTENDU, value: marche }
             {{- include "collector.canal" (dict "racine" . "identite" "controle") | nindent 12 }}
           {{- include "collector.sondes" . | nindent 10 }}

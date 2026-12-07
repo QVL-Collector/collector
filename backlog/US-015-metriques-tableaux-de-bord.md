@@ -31,6 +31,18 @@ En tant qu'exploitant, je veux voir en direct la latence, les erreurs, le nombre
 
 - **AC5 (Sécurité)** — Given Grafana et Prometheus, When l'inventaire des points d'entrée est fait, Then ils sont en `ClusterIP`, absents de l'ALB ; le mot de passe Grafana est généré à chaque `up`, la connexion anonyme et l'inscription sont désactivées, et le couple `admin/prom-operator` est refusé.
 
+## Avancement par AC
+
+Au 2026-12-07. Back : PR #57 ouverte (métriques sur `:9091`). DevOps : branche `feat/US-014-015-observabilite-plateforme`, prouvée sur k3d avec les images de cette branche augmentées du code de la PR #57 ([rapport](../docs/rapports/tests/US-015-rapport-tests.md), section DevOps).
+
+| AC | DevOps (k3d) | Reste sur AWS |
+|---|---|---|
+| AC1 | 4 services et broker relevés, 8 familles de séries présentes | Même contrôle sur EKS |
+| AC2 | 3 tableaux versionnés chargés, Grafana par `port-forward` | Lecture pendant un tir |
+| AC3 | `.ecartes` : alerte dans Grafana en 37 s ; outbox : 1 min 45 (promtool) | `--ecartes` sur EKS |
+| AC4 | `tools/export-mesures.sh` : 12 CSV | Export après un vrai tir (D13) |
+| AC5 | `ClusterIP`, `admin/prom-operator`, anonyme et inscription refusés, mot de passe tiré à chaque `up` | Inventaire de l'ALB (`controle-apres-deploiement.sh`) |
+
 ## Sécurité
 
 | Exigence | Comment l'US la sert | AC |

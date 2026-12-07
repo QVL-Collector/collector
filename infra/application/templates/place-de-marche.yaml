@@ -32,8 +32,10 @@ spec:
             - { name: api, containerPort: 8080 }
             - { name: interne, containerPort: 8081 }
             - { name: gestion, containerPort: 9090 }
+            - { name: metriques, containerPort: {{ .Values.metriques.port }} }
           env:
             - { name: JOURNAL_NIVEAU, value: {{ .Values.journalNiveau | quote }} }
+            - { name: ADRESSE_METRIQUES, value: {{ printf ":%v" .Values.metriques.port | quote }} }
             - { name: RESERVATION_DUREE, value: {{ $v.reservation.duree | quote }} }
             - { name: RESERVATION_DUREE_MAX, value: {{ $v.reservation.dureeMax | quote }} }
             - { name: RESERVATION_CLIENT_AUTORISE, value: transactions }

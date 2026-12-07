@@ -1,0 +1,27 @@
+# EKS : CloudWatch Logs par le rôle du nœud (LabRole, IMDSv2 à 2 sauts ; ni IRSA ni Pod Identity dans le lab, D09).
+# Groupes créés par infra/persistant avec leur rétention ; jamais créés ici (auto_create_group Off).
+# Flux de journal nommé par les métadonnées Kubernetes (namespace.pod), jamais par le contenu de la ligne (MO2).
+podLabels:
+  collector/acces-aws: "true"
+
+config:
+  outputs: |
+    [OUTPUT]
+        Name cloudwatch_logs
+        Match kube.*
+        region us-east-1
+        log_group_name /collector/app
+        log_stream_template $kubernetes['namespace_name'].$kubernetes['pod_name']
+        log_stream_prefix inconnu.
+        auto_create_group Off
+        Retry_Limit 5
+
+    [OUTPUT]
+        Name cloudwatch_logs
+        Match audit.*
+        region us-east-1
+        log_group_name /collector/audit
+        log_stream_template $kubernetes['namespace_name'].$kubernetes['pod_name']
+        log_stream_prefix inconnu.
+        auto_create_group Off
+        Retry_Limit 5

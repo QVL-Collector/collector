@@ -1,0 +1,224 @@
+# kube-prometheus-stack allégé (D09, option C) : Prometheus, Grafana, kube-state-metrics, opérateur.
+# Ni Alertmanager, ni node-exporter, ni règles ou tableaux par défaut : règles, relevés et tableaux du dépôt
+# (chart infra/observabilite). Services ClusterIP, Grafana par port-forward seulement (MO4).
+# Grafana sans sidecar ni droit Kubernetes : source Prometheus et tableaux provisionnés par fichiers montés ; la
+# ConfigMap tableaux-collector (JSON de infra/observabilite/tableaux) est posée par tools/up-observabilite.sh.
+fullnameOverride: supervision
+cleanPrometheusOperatorObjectNames: true
+
+crds:
+  enabled: true
+
+defaultRules:
+  create: false
+
+alertmanager:
+  enabled: false
+
+nodeExporter:
+  enabled: false
+
+windowsMonitoring:
+  enabled: false
+
+kubeApiServer:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+coreDns:
+  enabled: false
+kubeDns:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+kubelet:
+  enabled: true
+  serviceMonitor:
+    probes: false
+    resource: false
+    cAdvisor: true
+
+kubeStateMetrics:
+  enabled: true
+
+kube-state-metrics:
+  image:
+    sha: 42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b
+  collectors:
+    - daemonsets
+    - deployments
+    - horizontalpodautoscalers
+    - jobs
+    - namespaces
+    - nodes
+    - pods
+    - replicasets
+    - statefulsets
+  resources:
+    requests: { cpu: 20m, memory: 48Mi }
+    limits: { memory: 128Mi }
+  securityContext:
+    enabled: true
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    fsGroup: 65534
+    seccompProfile: { type: RuntimeDefault }
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities: { drop: [ALL] }
+
+prometheusOperator:
+  namespaces:
+    releaseNamespace: true
+  admissionWebhooks:
+    enabled: false
+    patch:
+      enabled: false
+  tls:
+    enabled: false
+  serviceMonitor:
+    selfMonitor: false
+  image:
+    sha: 7986c2afa118c9dea07d01c5e1a29555824582e92f6ee8607591d1a7178acf29
+  prometheusConfigReloader:
+    image:
+      sha: cc74ddedad4ab1c49446971f6d51302ad4303d8660a2018af925c7f62c114304
+  resources:
+    requests: { cpu: 20m, memory: 64Mi }
+    limits: { memory: 192Mi }
+
+prometheus:
+  service:
+    type: ClusterIP
+  serviceMonitor:
+    selfMonitor: false
+  prometheusSpec:
+    image:
+      tag: v3.17.0-rc.0-distroless
+      sha: 1994924cbc1520c16283d2485383abacfe04b1a08b76b465919bfd74bd79e7ce
+    enableAdminAPI: false
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 12h
+    retentionSize: 1500MB
+    storageSpec:
+      emptyDir:
+        sizeLimit: 2Gi
+    podMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    scrapeConfigSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 100m, memory: 512Mi }
+      limits: { memory: 1Gi }
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 2000
+      fsGroup: 2000
+      seccompProfile: { type: RuntimeDefault }
+
+grafana:
+  enabled: true
+  defaultDashboardsEnabled: false
+  testFramework:
+    enabled: false
+  image:
+    tag: 13.3.2-distroless-slim
+    sha: 1725b68be6b62d7e81c8bee7829b26775b74126647c3d1b19029add4050cb8c5
+  rbac:
+    create: false
+  serviceAccount:
+    autoMount: false
+    automountServiceAccountToken: false
+  automountServiceAccountToken: false
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  persistence:
+    enabled: false
+  initChownData:
+    enabled: false
+  service:
+    type: ClusterIP
+  serviceMonitor:
+    enabled: false
+  plugins: []
+  resources:
+    requests: { cpu: 50m, memory: 256Mi }
+    limits: { memory: 512Mi }
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 472
+    runAsGroup: 472
+    fsGroup: 472
+    seccompProfile: { type: RuntimeDefault }
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities: { drop: [ALL] }
+  grafana.ini:
+    analytics:
+      reporting_enabled: false
+      check_for_updates: false
+      check_for_plugin_updates: false
+    auth:
+      disable_login_form: false
+    auth.anonymous:
+      enabled: false
+    auth.basic:
+      enabled: true
+    users:
+      allow_sign_up: false
+      allow_org_create: false
+    plugins:
+      plugin_admin_enabled: false
+      public_key_retrieval_disabled: true
+    security:
+      disable_gravatar: true
+      cookie_secure: false
+      disable_initial_admin_creation: false
+    snapshots:
+      external_enabled: false
+    news:
+      news_feed_enabled: false
+  sidecar:
+    dashboards:
+      enabled: false
+    datasources:
+      enabled: false
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          type: prometheus
+          uid: prometheus
+          url: http://supervision-prometheus.observabilite:9090
+          access: proxy
+          isDefault: true
+          editable: false
+  dashboardsConfigMaps:
+    collector: tableaux-collector
+  dashboardProviders:
+    fournisseurs.yaml:
+      apiVersion: 1
+      providers:
+        - name: collector
+          orgId: 1
+          folder: Collector
+          type: file
+          disableDeletion: true
+          editable: false
+          allowUiUpdates: false
+          options:
+            path: /var/lib/grafana/dashboards/collector
