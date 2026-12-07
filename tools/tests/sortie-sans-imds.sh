@@ -27,6 +27,7 @@ cas() {
 }
 
 cas true "socle : 0.0.0.0/0 sauf l'IMDS" "$SOCLE"
+cas true "socle d'US-006 : DNS, puis Internet hors plages privées et lien local" "$(politique '{}' '[{"to":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"kube-system"}}}],"ports":[{"protocol":"UDP","port":53}]},{"to":[{"ipBlock":{"cidr":"0.0.0.0/0","except":["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","169.254.0.0/16"]}}]}]')"
 cas true "plages privées seules" "$(politique '{}' '[{"to":[{"ipBlock":{"cidr":"10.0.0.0/8"}},{"ipBlock":{"cidr":"172.16.0.0/12"}}]}]')"
 cas true "exception plus large que l'IMDS" "$(politique '{}' '[{"to":[{"ipBlock":{"cidr":"0.0.0.0/0","except":["169.254.0.0/16"]}}]}]')"
 cas true "sélecteurs de pods et de namespaces" "$(politique '{}' '[{"to":[{"namespaceSelector":{}}],"ports":[{"port":53,"protocol":"UDP"}]}]')"

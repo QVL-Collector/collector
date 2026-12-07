@@ -1,0 +1,165 @@
+[10:52:46Z] cluster k3d-collector-us006 prêt
+[10:52:55Z] rendu AWS du chart, crochets compris, admis par l'admission (dry-run)
+[10:53:01Z] charts installés : aucun pod refusé par Pod Security, l'admission ou les quotas
+[10:53:02Z] contrôle du cloisonnement sur k3d-collector-us006
+Contrôle du cloisonnement (US-006) : k3d-collector-us006, 2026-12-07T10:53Z
+  [ok] AC1  front : refus par défaut en entrée et en sortie, 2 politiques
+  [ok] AC5  front : aucune règle de sortie ne laisse joindre l'IMDS hors exception de la Place de marché
+  [ok] AC1  identite : refus par défaut en entrée et en sortie, 4 politiques
+  [ok] AC5  identite : aucune règle de sortie ne laisse joindre l'IMDS hors exception de la Place de marché
+  [ok] AC1  canal : refus par défaut en entrée et en sortie, 4 politiques
+  [ok] AC5  canal : aucune règle de sortie ne laisse joindre l'IMDS hors exception de la Place de marché
+  [ok] AC1  place-de-marche : refus par défaut en entrée et en sortie, 8 politiques
+  [ok] AC5  place-de-marche : aucune règle de sortie ne laisse joindre l'IMDS hors exception de la Place de marché
+  [ok] AC1  controle : refus par défaut en entrée et en sortie, 3 politiques
+  [ok] AC5  controle : aucune règle de sortie ne laisse joindre l'IMDS hors exception de la Place de marché
+  [ok] AC1  interactions : refus par défaut en entrée et en sortie, 7 politiques
+  [ok] AC5  interactions : aucune règle de sortie ne laisse joindre l'IMDS hors exception de la Place de marché
+  [ok] AC1  transactions : refus par défaut en entrée et en sortie, 7 politiques
+  [ok] AC5  transactions : aucune règle de sortie ne laisse joindre l'IMDS hors exception de la Place de marché
+  [ok] AC1  flux ouverts par les charts présents (base, Keycloak, canal, réserver)
+  [ok] AC2  front : Pod Security « restricted » en mode enforce
+  [ok] AC2  admis : front : pod conforme
+  [ok] AC2  refusé : front : pod privilégié (violates PodSecurity "restricted:latest")
+  [ok] AC2  refusé : front : pod hostNetwork (violates PodSecurity "restricted:latest")
+  [ok] AC2  refusé : front : pod hostPath (violates PodSecurity "restricted:latest")
+  [ok] AC2  identite : Pod Security « restricted » en mode enforce
+  [ok] AC2  admis : identite : pod conforme
+  [ok] AC2  refusé : identite : pod privilégié (violates PodSecurity "restricted:latest")
+  [ok] AC2  refusé : identite : pod hostNetwork (violates PodSecurity "restricted:latest")
+  [ok] AC2  refusé : identite : pod hostPath (violates PodSecurity "restricted:latest")
+  [ok] AC2  canal : Pod Security « restricted » en mode enforce
+  [ok] AC2  admis : canal : pod conforme
+  [ok] AC2  refusé : canal : pod privilégié (violates PodSecurity "restricted:latest")
+  [ok] AC2  refusé : canal : pod hostNetwork (violates PodSecurity "restricted:latest")
+  [ok] AC2  refusé : canal : pod hostPath (violates PodSecurity "restricted:latest")
+  [ok] AC2  place-de-marche : Pod Security « restricted » en mode enforce
+  [ok] AC2  admis : place-de-marche : pod conforme
+  [ok] AC2  refusé : place-de-marche : pod privilégié (violates PodSecurity "restricted:latest")
+  [ok] AC2  refusé : place-de-marche : pod hostNetwork (violates PodSecurity "restricted:latest")
+  [ok] AC2  refusé : place-de-marche : pod hostPath (violates PodSecurity "restricted:latest")
+  [ok] AC2  controle : Pod Security « restricted » en mode enforce
+  [ok] AC2  admis : controle : pod conforme
+  [ok] AC2  refusé : controle : pod privilégié (violates PodSecurity "restricted:latest")
+  [ok] AC2  refusé : controle : pod hostNetwork (violates PodSecurity "restricted:latest")
+  [ok] AC2  refusé : controle : pod hostPath (violates PodSecurity "restricted:latest")
+  [ok] AC2  interactions : Pod Security « restricted » en mode enforce
+  [ok] AC2  admis : interactions : pod conforme
+  [ok] AC2  refusé : interactions : pod privilégié (violates PodSecurity "restricted:latest")
+  [ok] AC2  refusé : interactions : pod hostNetwork (violates PodSecurity "restricted:latest")
+  [ok] AC2  refusé : interactions : pod hostPath (violates PodSecurity "restricted:latest")
+  [ok] AC2  transactions : Pod Security « restricted » en mode enforce
+  [ok] AC2  admis : transactions : pod conforme
+  [ok] AC2  refusé : transactions : pod privilégié (violates PodSecurity "restricted:latest")
+  [ok] AC2  refusé : transactions : pod hostNetwork (violates PodSecurity "restricted:latest")
+  [ok] AC2  refusé : transactions : pod hostPath (violates PodSecurity "restricted:latest")
+  [ok] AC3  refusé : front : Service LoadBalancer (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC3  refusé : identite : Service LoadBalancer (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC3  refusé : canal : Service LoadBalancer (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC3  refusé : place-de-marche : Service LoadBalancer (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC3  refusé : controle : Service LoadBalancer (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC3  refusé : interactions : Service LoadBalancer (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC3  refusé : transactions : Service LoadBalancer (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC3  refusé : default : Service LoadBalancer (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC3  refusé : place-de-marche : NodePort sans port fixé (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC3  refusé : place-de-marche : NodePort 31999 hors liste (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC3  admis : front.front : NodePort 30080 de la liste (mise à jour)
+  [ok] AC3  refusé : front.front : NodePort déplacé sur 31999 (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC3  admis : identite.keycloak-alb : NodePort 30081 de la liste (mise à jour)
+  [ok] AC3  refusé : identite.keycloak-alb : NodePort déplacé sur 31999 (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC3  admis : interactions.interactions : NodePort 30083 de la liste (mise à jour)
+  [ok] AC3  refusé : interactions.interactions : NodePort déplacé sur 31999 (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC3  admis : place-de-marche.place-de-marche : NodePort 30082 de la liste (mise à jour)
+  [ok] AC3  refusé : place-de-marche.place-de-marche : NodePort déplacé sur 31999 (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC3  admis : transactions.transactions : NodePort 30084 de la liste (mise à jour)
+  [ok] AC3  refusé : transactions.transactions : NodePort déplacé sur 31999 (ValidatingAdmissionPolicy collector-exposition)
+  [ok] AC4  refusé : canal : Deployment à 2 répliques (plafond 1) (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  admis : canal : Deployment à 1 répliques
+  [ok] AC4  refusé : canal : HPA à 2 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  refusé : canal : ScaledObject à 2 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  refusé : canal : rabbitmq mis à l'échelle à 2 (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  canal : quota « plafonds » posé (pods, CPU, mémoire, aucun LoadBalancer)
+  [ok] AC4  refusé : controle : Deployment à 4 répliques (plafond 3) (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  admis : controle : Deployment à 3 répliques
+  [ok] AC4  refusé : controle : HPA à 4 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  refusé : controle : ScaledObject à 4 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  refusé : controle : controle mis à l'échelle à 4 (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  controle : quota « plafonds » posé (pods, CPU, mémoire, aucun LoadBalancer)
+  [ok] AC4  refusé : front : Deployment à 7 répliques (plafond 6) (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  admis : front : Deployment à 6 répliques
+  [ok] AC4  refusé : front : HPA à 7 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  refusé : front : ScaledObject à 7 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  refusé : front : front mis à l'échelle à 7 (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  front : quota « plafonds » posé (pods, CPU, mémoire, aucun LoadBalancer)
+  [ok] AC4  refusé : identite : Deployment à 2 répliques (plafond 1) (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  admis : identite : Deployment à 1 répliques
+  [ok] AC4  refusé : identite : HPA à 2 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  refusé : identite : ScaledObject à 2 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  refusé : identite : keycloak mis à l'échelle à 2 (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  identite : quota « plafonds » posé (pods, CPU, mémoire, aucun LoadBalancer)
+  [ok] AC4  refusé : interactions : Deployment à 4 répliques (plafond 3) (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  admis : interactions : Deployment à 3 répliques
+  [ok] AC4  refusé : interactions : HPA à 4 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  refusé : interactions : ScaledObject à 4 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  refusé : interactions : interactions mis à l'échelle à 4 (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  interactions : quota « plafonds » posé (pods, CPU, mémoire, aucun LoadBalancer)
+  [ok] AC4  refusé : place-de-marche : Deployment à 7 répliques (plafond 6) (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  admis : place-de-marche : Deployment à 6 répliques
+  [ok] AC4  refusé : place-de-marche : HPA à 7 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  refusé : place-de-marche : ScaledObject à 7 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  refusé : place-de-marche : place-de-marche mis à l'échelle à 7 (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  place-de-marche : quota « plafonds » posé (pods, CPU, mémoire, aucun LoadBalancer)
+  [ok] AC4  refusé : transactions : Deployment à 4 répliques (plafond 3) (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  admis : transactions : Deployment à 3 répliques
+  [ok] AC4  refusé : transactions : HPA à 4 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  refusé : transactions : ScaledObject à 4 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  refusé : transactions : transactions mis à l'échelle à 4 (ValidatingAdmissionPolicy collector-plafonds)
+  [ok] AC4  transactions : quota « plafonds » posé (pods, CPU, mémoire, aucun LoadBalancer)
+[10:54:25Z] sondes démarrées : 10 ; flux autorisés d'abord (jusqu'à 30 s pour l'application des politiques)
+  [ok] AC6  autorisé : Place de marché vers la base (sonde-place-de-marche -> 5432)
+  [ok] AC6  autorisé : Interactions vers la base (sonde-interactions -> 5432)
+  [ok] AC6  autorisé : Transactions vers la base (sonde-transactions -> 5432)
+  [ok] AC6  refusé : Contrôle vers la base (X19) (sonde-controle -> 5432)
+  [ok] AC6  refusé : front vers la base (sonde-front -> 5432)
+  [ok] AC6  refusé : pod non déclaré de place-de-marche vers la base (sonde-intrus -> 5432)
+  [ok] AC6  refusé : pod quelconque (default) vers la base (sonde-intrus -> 5432)
+  [ok] AC6  autorisé : Place de marché vers le broker (sonde-place-de-marche -> 5672)
+  [ok] AC6  autorisé : Contrôle vers le broker (sonde-controle -> 5672)
+  [ok] AC6  autorisé : Interactions vers le broker (sonde-interactions -> 5672)
+  [ok] AC6  refusé : Transactions vers le broker (sonde-transactions -> 5672)
+  [ok] AC6  refusé : front vers le broker (sonde-front -> 5672)
+  [ok] AC6  refusé : pod non déclaré de place-de-marche vers le broker (sonde-intrus -> 5672)
+  [ok] AC6  refusé : pod quelconque (default) vers le broker (sonde-intrus -> 5672)
+  [ok] AC6  refusé : Place de marché vers la console du broker (sonde-place-de-marche -> 15672)
+  [ok] AC6  autorisé : Place de marché vers Keycloak (sonde-place-de-marche -> 8080)
+  [ok] AC6  autorisé : Interactions vers Keycloak (sonde-interactions -> 8080)
+  [ok] AC6  autorisé : Transactions vers Keycloak (sonde-transactions -> 8080)
+  [ok] AC6  refusé : Contrôle vers Keycloak et sa console (sonde-controle -> 8080)
+  [ok] AC6  refusé : front vers Keycloak et sa console (sonde-front -> 8080)
+  [ok] AC6  refusé : pod quelconque (default) vers Keycloak et sa console (X19) (sonde-intrus -> 8080)
+  [ok] AC6  refusé : Place de marché vers la gestion de Keycloak (sonde-place-de-marche -> 9000)
+  [ok] AC6  autorisé : Transactions vers « réserver » (X12) (sonde-transactions -> 8081)
+  [ok] AC6  refusé : Interactions vers « réserver » (X12) (sonde-interactions -> 8081)
+  [ok] AC6  refusé : Contrôle vers « réserver » (X12) (sonde-controle -> 8081)
+  [ok] AC6  refusé : front vers « réserver » (sonde-front -> 8081)
+  [ok] AC6  refusé : pod non déclaré de place-de-marche vers « réserver » (sonde-intrus -> 8081)
+  [ok] AC6  refusé : pod quelconque (default) vers « réserver » (sonde-intrus -> 8081)
+  [ok] AC6  refusé : Contrôle vers la gestion de la Place de marché (sonde-controle -> 9090)
+  [ok] AC6  refusé : Transactions vers l'API d'Interactions (sonde-transactions -> 8080)
+  [ok] AC6  refusé : Contrôle vers Internet (sonde-controle -> 443)
+  [ok] AC6  refusé : Place de marché sans étiquette d'accès AWS vers Internet (sonde-place-de-marche -> 443)
+  [ok] AC1  DNS résolu : Contrôle
+  [ok] AC1  DNS refusé : front, sans sortie DNS
+  [na] AC5  IMDS : cluster hors EKS, à prouver en session AWS (même commande)
+  [ok] AC7  témoin : l'usurpation de compte de service fonctionne (ramasse-miettes autorisé sur kube-system)
+  [ok] AC7  front/default : aucun Secret lisible dans les 7 namespaces applicatifs, collector et kube-system
+  [ok] AC7  identite/default : aucun Secret lisible dans les 7 namespaces applicatifs, collector et kube-system
+  [ok] AC7  canal/default : aucun Secret lisible dans les 7 namespaces applicatifs, collector et kube-system
+  [ok] AC7  canal/rabbitmq : aucun Secret lisible dans les 7 namespaces applicatifs, collector et kube-system
+  [ok] AC7  place-de-marche/default : aucun Secret lisible dans les 7 namespaces applicatifs, collector et kube-system
+  [ok] AC7  controle/default : aucun Secret lisible dans les 7 namespaces applicatifs, collector et kube-system
+  [ok] AC7  interactions/default : aucun Secret lisible dans les 7 namespaces applicatifs, collector et kube-system
+  [ok] AC7  transactions/default : aucun Secret lisible dans les 7 namespaces applicatifs, collector et kube-system
+  [ok] AC7  aucun pod des namespaces applicatifs ne monte de jeton de compte de service
+  [ok] AC7  refusé : place-de-marche : pod qui monte le jeton de son compte de service (ValidatingAdmissionPolicy collector-jeton-compte-service)
+Bilan : 157 ok, 0 ko, 1 non applicables

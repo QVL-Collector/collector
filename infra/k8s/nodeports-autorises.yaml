@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: collector-nodeports-autorises
+  namespace: kube-system
+data:
+  front.front: "30080"
+  identite.keycloak-alb: "30081"
+  place-de-marche.place-de-marche: "30082"
+  interactions.interactions: "30083"
+  transactions.transactions: "30084"

@@ -5,6 +5,8 @@ metadata:
   labels:
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/enforce-version: latest
+    collector/cloisonnement: actif
+    collector/plafond-repliques: "6"
 ---
 apiVersion: v1
 kind: Namespace
@@ -21,6 +23,8 @@ metadata:
   labels:
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/enforce-version: latest
+    collector/cloisonnement: actif
+    collector/plafond-repliques: "1"
 ---
 apiVersion: v1
 kind: Namespace
@@ -29,6 +33,8 @@ metadata:
   labels:
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/enforce-version: latest
+    collector/cloisonnement: actif
+    collector/plafond-repliques: "1"
 ---
 apiVersion: v1
 kind: Namespace
@@ -37,6 +43,8 @@ metadata:
   labels:
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/enforce-version: latest
+    collector/cloisonnement: actif
+    collector/plafond-repliques: "6"
 ---
 apiVersion: v1
 kind: Namespace
@@ -45,6 +53,8 @@ metadata:
   labels:
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/enforce-version: latest
+    collector/cloisonnement: actif
+    collector/plafond-repliques: "3"
 ---
 apiVersion: v1
 kind: Namespace
@@ -53,6 +63,8 @@ metadata:
   labels:
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/enforce-version: latest
+    collector/cloisonnement: actif
+    collector/plafond-repliques: "3"
 ---
 apiVersion: v1
 kind: Namespace
@@ -61,6 +73,8 @@ metadata:
   labels:
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/enforce-version: latest
+    collector/cloisonnement: actif
+    collector/plafond-repliques: "3"
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -255,3 +269,244 @@ spec:
             matchLabels: { kubernetes.io/metadata.name: base-locale }
       ports:
         - { protocol: TCP, port: 5432 }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: default
+  namespace: front
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: default
+  namespace: canal
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: default
+  namespace: identite
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: default
+  namespace: place-de-marche
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: default
+  namespace: controle
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: default
+  namespace: interactions
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: default
+  namespace: transactions
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: plafonds
+  namespace: front
+spec:
+  hard:
+    pods: "10"
+    requests.cpu: "1"
+    requests.memory: 1Gi
+    limits.memory: 2Gi
+    services.loadbalancers: "0"
+    services.nodeports: "1"
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: plafonds
+  namespace: canal
+spec:
+  hard:
+    pods: "4"
+    requests.cpu: "1"
+    requests.memory: 1Gi
+    limits.memory: 2Gi
+    services.loadbalancers: "0"
+    services.nodeports: "0"
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: plafonds
+  namespace: identite
+spec:
+  hard:
+    pods: "4"
+    requests.cpu: "1"
+    requests.memory: 2Gi
+    limits.memory: 3Gi
+    services.loadbalancers: "0"
+    services.nodeports: "1"
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: plafonds
+  namespace: place-de-marche
+spec:
+  hard:
+    pods: "12"
+    requests.cpu: "2"
+    requests.memory: 2Gi
+    limits.memory: 4Gi
+    services.loadbalancers: "0"
+    services.nodeports: "1"
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: plafonds
+  namespace: controle
+spec:
+  hard:
+    pods: "6"
+    requests.cpu: "1"
+    requests.memory: 1Gi
+    limits.memory: 2Gi
+    services.loadbalancers: "0"
+    services.nodeports: "0"
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: plafonds
+  namespace: interactions
+spec:
+  hard:
+    pods: "8"
+    requests.cpu: "1"
+    requests.memory: 1Gi
+    limits.memory: 2Gi
+    services.loadbalancers: "0"
+    services.nodeports: "1"
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: plafonds
+  namespace: transactions
+spec:
+  hard:
+    pods: "8"
+    requests.cpu: "1"
+    requests.memory: 1Gi
+    limits.memory: 2Gi
+    services.loadbalancers: "0"
+    services.nodeports: "1"
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: plafonds
+  namespace: collector
+spec:
+  hard:
+    services.loadbalancers: "0"
+    services.nodeports: "0"
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defauts
+  namespace: front
+spec:
+  limits:
+    - type: Container
+      defaultRequest: { cpu: 50m, memory: 32Mi }
+      default: { memory: 128Mi }
+      max: { memory: 2Gi }
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defauts
+  namespace: canal
+spec:
+  limits:
+    - type: Container
+      defaultRequest: { cpu: 50m, memory: 32Mi }
+      default: { memory: 128Mi }
+      max: { memory: 2Gi }
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defauts
+  namespace: identite
+spec:
+  limits:
+    - type: Container
+      defaultRequest: { cpu: 50m, memory: 32Mi }
+      default: { memory: 128Mi }
+      max: { memory: 2Gi }
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defauts
+  namespace: place-de-marche
+spec:
+  limits:
+    - type: Container
+      defaultRequest: { cpu: 50m, memory: 32Mi }
+      default: { memory: 128Mi }
+      max: { memory: 2Gi }
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defauts
+  namespace: controle
+spec:
+  limits:
+    - type: Container
+      defaultRequest: { cpu: 50m, memory: 32Mi }
+      default: { memory: 128Mi }
+      max: { memory: 2Gi }
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defauts
+  namespace: interactions
+spec:
+  limits:
+    - type: Container
+      defaultRequest: { cpu: 50m, memory: 32Mi }
+      default: { memory: 128Mi }
+      max: { memory: 2Gi }
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defauts
+  namespace: transactions
+spec:
+  limits:
+    - type: Container
+      defaultRequest: { cpu: 50m, memory: 32Mi }
+      default: { memory: 128Mi }
+      max: { memory: 2Gi }
