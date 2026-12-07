@@ -8,7 +8,9 @@ metadata:
   labels:
     {{- include "collector.etiquettes" $ctx | nindent 4 }}
 spec:
+  {{- if not $v.keda.actif }}
   replicas: {{ $v.repliques }}
+  {{- end }}
   selector:
     matchLabels:
       app.kubernetes.io/name: controle
@@ -34,3 +36,6 @@ spec:
           resources:
             {{- toYaml $v.ressources | nindent 12 }}
           {{- include "collector.securiteConteneur" . | nindent 10 }}
+{{- if $v.keda.actif }}
+{{ include "collector.keda" (merge (dict "keda" $v.keda) $ctx) }}
+{{- end }}

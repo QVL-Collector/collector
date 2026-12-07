@@ -8,7 +8,9 @@ metadata:
   labels:
     {{- include "collector.etiquettes" $ctx | nindent 4 }}
 spec:
+  {{- if not $v.keda.actif }}
   replicas: {{ $v.repliques }}
+  {{- end }}
   selector:
     matchLabels:
       app.kubernetes.io/name: interactions
@@ -57,3 +59,6 @@ spec:
     app.kubernetes.io/name: interactions
   ports:
     - { name: api, port: 8080, targetPort: api, nodePort: {{ $v.nodePort }} }
+{{- if $v.keda.actif }}
+{{ include "collector.keda" (merge (dict "keda" $v.keda) $ctx) }}
+{{- end }}

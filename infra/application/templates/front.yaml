@@ -41,7 +41,8 @@ spec:
         collector/empreinte-config: {{ printf "%s%s" $config .Values.domaine | sha256sum | trunc 16 }}
     spec:
       {{- include "collector.securitePod" (dict "utilisateur" 101 "groupe" 101) | nindent 6 }}
-      terminationGracePeriodSeconds: 10
+      {{- include "collector.repartition" $ctx | nindent 6 }}
+      terminationGracePeriodSeconds: 15
       containers:
         - name: nginx
           image: {{ include "collector.image" (dict "racine" . "cle" "front") }}
@@ -58,6 +59,7 @@ spec:
             httpGet: { path: /, port: http }
             periodSeconds: 15
             failureThreshold: 4
+          {{- include "collector.arretPropre" $ctx | nindent 10 }}
           resources:
             {{- toYaml $v.ressources | nindent 12 }}
           {{- include "collector.securiteConteneur" . | nindent 10 }}
@@ -92,3 +94,4 @@ spec:
 ---
 {{ include "collector.hpa" (merge (dict "hpa" $v.hpa) $ctx) }}
 {{- end }}
+{{- include "collector.pdb" (merge (dict "valeurs" $v) $ctx) }}

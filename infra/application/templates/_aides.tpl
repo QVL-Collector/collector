@@ -139,3 +139,81 @@ initContainers:
     volumeMounts:
       {{- include "collector.montageAutorites" . | nindent 6 }}
 {{- end -}}
+
+{{- define "collector.repartition" -}}
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: DoNotSchedule
+    nodeTaintsPolicy: Honor
+    matchLabelKeys: [pod-template-hash]
+    labelSelector:
+      matchLabels:
+        app.kubernetes.io/name: {{ .nom }}
+  - maxSkew: 1
+    topologyKey: topology.kubernetes.io/zone
+    whenUnsatisfiable: ScheduleAnyway
+    labelSelector:
+      matchLabels:
+        app.kubernetes.io/name: {{ .nom }}
+{{- end -}}
+
+{{- define "collector.arretPropre" -}}
+lifecycle:
+  preStop:
+    sleep:
+      seconds: {{ .racine.Values.arretPropreS }}
+{{- end -}}
+
+{{- define "collector.pdb" -}}
+{{- $plancher := ternary .valeurs.hpa.min .valeurs.repliques .valeurs.hpa.actif -}}
+{{- if ge (int $plancher) 2 }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .nom }}
+  namespace: {{ .nom }}
+  labels:
+    {{- include "collector.etiquettes" . | nindent 4 }}
+spec:
+  minAvailable: {{ .valeurs.pdb.minDisponible }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .nom }}
+{{- end }}
+{{- end -}}
+
+{{- define "collector.keda" -}}
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ .nom }}
+  namespace: {{ .nom }}
+  labels:
+    {{- include "collector.etiquettes" . | nindent 4 }}
+spec:
+  scaleTargetRef:
+    name: {{ .nom }}
+  minReplicaCount: {{ .keda.min }}
+  maxReplicaCount: {{ .keda.max }}
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+        scaleDown:
+          stabilizationWindowSeconds: {{ .keda.refroidissementS }}
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: http
+        mode: QueueLength
+        value: {{ .keda.seuilFile | quote }}
+        queueName: {{ .keda.file }}
+        vhostName: {{ .racine.Values.canal.vhost }}
+      authenticationRef:
+        kind: ClusterTriggerAuthentication
+        name: {{ .racine.Values.canal.authentificationKeda }}
+{{- end -}}

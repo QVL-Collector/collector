@@ -18,6 +18,9 @@ Un seul chart pour les quatre services Go, le front et Keycloak ([D03](../../doc
 | `base.destinations` | Pairs NetworkPolicy vers PostgreSQL ; vide refusé au rendu (sortie vers toute adresse) |
 | `base.autorites` | ConfigMap `ca.pem` du paquet d'autorités RDS, posé par `up-flux.sh` sur AWS |
 | `placeDeMarche.accesAws` | Seul pod à joindre l'IMDS (rôle du nœud) et HTTPS sortant, pour les photos (MS3, X16) ; étiquette `collector/acces-aws`, seule exception admise par `tools/sortie-sans-imds.jq` |
+| `placeDeMarche.limiteDebit.tirAdresse` | `LIMITE_DEBIT_TIR_ADRESSE` : seule adresse admise au débit de tir sur les routes limitées (D13 voie b) ; vide par défaut, posée pour la session par `tools/demo.sh`, jamais versionnée (MT7) |
+| `<service>.pdb.minDisponible` | Budget d'interruption (Place de marché, front) |
+| `<service>.keda` | `file`, `min`, `max`, `seuilFile` (messages en file par consommateur visé), `refroidissementS` (fenêtre de stabilisation de la descente de l'HPA créé par KEDA ; `cooldownPeriod` et `pollingInterval` sont sans effet avec un minimum de 1) (Contrôle, Interactions) |
 | `placeDeMarche.rejeu.depuis` | Rend le Job de rejeu de l'outbox (MC9), lancé par l'exploitation |
 | `migrations.imageAttente` | Conteneur d'initialisation qui attend la base : une politique réseau n'admet un pod neuf qu'après quelques secondes (constaté sur k3d), et `goose` ne réessaie pas |
 | `metriques.port`, `metriques.namespace` | Port `metriques` (9091) et `ADRESSE_METRIQUES` des quatre services Go ; entrée ouverte aux seuls pods Prometheus du namespace `observabilite` (US-015, MO5) ; jamais ajouté aux Services NodePort, relevé par `PodMonitor` ([infra/observabilite](../observabilite/README.md)) |
@@ -43,7 +46,9 @@ ConfigMap `autorites-rds` (clé `ca.pem`) sur AWS, monté en `/etc/autorites-rds
 
 - Non root, système de fichiers en lecture seule, `drop: [ALL]`, `seccomp` `RuntimeDefault`, aucun jeton de compte de service monté ; PSS `restricted` sur chaque namespace.
 - Image refusée au rendu si elle n'est pas épinglée par empreinte ou hors de `registreAttendu`.
-- HPA : Place de marché et front, 2 à 6 (D03) ; Contrôle mis à l'échelle par KEDA (US-026).
+- HPA : Place de marché et front, 2 à 6 (D03), cible CPU 70 % ; Contrôle (1 à 3) et Interactions (1 à 2) mis à l'échelle par KEDA sur la longueur de leur file (`ScaledObject`, scaler `rabbitmq` en HTTP, `ClusterTriggerAuthentication` `canal-supervision` posée par `up-flux.sh`, US-026, US-033) ; le `Deployment` ne fixe pas `replicas` quand l'HPA ou KEDA le pilote.
+- Disponibilité (US-017 AC4) : `PodDisruptionBudget` `minAvailable: 1` pour la Place de marché et le front dès que leur plancher est d'au moins 2 réplicas (aucun budget à 1 réplica, il bloquerait tout drain) ; répartition `topologySpreadConstraints` sur `kubernetes.io/hostname` (`DoNotSchedule`, écart 1, nœuds cordonnés ignorés par `nodeTaintsPolicy: Honor`, par révision) et sur la zone (`ScheduleAnyway`) ; `preStop` `sleep` de `arretPropreS` (5 s) avant l'arrêt, le temps que le pod sorte des endpoints.
+- Sondes : démarrage et vivacité sur `/sante` (processus), disponibilité sur `/disponibilite` (base ou broker joignables) ; front sur `/`.
 - Flux ouverts ([templates/politiques-reseau.yaml](templates/politiques-reseau.yaml)) : ALB vers 8080 du front, des API et de Keycloak ; 8081 (« réserver ») depuis Transactions seul, jamais exposé ; base pour les services, leurs migrations et Keycloak ; 5672 du canal pour la Place de marché, le Contrôle et Interactions ; Keycloak pour les trois API. IMDS et HTTPS sortant pour la seule Place de marché (`placeDeMarche.accesAws`, MS3, X16). 9091 (métriques) des quatre services depuis Prometheus seul.
 
 ## Contrôles hors ligne

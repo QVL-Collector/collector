@@ -1,0 +1,7 @@
+apiVersion: keda.sh/v1alpha1
+kind: ClusterTriggerAuthentication
+metadata:
+  name: canal-supervision
+spec:
+  secretTargetRef:
+    - { parameter: host, name: canal-supervision, key: host }

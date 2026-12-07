@@ -13,14 +13,14 @@ exiger_contexte
 
 NS_CANAL="${NS_CANAL:-canal}"
 RELEASE="canal"
-NS_SUPERVISION_CIBLE="$(namespace_de controle)"
+NS_SUPERVISION_CIBLE="${NS_SUPERVISION_CIBLE:-keda}"
 ETIQUETTE="app.kubernetes.io/part-of=collector-canal"
 
 namespaces_clients() { local s; for s in "${SERVICES[@]}"; do namespace_de "$s"; printf '\n'; done; }
 
 namespaces() {
   local ns
-  for ns in "$NS_CANAL" $(namespaces_clients); do
+  for ns in "$NS_CANAL" "$NS_SUPERVISION_CIBLE" $(namespaces_clients); do
     printf 'apiVersion: v1\nkind: Namespace\nmetadata:\n  name: %s\n  labels:\n    pod-security.kubernetes.io/enforce: restricted\n    pod-security.kubernetes.io/warn: restricted\n' "$ns" |
       kc apply -f - >/dev/null
   done
@@ -87,7 +87,7 @@ console() {
 down() {
   local ns
   hm uninstall "$RELEASE" --namespace "$NS_CANAL" --wait >/dev/null 2>&1 || true
-  for ns in "$NS_CANAL" $(namespaces_clients); do
+  for ns in "$NS_CANAL" "$NS_SUPERVISION_CIBLE" $(namespaces_clients); do
     kc -n "$ns" delete secret -l "$ETIQUETTE" --ignore-not-found >/dev/null 2>&1 || true
   done
   rm -rf "$GENERE_DIR"
