@@ -65,7 +65,7 @@ Mesures : MS3, MS4, MS5, MC3, MA8. Écart V1 assumé : identité d'exécution un
 Livré sur la branche, prouvé sur un cluster k3d dédié (k3s 1.35.5, politiques réseau appliquées par kube-router) par `tools/k3d-cloisonnement.sh`, puis `tools/controle-cloisonnement.sh`, même script sur EKS ([rapport de test](../docs/rapports/tests/US-006-rapport-tests.md)) :
 
 - `infra/k8s/application.yaml` : étiquettes `collector/cloisonnement: actif` et `collector/plafond-repliques` sur les namespaces applicatifs, compte `default` sans jeton monté, quota `plafonds` et `LimitRange` `defauts` par namespace ; refus par défaut, DNS et PSS `restricted` déjà posés par US-007.
-- `infra/k8s/admission.yaml` (nouveau) : trois `ValidatingAdmissionPolicy` natives (MS5) ; liste des NodePorts dans `kube-system`, hors de portée du compte `deployeur`, réécrite par `up-flux.sh` depuis Terraform.
+- `infra/k8s/admission.yaml` (nouveau) : trois `ValidatingAdmissionPolicy` natives (MS5) ; liste des NodePorts dans `kube-system` (`infra/k8s/nodeports-autorises.yaml`, créée si absente), hors de portée du compte `deployeur`, réécrite par `up-flux.sh` depuis Terraform.
 - `infra/k8s/socle.yaml` : namespace `default` limité au DNS et à Internet hors plages privées (un pod quelconque ne joint plus RDS ni le broker sur EKS).
 - `tools/up-flux.sh` : pose de l'admission et de la liste des NodePorts avant les Secrets et le chart.
 
@@ -80,6 +80,14 @@ Livré sur la branche, prouvé sur un cluster k3d dédié (k3s 1.35.5, politique
 | AC7 | `auth can-i` de chaque compte de service applicatif : aucun Secret lisible dans 9 namespaces ; aucun jeton monté ; pod qui monte un jeton refusé | Prouvé sur k3d ; rejeu EKS |
 
 Session AWS 2, après `up.sh` : `bash tools/controle-cloisonnement.sh --contexte <contexte EKS> --base "$(terraform -chdir=infra/ephemere output -raw adresse_rds)"`, puis consigner la sortie dans `docs/mesures/US-006/`.
+
+### Décisions et risque accepté (Martin, 2026-12-07)
+
+- Risque résiduel accepté par Martin pour le POC : sur EKS, les namespaces sans politique réseau (`kube-system`, puis `keda` et la collecte des journaux) partagent le groupe de sécurité des nœuds, que RDS accepte : ils joignent la base au niveau réseau. Fermeture possible plus tard par groupes de sécurité par pod (V1).
+- Quotas larges conservés jusqu'à la mesure AWS.
+- Namespace `default` restreint (DNS et Internet hors plages privées, `k8s/socle.yaml`).
+- Contrôle de cloisonnement lancé à la main en session AWS 2, puis branché dans `up.sh` une fois prouvé.
+- Filtre IMDS (`tools/sortie-sans-imds.jq`) élargi à Fluent Bit et au Cluster Autoscaler quand US-014 et US-017 les installeront.
 
 ## Definition of Done
 
@@ -97,6 +105,6 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Étape | Lien / date |
 |---|---|
 | Rapport de test | [US-006-rapport-tests.md](../docs/rapports/tests/US-006-rapport-tests.md) (k3d, 2026-12-07) |
-| Rapport de revue de code | |
+| Rapport de revue de code | [US-006-revue-code.md](../docs/rapports/revues/US-006-revue-code.md) (2026-12-07, retours traités) |
 | Validation Martin | AAAA-MM-JJ |
 | Livraison (PR / merge) | |

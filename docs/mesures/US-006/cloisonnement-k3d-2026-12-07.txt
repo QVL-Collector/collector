@@ -1,8 +1,8 @@
-[10:36:18Z] cluster k3d-collector-us006 prêt
-[10:36:36Z] rendu AWS du chart, crochets compris, admis par l'admission (dry-run)
-[10:37:03Z] charts installés : aucun pod refusé par Pod Security, l'admission ou les quotas
-[10:37:03Z] contrôle du cloisonnement sur k3d-collector-us006
-Contrôle du cloisonnement (US-006) : k3d-collector-us006, 2026-12-07T10:37Z
+[10:52:46Z] cluster k3d-collector-us006 prêt
+[10:52:55Z] rendu AWS du chart, crochets compris, admis par l'admission (dry-run)
+[10:53:01Z] charts installés : aucun pod refusé par Pod Security, l'admission ou les quotas
+[10:53:02Z] contrôle du cloisonnement sur k3d-collector-us006
+Contrôle du cloisonnement (US-006) : k3d-collector-us006, 2026-12-07T10:53Z
   [ok] AC1  front : refus par défaut en entrée et en sortie, 2 politiques
   [ok] AC5  front : aucune règle de sortie ne laisse joindre l'IMDS hors exception de la Place de marché
   [ok] AC1  identite : refus par défaut en entrée et en sortie, 4 politiques
@@ -115,7 +115,7 @@ Contrôle du cloisonnement (US-006) : k3d-collector-us006, 2026-12-07T10:37Z
   [ok] AC4  refusé : transactions : ScaledObject à 4 répliques au plus (ValidatingAdmissionPolicy collector-plafonds)
   [ok] AC4  refusé : transactions : transactions mis à l'échelle à 4 (ValidatingAdmissionPolicy collector-plafonds)
   [ok] AC4  transactions : quota « plafonds » posé (pods, CPU, mémoire, aucun LoadBalancer)
-[10:38:46Z] sondes démarrées : 10 ; flux autorisés d'abord (jusqu'à 30 s pour l'application des politiques)
+[10:54:25Z] sondes démarrées : 10 ; flux autorisés d'abord (jusqu'à 30 s pour l'application des politiques)
   [ok] AC6  autorisé : Place de marché vers la base (sonde-place-de-marche -> 5432)
   [ok] AC6  autorisé : Interactions vers la base (sonde-interactions -> 5432)
   [ok] AC6  autorisé : Transactions vers la base (sonde-transactions -> 5432)
