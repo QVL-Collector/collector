@@ -26,6 +26,7 @@ supervision:
   namespace: keda
   podLabels: { app: keda-operator }
 
-# MC3 : collecte des metriques (15692), fermee tant que D09 n'est pas installe.
+# MC3 : collecte des metriques (15692) par le seul namespace de Prometheus (D09, US-015).
 metriques:
-  namespaces: []
+  namespaces:
+    - observabilite

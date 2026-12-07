@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Allumage de la couche éphémère (D11) : contrôles, apply horodaté, destruction programmée (G1) et rappel sur le poste (G7)
-# armés dès la fin de l'apply, application par up-flux.sh (Flux, ou helm avec --sans-flux, US-007), HTTPS 200, contrôle
-# après déploiement (US-004 AC11). ALB restreint au poste (ME5).
+# armés dès la fin de l'apply, observabilité par up-observabilite.sh (D09), application par up-flux.sh (Flux, ou helm
+# avec --sans-flux, US-007), HTTPS 200, contrôle après déploiement (US-004 AC11). ALB restreint au poste (ME5).
 #   ./up.sh --fin-lab HH:MM|--debut-lab HH:MM [--sans-flux] [--repetition-soutenance]
 #   ./up.sh --prolonger --fin-lab HH:MM|--debut-lab HH:MM   (réarme G1 et G7 après « Start Lab »)
 
@@ -200,6 +200,10 @@ sauvegarder_etat "$DOSSIER_TF" ephemere up
 aws eks update-kubeconfig --name "$NOM" --alias "$NOM" --profile "$AWS_PROFILE" >/dev/null
 kubectl --context "$NOM" wait --for=condition=Ready nodes --all --timeout=10m >/dev/null
 phase up noeuds-ready "$(($(maintenant) - T0))" "kubeconfig et nœuds Ready"
+journal "observabilité : up-observabilite.sh (D09, US-014, US-015)"
+"$RACINE_TOOLS/up-observabilite.sh" --contexte "$NOM" --valeurs aws ||
+  echec "observabilité en échec : corriger puis relancer up.sh, ou down.sh"
+phase up observabilite "$(($(maintenant) - T0))" "Prometheus, Grafana, Fluent Bit vers CloudWatch Logs"
 journal "application : up-flux.sh (US-007)"
 "$RACINE_TOOLS/up-flux.sh" --contexte "$NOM" --valeurs aws "${SANS_FLUX[@]}" ||
   echec "déploiement de l'application en échec : corriger puis relancer up.sh, ou down.sh"

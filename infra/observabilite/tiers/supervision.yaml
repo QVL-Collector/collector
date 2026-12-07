@@ -1,0 +1,204 @@
+# kube-prometheus-stack allégé (D09, option C) : Prometheus, Grafana, kube-state-metrics, opérateur.
+# Ni Alertmanager, ni node-exporter, ni règles ou tableaux par défaut : règles, relevés et tableaux du dépôt
+# (chart infra/observabilite). Services ClusterIP, Grafana par port-forward seulement (MO4).
+fullnameOverride: supervision
+cleanPrometheusOperatorObjectNames: true
+
+crds:
+  enabled: true
+
+defaultRules:
+  create: false
+
+alertmanager:
+  enabled: false
+
+nodeExporter:
+  enabled: false
+
+windowsMonitoring:
+  enabled: false
+
+kubeApiServer:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+coreDns:
+  enabled: false
+kubeDns:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+kubelet:
+  enabled: true
+  serviceMonitor:
+    probes: false
+    resource: false
+    cAdvisor: true
+
+kubeStateMetrics:
+  enabled: true
+
+kube-state-metrics:
+  image:
+    sha: 42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b
+  collectors:
+    - daemonsets
+    - deployments
+    - horizontalpodautoscalers
+    - jobs
+    - namespaces
+    - nodes
+    - pods
+    - replicasets
+    - statefulsets
+  resources:
+    requests: { cpu: 20m, memory: 48Mi }
+    limits: { memory: 128Mi }
+  securityContext:
+    enabled: true
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    fsGroup: 65534
+    seccompProfile: { type: RuntimeDefault }
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities: { drop: [ALL] }
+
+prometheusOperator:
+  admissionWebhooks:
+    enabled: false
+    patch:
+      enabled: false
+  tls:
+    enabled: false
+  serviceMonitor:
+    selfMonitor: false
+  image:
+    sha: 7986c2afa118c9dea07d01c5e1a29555824582e92f6ee8607591d1a7178acf29
+  prometheusConfigReloader:
+    image:
+      sha: cc74ddedad4ab1c49446971f6d51302ad4303d8660a2018af925c7f62c114304
+  resources:
+    requests: { cpu: 20m, memory: 64Mi }
+    limits: { memory: 192Mi }
+
+prometheus:
+  service:
+    type: ClusterIP
+  serviceMonitor:
+    selfMonitor: false
+  prometheusSpec:
+    image:
+      sha: 9764044e09eb2c9e1abdb12d0f0188d4efb7384b0262d3c080f0fc59045c89ba
+    enableAdminAPI: false
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 12h
+    retentionSize: 1500MB
+    storageSpec:
+      emptyDir:
+        sizeLimit: 2Gi
+    podMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    scrapeConfigSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 100m, memory: 512Mi }
+      limits: { memory: 1Gi }
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 2000
+      fsGroup: 2000
+      seccompProfile: { type: RuntimeDefault }
+
+grafana:
+  enabled: true
+  defaultDashboardsEnabled: false
+  testFramework:
+    enabled: false
+  image:
+    sha: d9425e704fa9dff189966b827fbc9b63befc5b443999c7b82193f1b1a73c74f7
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  persistence:
+    enabled: false
+  initChownData:
+    enabled: false
+  service:
+    type: ClusterIP
+  serviceMonitor:
+    enabled: false
+  plugins: []
+  resources:
+    requests: { cpu: 50m, memory: 256Mi }
+    limits: { memory: 512Mi }
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 472
+    runAsGroup: 472
+    fsGroup: 472
+    seccompProfile: { type: RuntimeDefault }
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities: { drop: [ALL] }
+  grafana.ini:
+    analytics:
+      reporting_enabled: false
+      check_for_updates: false
+      check_for_plugin_updates: false
+    auth:
+      disable_login_form: false
+    auth.anonymous:
+      enabled: false
+    auth.basic:
+      enabled: true
+    users:
+      allow_sign_up: false
+      allow_org_create: false
+    plugins:
+      plugin_admin_enabled: false
+      public_key_retrieval_disabled: true
+    security:
+      disable_gravatar: true
+      cookie_secure: false
+      disable_initial_admin_creation: false
+    snapshots:
+      external_enabled: false
+    news:
+      news_feed_enabled: false
+  sidecar:
+    image:
+      sha: 52d311dcedd587421a236c4d6c621f05614c40a51386e955e0699dca97ec0880
+    resources:
+      requests: { cpu: 10m, memory: 64Mi }
+      limits: { memory: 128Mi }
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities: { drop: [ALL] }
+      seccompProfile: { type: RuntimeDefault }
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      folderAnnotation: grafana_folder
+      provider:
+        foldersFromFilesStructure: true
+        allowUiUpdates: false
+    datasources:
+      enabled: true
+      defaultDatasourceEnabled: true
+      uid: prometheus

@@ -6,6 +6,10 @@ images: {}
 
 journalNiveau: info
 
+metriques:
+  port: 9091
+  namespace: observabilite
+
 exposition:
   sources: []
 

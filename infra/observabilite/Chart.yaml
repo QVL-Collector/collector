@@ -1,0 +1,6 @@
+apiVersion: v2
+name: collector-observabilite
+description: Relevés, règles d'alerte et tableaux de bord de Collector (D09, US-015) ; Prometheus et Grafana par kube-prometheus-stack
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

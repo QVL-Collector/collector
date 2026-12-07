@@ -1,0 +1,13 @@
+services:
+  namespaces: [place-de-marche, controle, interactions, transactions]
+  port: metriques
+
+canal:
+  namespace: canal
+  port: metriques
+
+alertes:
+  outboxAgeMaxS: 60
+  fileControleMessagesPrets: 20
+  latenceP95MaxS: 0.5
+  tauxErreursMax: 0.01
