@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E1 Chaîne de livraison |
-| Statut | À faire |
+| Statut | En cours |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 2, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme (ordre de coupe S1 n° 1 : repli sur le déploiement depuis le poste, signature conservée) |
 | Estimation | 5 points |
@@ -56,7 +56,7 @@ Mesures : MS1, MP5, MP6, MP10, MI5.
 
 ## Hors périmètre
 
-- Revérification continue des signatures dans le cluster : V1 (écart documenté, architecture § 9.8).
+- Revérification continue des signatures dans le cluster : V1 (écart documenté, architecture § 9.8). Les sources Flux sont épinglées sur la révision vérifiée ; une publication pendant la session est appliquée en relançant `tools/up-flux.sh`, qui revérifie (D10, mise en œuvre).
 - Suspension de Flux pendant la soutenance : procédure de `presentation/demo-script.md`.
 
 ## Décisions liées

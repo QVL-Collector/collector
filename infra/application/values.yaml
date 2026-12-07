@@ -1,0 +1,90 @@
+domaine: collector.qvl-project.com
+
+registreAttendu: ghcr.io/qvl-collector/
+
+images: {}
+
+journalNiveau: info
+
+exposition:
+  sources: []
+
+base:
+  port: 5432
+  tlsExige: true
+  autorites: autorites-rds
+  destinations: []
+
+canal:
+  namespace: canal
+  hote: rabbitmq.canal.svc
+  port: 5672
+
+identite:
+  namespace: identite
+  image: keycloak
+  realm: collector
+  nodePort: 30081
+  ressources:
+    requests: { cpu: 500m, memory: 768Mi }
+    limits: { memory: 1280Mi }
+
+placeDeMarche:
+  repliques: 2
+  nodePort: 30082
+  ressources:
+    requests: { cpu: 100m, memory: 64Mi }
+    limits: { memory: 256Mi }
+  hpa:
+    actif: true
+    min: 2
+    max: 6
+    cibleCpu: 70
+    descenteStabilisationS: 300
+  reservation:
+    duree: 10m
+    dureeMax: 30m
+  accesAws: false
+  rejeu:
+    depuis: ""
+    jusquA: ""
+
+controle:
+  repliques: 1
+  ressources:
+    requests: { cpu: 50m, memory: 32Mi }
+    limits: { memory: 128Mi }
+
+interactions:
+  repliques: 1
+  nodePort: 30083
+  ressources:
+    requests: { cpu: 50m, memory: 32Mi }
+    limits: { memory: 128Mi }
+
+transactions:
+  repliques: 1
+  nodePort: 30084
+  ressources:
+    requests: { cpu: 50m, memory: 32Mi }
+    limits: { memory: 128Mi }
+
+front:
+  repliques: 2
+  nodePort: 30080
+  ressources:
+    requests: { cpu: 50m, memory: 32Mi }
+    limits: { memory: 64Mi }
+  hpa:
+    actif: true
+    min: 2
+    max: 6
+    cibleCpu: 70
+    descenteStabilisationS: 300
+
+migrations:
+  delaiS: 300
+  ressources:
+    requests: { cpu: 50m, memory: 32Mi }
+    limits: { memory: 128Mi }
+  imageAttente: postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db

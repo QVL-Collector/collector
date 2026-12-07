@@ -1,0 +1,15 @@
+ARG KEYCLOAK_BASE_IMAGE=quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+
+FROM ${KEYCLOAK_BASE_IMAGE} AS construction
+ENV KC_DB=postgres \
+    KC_HEALTH_ENABLED=true \
+    KC_METRICS_ENABLED=false \
+    KC_FEATURES_DISABLED=impersonation,kerberos,device-flow,ciba,par
+RUN /opt/keycloak/bin/kc.sh build
+
+FROM ${KEYCLOAK_BASE_IMAGE}
+COPY --from=construction /opt/keycloak/ /opt/keycloak/
+COPY --chown=1000:0 infra/identite/realm-collector.json /opt/keycloak/data/import/realm-collector.json
+USER 1000
+ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
+CMD ["start", "--optimized", "--import-realm"]
