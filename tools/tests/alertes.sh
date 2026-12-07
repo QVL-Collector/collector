@@ -15,6 +15,7 @@ trap 'rm -rf "$TRAVAIL"' EXIT
 helm template observabilite "$RACINE/infra/observabilite" -n observabilite --show-only templates/alertes.yaml |
   tr -d '\r' | awk '/^spec:$/ { garder = 1; next } garder { sub(/^  /, ""); print }' >"$TRAVAIL/regles.yaml"
 cp "$RACINE/infra/observabilite/tests/alertes-test.yaml" "$TRAVAIL/"
+chmod -R a+rX "$TRAVAIL"
 
 promtool_() {
   if command -v promtool >/dev/null 2>&1; then
