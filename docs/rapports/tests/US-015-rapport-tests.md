@@ -126,3 +126,58 @@ Constat d'exécution : quand un test lance `serve` **dans le processus de test**
 ### Verdict
 
 Tous les AC du périmètre back (AC1 côté services, AC5 côté service) sont couverts et conformes. Aucune anomalie. AC2, AC3, AC4 et AC5 infra : reportés (DevOps/AWS).
+
+## DevOps
+
+| Champ | Valeur |
+|---|---|
+| US | [US-015](../../../backlog/US-015-metriques-tableaux-de-bord.md) |
+| Branche | `feat/US-014-015-observabilite-plateforme` (non commitée, hors fusion de `main`) |
+| Date | 2026-12-07 |
+| Fonction | DevOps |
+| Périmètre | `kube-prometheus-stack` allégé (Prometheus, Grafana, kube-state-metrics, opérateur), relevés `PodMonitor` des services (9091) et du broker (15692), 12 règles d'alerte, 3 tableaux versionnés, durcissement de Grafana, export CSV ([infra/observabilite](../../../infra/observabilite/README.md)) |
+| Environnement prouvé | k3d dédié `k3d-collector-us014` (k3s 1.35.5, 1 serveur, 2 agents) ; application par `up-flux.sh --sans-flux --images-locales`, images construites depuis cette branche **augmentée du code de la PR #57** (métriques non encore fusionnées dans `main`, conflits `go.mod`/`go.sum` résolus hors dépôt par `go mod tidy`, OpenTelemetry v1.47.0) ; cluster supprimé ensuite |
+| Outils | `bash tools/controle-observabilite.sh --contexte <ctx> --valeurs k3d\|aws [--ecartes]`, `bash tools/tests/alertes.sh` (promtool), `bash tools/export-mesures.sh` |
+| Verdict | **Prouvé localement** : AC1, AC2, AC3 (`.ecartes` en conditions réelles, outbox par promtool), AC4 (script), AC5 (hors ALB) ; **à prouver sur AWS** : mêmes contrôles sur EKS, AC5 côté ALB, AC4 après un vrai tir |
+
+### Résultats (k3d, 2026-12-07)
+
+| AC | Contrôle | Attendu | Réel | Statut |
+|---|---|---|---|---|
+| AC1 | `US-015-AC1-cibles` | Port `metriques` des 4 services et 15692 du broker relevés | Cibles `up` : place-de-marche, controle, interactions, transactions, broker `/metrics` et `/metrics/detailed` | OK local |
+| AC1 | `US-015-AC1-series` | Débit, latence (histogramme), outbox, files, HPA, nœuds, CPU | 8 familles non vides : `http_server_request_duration_seconds_count` et `_bucket`, `outbox_non_publies`, `outbox_plus_ancien_non_publie_age_seconds`, `rabbitmq_detailed_queue_messages_ready`, `kube_horizontalpodautoscaler_status_current_replicas`, `kube_node_info`, `container_cpu_usage_seconds_total` | OK local |
+| AC2 | `US-015-AC2-tableaux`, `US-015-AC2-source` | Tableaux versionnés chargés, Grafana lit Prometheus par `port-forward` | `collector-experience` (débit, p95, erreurs par route), `collector-echelle` (HPA, nœuds, pods en attente, CPU, mémoire), `collector-canal` (files, `.ecartes`, outbox) ; source `prometheus` joignable | OK local |
+| AC3 | `US-015-AC3-regles` | Règles versionnées chargées | 12 règles | OK local |
+| AC3 | `US-015-AC3-ecartes` : message non conforme publié par `admin-canal` dans `controle.demandes` | `CanalMessageEcarte` active dans Grafana en moins de 2 min | Active en **37 s** (API Grafana, source Prometheus) ; file `.ecartes` vidée ensuite | OK local |
+| AC3 | `tools/tests/alertes.sh` (promtool) : outbox bloquée, âge qui croît de 15 s par relevé | `OutboxNonPubliee` en moins de 2 min, aucune alerte si l'outbox se vide | Active à 1 min 45 ; muette sur une outbox publiée ; `.ecartes` active 30 s après l'entrée | OK |
+| AC4 | `export-mesures.sh` sur 15 min | Un CSV par indicateur | 12 CSV (`horodatage_utc;serie;valeur`, pas de 15 s) | OK local (sans tir) |
+| AC5 | `US-015-AC5-clusterip` | Prometheus, Grafana en `ClusterIP`, aucun Ingress | Tous les Services de `observabilite` et `journaux` en `ClusterIP` | OK local |
+| AC5 | `US-015-AC5-prom-operator`, `-anonyme`, `-inscription`, `-mot-de-passe` | `admin/prom-operator` refusé, anonyme et inscription désactivés, mot de passe tiré à chaque `up` | 401, 401, 401 ; réglages `false false false` (anonyme, inscription, greffons) ; Secret `grafana-admin` de 48 caractères hex, hors valeurs Helm | OK local |
+| MO9 | `kubectl auth can-i list secrets -A` | Refusé à Prometheus et kube-state-metrics | `no`, `no` (collecteurs de kube-state-metrics sans Secrets ni ConfigMaps) | OK |
+| MO1 | IMDS depuis `observabilite` | Fermée | `sortie-sans-imds.jq` vrai | OK |
+
+Empreinte mesurée au repos (k3d, `kubectl top`) : Prometheus 206 Mio, Grafana 314 Mio et deux sidecars 77 Mio chacun, kube-state-metrics 16 Mio, opérateur 18 Mio : ≈ 0,7 Gio et 4 pods (plus un Fluent Bit par nœud, US-014). Grafana 13 a été tué à 256 Mio (OOMKill au premier démarrage) : limite portée à 512 Mio.
+
+### Autres vérifications
+
+| Commande | Résultat |
+|---|---|
+| `helm lint infra/observabilite`, `helm lint infra/application` (AWS), `helm lint infra/canal` | 0 échec |
+| shellcheck `--severity=warning` (scripts ajoutés et `up.sh`) | 0 constat |
+| `bash tools/tests/*.sh` | Tous verts (dont `alertes.sh`, nouveau) |
+| `trivy.sh config infra infra` | 0 bloquant |
+
+### À prouver sur AWS (session 3)
+
+```bash
+bash tools/up.sh --fin-lab HH:MM
+bash tools/controle-observabilite.sh --contexte collector --valeurs aws --ecartes
+bash tools/export-mesures.sh --contexte collector --debut <début du tir, UTC>   # après le tir, avant down.sh
+bash tools/controle-apres-deploiement.sh                                       # X17 : aucun port d'observabilité sur l'ALB
+```
+
+| AC | Ce qui reste |
+|---|---|
+| AC1, AC2, AC3, AC5 | Même contrôle sur EKS (places de pods : 6 de plus, à mesurer avec la délégation de préfixes) |
+| AC4 | Export après un vrai tir (D13), CSV versionnés dans `docs/mesures/charge/<date>/` |
+| AC5 | Inventaire de l'ALB (`controle-apres-deploiement.sh`) : aucune règle ni NodePort vers Grafana ou Prometheus |
