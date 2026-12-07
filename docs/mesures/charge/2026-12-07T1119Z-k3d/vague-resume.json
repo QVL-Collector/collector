@@ -1,0 +1,1 @@
+{"scenario":"vague","requetes":9600,"debit_moyen":79,"p95_ms":56,"p90_ms":54.037,"mediane_ms":17.722,"taux_erreur":0,"controles_reussis":1,"seuils":[{"metrique":"checks{scenario:vague}","regle":"rate>=0.99","respecte":true},{"metrique":"http_req_failed{scenario:vague}","regle":"rate<0.01","respecte":true}]}
