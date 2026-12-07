@@ -37,7 +37,7 @@ Statuts au 2026-11-20.
 |---|---|---|---|---|---|
 | [US-004](../US-004-environnement-aws-https.md) | Allumer, exposer en HTTPS et éteindre l'environnement AWS | 1 | En cours : AC1, AC3, AC5 à AC8, AC10, AC11 verts le 2026-11-20 ; restent AC2 et AC4 (seconde mesure), AC9 (image de la CI) | 1 (faite), 2 | [#50](https://github.com/QVL-Collector/collector/pull/50) (partiel) |
 | [US-005](../US-005-garde-fous-cout.md) | Garde-fous de coût | 1 | À faire | 2 | — |
-| [US-006](../US-006-cloisonnement-cluster.md) | Cloisonnement du cluster | 1 | À faire | 2 | — |
+| [US-006](../US-006-cloisonnement-cluster.md) | Cloisonnement du cluster | 1 | En cours : AC1 à AC4, AC6, AC7 prouvés sur k3d le 2026-12-07 ; AC5 et rejeu EKS en session 2 | 2 | — |
 | [US-007](../US-007-livraison-images-signees-flux.md) | Livraison continue : images signées et Flux | 1 | À faire | 2 | — |
 | [US-008](../US-008-connexion-keycloak.md) | Se connecter par le serveur d'autorisation : AC d'environnement | 1 | Livrée partiellement, AC AWS à prouver (AC3, AC6 à AC9) | 2 | [#15](https://github.com/QVL-Collector/collector/pull/15) |
 | [US-009](../US-009-brouillon-article-vendeur.md) | Créer et modifier un brouillon d'article : AC d'environnement | 1 | Livrée côté back ; AC5, AC10, AC11 à faire | 2 (AC10) | [#14](https://github.com/QVL-Collector/collector/pull/14) |

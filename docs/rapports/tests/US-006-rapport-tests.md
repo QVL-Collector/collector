@@ -1,0 +1,58 @@
+# Rapport de tests — US-006 Cloisonnement du cluster
+
+| Champ | Valeur |
+|---|---|
+| US | [US-006](../../../backlog/US-006-cloisonnement-cluster.md) |
+| Branche | `feat/US-006-cloisonnement-cluster` (non commitée), basée sur la branche d'US-007 |
+| Date | 2026-12-07 |
+| Fonction | DevOps, Test |
+| Périmètre | `infra/k8s/application.yaml`, `infra/k8s/admission.yaml`, `infra/k8s/socle.yaml`, politiques des charts `infra/application` et `infra/canal`, `tools/up-flux.sh` |
+| Environnement | Cluster k3d dédié `k3d-collector-us006` (k3s 1.35.5, un serveur et un agent, politiques réseau appliquées par kube-router), supprimé en fin de banc. Aucune action AWS |
+| Outils | `tools/k3d-cloisonnement.sh` (banc), `tools/controle-cloisonnement.sh` (contrôle, même script sur EKS), `helm lint`, `shellcheck` 0.11.0 (image de la CI), `tools/tests/sortie-sans-imds.sh` |
+| Trace | [cloisonnement-k3d-2026-12-07.txt](../../mesures/US-006/cloisonnement-k3d-2026-12-07.txt) |
+| Verdict | **157 contrôles verts, 0 rouge, 1 non applicable (IMDS hors EKS)**. AC1 à AC4, AC6 et AC7 prouvés en local ; AC5 et le rejeu complet sur EKS à prouver en session AWS 2 |
+
+## Méthode
+
+- **Banc** : namespaces, refus par défaut, quotas et admission posés comme par `up-flux.sh` ; chart du canal et chart de l'application installés avec des empreintes factices (pods non démarrés, mais politiques réseau, Services NodePort, HPA et quotas réels) ; rendu AWS du chart, crochets de migration compris, soumis à l'admission par `--dry-run=server` ; aucun événement `FailedCreate` après installation (aucun pod du chart refusé par Pod Security, l'admission ou les quotas). CRD `ScaledObject` minimale pour exercer la règle KEDA.
+- **Admission** (AC2 à AC4, AC7) : chaque manifeste non conforme est soumis par `--dry-run=server` ; le refus n'est compté vert que si le motif est celui attendu (Pod Security, politique `collector-*`) ; chaque refus a son témoin admis (pod conforme, plafond exact, NodePort de la liste).
+- **Réseau** (AC1, AC6) : une sonde `curlimages/curl` (épinglée par empreinte, conforme à `restricted`) par service, portant ses étiquettes, écoute sur ses ports ; jamais prête, elle reste hors des Services. Flux autorisés testés d'abord (avec reprise, le temps que kube-router programme les règles), refus ensuite (`nc -z`, 3 s).
+- **Droits** (AC7) : `kubectl auth can-i --list` en usurpant chaque compte de service applicatif avec ses groupes (`system:serviceaccounts`, `system:serviceaccounts:<ns>`, `system:authenticated`), témoin positif sur un compte système pour prouver que l'usurpation fonctionne.
+
+## Résultats par AC
+
+| AC | Scénario | Résultat | Verdict |
+|---|---|---|---|
+| AC1 | Refus par défaut en entrée et en sortie dans front, identite, canal, place-de-marche, controle, interactions, transactions ; politiques des charts présentes ; DNS résolu par le Contrôle, refusé au front (non déclaré) ; flux non déclarés refusés (Contrôle vers API et gestion de la Place de marché, Transactions vers Interactions, Internet) | 10 + flux d'AC6 verts | **Prouvé en local** ; ALB vers NodePorts : à prouver en session AWS 2 (HTTPS 200 du contrôle après déploiement) |
+| AC2 | Pods privilégié, `hostNetwork`, `hostPath` refusés dans les 7 namespaces (`violates PodSecurity "restricted:latest"`), pod conforme admis, PSS `restricted` en enforce | 35 verts | **Prouvé en local** ; rejeu EKS |
+| AC3 | `LoadBalancer` refusé dans les 7 namespaces et `default` ; NodePort sans port, ou 31999 hors liste, refusé ; les 5 NodePorts du chart admis à la mise à jour, refusés s'ils sont déplacés | 20 verts | **Prouvé en local** ; rejeu EKS avec les NodePorts réécrits depuis Terraform |
+| AC4 | Par namespace : Deployment au plafond + 1 refusé, au plafond admis ; HPA et ScaledObject au plafond + 1 refusés ; Deployment et StatefulSet existants mis à l'échelle au-delà refusés ; quota `plafonds` posé | 42 verts | **Prouvé en local** (KEDA par CRD minimale) ; rejeu EKS avec KEDA (US-026) |
+| AC5 | Union des politiques de sortie sans IMDS dans chaque namespace applicatif (`sortie-sans-imds.jq`) | 7 verts, IMDS réel non applicable | **À prouver en session AWS 2** |
+| AC6 | 32 flux : base (3 autorisés ; Contrôle X19, front, pod intrus du namespace, pod de `default` refusés), broker (3 autorisés ; Transactions, front, intrus, `default`, console 15672 refusés), Keycloak (3 autorisés ; Contrôle, front, `default` X19, gestion 9000 refusés), « réserver » 8081 (Transactions autorisé ; Interactions, Contrôle, front, intrus, `default` refusés, X12) | 32 verts | **Prouvé en local** ; rejeu EKS avec RDS |
+| AC7 | Aucun des 8 comptes de service applicatifs ne lit de Secret dans les 7 namespaces, `collector` et `kube-system` ; aucun pod applicatif ne monte de jeton ; pod qui monte un jeton refusé (`collector-jeton-compte-service`) | 11 verts | **Prouvé en local** ; rejeu EKS |
+
+## À prouver en session AWS 2
+
+Après `up.sh`, depuis la racine du dépôt :
+
+```bash
+bash tools/controle-cloisonnement.sh --contexte <contexte EKS> \
+  --base "$(terraform -chdir=infra/ephemere output -raw adresse_rds)" | tee docs/mesures/US-006/cloisonnement-eks-<date>.txt
+```
+
+Sur EKS (détecté par `providerID aws://`), le script ajoute AC5 : jeton IMDSv2 refusé au Contrôle, à une Place de marché sans `collector/acces-aws` et à `default` ; IMDSv1 en 401 depuis le pod autorisé ; jeton puis identifiants du rôle obtenus (200, jamais affichés) par la seule Place de marché étiquetée ; S3 joignable par elle seule. Fluent Bit et le Cluster Autoscaler ne sont pas déployés : leur accès à l'IMDS sera prouvé à leur installation (US-014, US-017).
+
+## Contrôles statiques
+
+| Contrôle | Résultat |
+|---|---|
+| `helm lint infra/application` (valeurs k3d et AWS) | Vert |
+| `shellcheck --severity=warning` sur les scripts touchés | Vert |
+| `bash tools/tests/sortie-sans-imds.sh` (nouveau cas : socle d'US-006) | 24 cas verts |
+| `bash tools/ci/trivy.sh config infra infra` (charts et `infra/k8s`) | Aucun constat bloquant (0 critique, 0 élevé ; 16 moyens, 108 faibles) |
+
+## Écarts et réserves
+
+- Sur EKS, les namespaces sans politique (`kube-system`, futurs `keda` et collecte des journaux) partagent le groupe de sécurité des nœuds, admis par RDS : ils joignent la base au niveau réseau. Hors périmètre applicatif, à arbitrer.
+- `sortie-base` utilise sur AWS les sous-réseaux privés, qui portent aussi les pods : un service à base peut joindre le port 5432 d'un pod (aucun n'écoute ce port).
+- `sortie-base-migration` (posée avant le chart) ouvre 5432 vers toute adresse hors IMDS pour les pods de migration.

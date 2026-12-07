@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E2 Plateforme AWS |
-| Statut | À faire |
+| Statut | En cours (AC1 à AC4, AC6, AC7 prouvés sur k3d ; AC5 et rejeu EKS en session AWS 2) |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 2, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 5 points |
@@ -60,6 +60,27 @@ Mesures : MS3, MS4, MS5, MC3, MA8. Écart V1 assumé : identité d'exécution un
 - [D03 — Hébergement et orchestration](../docs/decisions/D03-hebergement-orchestration.md) (MS3 à MS5 ; X12, X16, X18, X19)
 - [D14 — Expérimentations](../docs/decisions/D14-experimentations.md) (critères bloquants rejoués sur l'IaC du POC)
 
+## Avancement au 2026-12-07 (hors ligne, sans action AWS)
+
+Livré sur la branche, prouvé sur un cluster k3d dédié (k3s 1.35.5, politiques réseau appliquées par kube-router) par `tools/k3d-cloisonnement.sh`, puis `tools/controle-cloisonnement.sh`, même script sur EKS ([rapport de test](../docs/rapports/tests/US-006-rapport-tests.md)) :
+
+- `infra/k8s/application.yaml` : étiquettes `collector/cloisonnement: actif` et `collector/plafond-repliques` sur les namespaces applicatifs, compte `default` sans jeton monté, quota `plafonds` et `LimitRange` `defauts` par namespace ; refus par défaut, DNS et PSS `restricted` déjà posés par US-007.
+- `infra/k8s/admission.yaml` (nouveau) : trois `ValidatingAdmissionPolicy` natives (MS5) ; liste des NodePorts dans `kube-system`, hors de portée du compte `deployeur`, réécrite par `up-flux.sh` depuis Terraform.
+- `infra/k8s/socle.yaml` : namespace `default` limité au DNS et à Internet hors plages privées (un pod quelconque ne joint plus RDS ni le broker sur EKS).
+- `tools/up-flux.sh` : pose de l'admission et de la liste des NodePorts avant les Secrets et le chart.
+
+| AC | Preuve | Statut |
+|---|---|---|
+| AC1 | Refus par défaut en entrée et en sortie dans les 7 namespaces, politiques des charts présentes, DNS ouvert et refusé là où il n'est pas déclaré ; rendu AWS du chart admis | Prouvé sur k3d ; ALB vers NodePorts à rejouer sur EKS |
+| AC2 | Pods privilégié, `hostNetwork`, `hostPath` refusés dans les 7 namespaces, pod conforme admis ; aucun pod du chart refusé | Prouvé sur k3d ; rejeu EKS |
+| AC3 | `LoadBalancer` refusé (7 namespaces et `default`), NodePort sans port, hors liste ou déplacé refusé, NodePorts du chart admis | Prouvé sur k3d ; rejeu EKS avec les NodePorts de Terraform |
+| AC4 | Deployment, mise à l'échelle, HPA et ScaledObject au-delà du plafond refusés, plafond admis ; quotas posés | Prouvé sur k3d (ScaledObject avec une CRD minimale) ; rejeu EKS avec KEDA (US-026) |
+| AC5 | Union des politiques sans IMDS dans chaque namespace (k3d) ; jeton IMDSv2 refusé au Contrôle, à la Place de marché sans étiquette et à `default`, IMDSv1 en 401, identifiants obtenus par la seule Place de marché | **À prouver en session AWS 2** ; Fluent Bit et Cluster Autoscaler à leur installation |
+| AC6 | 32 flux : chaque refus (base, broker et sa console, Keycloak et sa gestion, « réserver », Internet) accompagné du flux autorisé correspondant | Prouvé sur k3d ; rejeu EKS avec RDS (`--base`) |
+| AC7 | `auth can-i` de chaque compte de service applicatif : aucun Secret lisible dans 9 namespaces ; aucun jeton monté ; pod qui monte un jeton refusé | Prouvé sur k3d ; rejeu EKS |
+
+Session AWS 2, après `up.sh` : `bash tools/controle-cloisonnement.sh --contexte <contexte EKS> --base "$(terraform -chdir=infra/ephemere output -raw adresse_rds)"`, puis consigner la sortie dans `docs/mesures/US-006/`.
+
 ## Definition of Done
 
 Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
@@ -75,7 +96,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 
 | Étape | Lien / date |
 |---|---|
-| Rapport de test | |
+| Rapport de test | [US-006-rapport-tests.md](../docs/rapports/tests/US-006-rapport-tests.md) (k3d, 2026-12-07) |
 | Rapport de revue de code | |
 | Validation Martin | AAAA-MM-JJ |
 | Livraison (PR / merge) | |
