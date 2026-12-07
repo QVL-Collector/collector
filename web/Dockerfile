@@ -6,6 +6,8 @@ COPY . .
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.31.7-alpine
+USER root
+RUN apk upgrade --no-cache
 ENV COLLECTOR_IDP_ORIGIN=https://auth.collector.qvl-project.com
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY nginx/security-headers.inc.template /etc/nginx/templates/security-headers.inc.template
