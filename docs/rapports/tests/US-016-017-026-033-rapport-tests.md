@@ -137,7 +137,7 @@ la revue (0 constat).
 | R3 | Le Contrôle absorbe la vague avec une file courte | `seuilFile` 5 pour la démonstration |
 | R4 | KEDA installé par `up-flux.sh` (session du poste), pas par Flux restreint au namespace `collector` | Accepté (même statut que le canal) |
 | R5 | Image k6 : 30 vulnérabilités signalées | Pod éphémère, namespace `charge` sans sortie hors application |
-| R6 | Image du Cluster Autoscaler 1.35.3 : 13 vulnérabilités HIGH/CRITICAL corrigées en amont mais pas dans l'image publiée (voir ci-dessous) : X20 `analyse-image` rouge tant qu'elle tourne | Aucune exception ajoutée ; décision de Martin avant la session 3 |
+| R6 | Image du Cluster Autoscaler 1.35.3 : 13 vulnérabilités HIGH/CRITICAL corrigées en amont mais pas dans l'image publiée (voir ci-dessous) : X20 `analyse-image` rouge tant qu'elle tourne | Exceptions datées jusqu’au 23/12 dans `.trivyignore`, validées par Martin le 2026-12-07 ; revue Sécurité à l’audit J6 |
 | R7 | Droits AWS du `LabRole` pour le Cluster Autoscaler (`autoscaling:SetDesiredCapacity`, `TerminateInstanceInAutoScalingGroup`, `Describe*`) jamais vérifiés | Journal du pod en session 3 ; repli D03 : node group fixe de 3 nœuds |
 | R8 | Limite de débit par réplica (écart V1) : le rejeu du 429 traverse jusqu'à 6 réplicas derrière l'ALB | 60 requêtes au plus, arrêt au premier 429 |
 
