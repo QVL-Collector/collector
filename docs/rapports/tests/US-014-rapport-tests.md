@@ -221,3 +221,18 @@ bash tools/controle-observabilite.sh --contexte collector --valeurs aws --correl
 | AC5 | Valeurs piégées recherchées dans les deux groupes | `US-014-AC5-pieges` vert (recherche `filter-log-events` sur `/collector/app` et `/collector/audit`) |
 | AC6 | Flux CloudWatch nommé par les métadonnées | `US-014-AC6-origine` vert (`controle.sonde-journaux`) |
 | MO6 | Événements Keycloak (connexion, administration) dans le groupe d'audit | Non couvert : realm et journaux JSON de Keycloak à régler (voir décisions) |
+
+### Session AWS 2 du 2026-12-09
+
+`bash tools/controle-observabilite.sh --contexte collector --valeurs aws` : tous les contrôles verts ([observabilite-aws-2026-12-09.txt](../../mesures/US-014-015/observabilite-aws-2026-12-09.txt)).
+
+| AC | Résultat sur AWS | Statut |
+|---|---|---|
+| AC2 | `US-014-AC2-aiguillage` et `US-014-AC2-retention` verts : écriture dans CloudWatch par le rôle du nœud, `/collector/app` 7 j, `/collector/audit` 30 j | Prouvé |
+| AC3 | Incident provoqué et `--correlation` non joués | À faire |
+| AC4 | Événement d'une vraie décision dans `/collector/audit` non relevé (aiguillage prouvé par la sonde) | À faire |
+| AC5 | `US-014-AC5-pieges` vert : 9 valeurs piégées absentes des deux groupes | Prouvé |
+| AC6 | `US-014-AC6-origine` vert (`controle.sonde-journaux`) | Prouvé |
+| MO6 | Non couvert | Inchangé |
+
+Contrôle après déploiement : `fluent-bit` 5.2.1 rouge pour deux nouvelles CVE (CVE-2026-136270 glibc, CVE-2026-140044 busybox), en plus des trois déjà en exception. Exceptions en attente de la validation de Martin, non ajoutées à `.trivyignore`.

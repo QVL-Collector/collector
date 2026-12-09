@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | En cours (préparée hors ligne le 2026-12-07, prouvée sur k3d ; mesures en session AWS 3) |
+| Statut | En cours : AC3 prouvé sur EKS le 2026-12-09 ; AC1 (comparaison) et AC2 (Interactions) à faire |
 | Sprint | 3 (J5 bis) |
 | Engagement | Coupable (ordre de coupe S3 n° 2, D02) |
 | Estimation | 2 points |
@@ -55,6 +55,16 @@ Livrables : même tir que US-016 (`tools/demo.sh`, mêmes seuils), `ScaledObject
 | AC2 | Prouvé sur k3d (seuil local 1) ; mesure AWS en session 3 | 2 consommateurs prêts au relevé où la file dépasse le seuil, retour à 1 après vidage. **`seuilFile` 2** (décision de Martin du 2026-12-07, valeur du chart) : la file d'Interactions n'a pas dépassé 4 en local, le seuil 20 ne serait jamais franchi |
 | AC3 | Outillé ; preuve en session AWS | Requête de comptage des commandes d'un même article dont les fenêtres de réservation se chevauchent (rôle de migration, Job éphémère) : 0 sur k3d, mais le tir local ne passe aucune commande. AWS : une réservation faite pendant le tir, puis `demo.sh --reservations` |
 
+## Session AWS 2 du 2026-12-09
+
+Tir `2026-12-09T1632Z-aws` ([evenements.md](../docs/mesures/charge/2026-12-09T1632Z-aws/evenements.md)), quatre services déployés.
+
+| AC | Résultat sur EKS |
+|---|---|
+| AC1 | Code 0 (89 808 requêtes, p95 7,4 ms, 0 % d'erreurs) ; tir d'étalonnage non joué : comparaison au relevé d'indicateurs **à faire** (référence à fixer) |
+| AC2 | **Non observé** : Interactions resté à 1 consommateur, sa file n'a pas franchi le seuil pendant ce tir. À rejouer avec une vague de décisions suffisante |
+| AC3 | `demo.sh --reservations` : aucune double réservation (constat de session, sortie non archivée) |
+
 ## Definition of Done
 
 Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
@@ -70,7 +80,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 
 | Étape | Lien / date |
 |---|---|
-| Rapport de test | [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md) (k3d ; mesures AWS à ajouter) |
+| Rapport de test | [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md) (k3d ; EKS le 2026-12-09) |
 | Rapport de revue de code | [US-016-017-026-033-revue-code.md](../docs/rapports/revues/US-016-017-026-033-revue-code.md) (retours traités le 2026-12-07) |
 | Validation Martin | AAAA-MM-JJ |
 | Livraison (PR / merge) | |

@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E3 Mise en vente contrôlée |
-| Statut | À faire |
+| Statut | En cours : code livré ([PR #59](https://github.com/QVL-Collector/collector/pull/59)) ; AC8 en partie prouvé sur AWS le 2026-12-09 (bucket), CSP et journaux à rejouer |
 | Sprint | 2 (J5), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme (ordre de coupe S2 n° 4 : une seule photo par article) |
 | Estimation | 5 points |
@@ -84,3 +84,15 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Livraison (PR / merge) | |
 
 À la livraison ([PR #59](https://github.com/QVL-Collector/collector/pull/59)) : rejouer AC2 d'[US-023](US-023-catalogue-filtre-fiche.md) (photos sur la fiche), couvert par cette US (décision du 2026-12-07).
+
+### Session AWS 2 du 2026-12-09
+
+Preuve : [inventaire-bucket-2026-12-09.txt](../docs/mesures/US-020/inventaire-bucket-2026-12-09.txt).
+
+| AC | Résultat sur AWS |
+|---|---|
+| AC8 — bucket | Chiffrement SSE-S3 (`AES256`, clé de bucket, SSE-C bloqué), 4 blocages d'accès public, politique `RefusHorsTLS` (`aws:SecureTransport` false refusé) |
+| AC8 — CSP | **Non conforme au moment de la mesure** : `img-src 'self' blob: 'self'`, origine du bucket absente (`COLLECTOR_PHOTOS_ORIGIN` non posé). Corrigé par [PR #74](https://github.com/QVL-Collector/collector/pull/74) (hôte exact du bucket) ; à revérifier à la prochaine session |
+| AC8 — journaux | **Non prouvé** : la recherche de `X-Amz-Signature` dans `/collector/app` a échoué (`InvalidParameterException`, nom de groupe mal transmis par la commande). Seul indice : valeurs piégées `X-Amz-Signature` et `X-Amz-Credential` absentes de CloudWatch (US-014 AC5). À rejouer |
+
+Déploiement : `PHOTOS_BUCKET` n'était pas transmis par le chart (Place de marché en `CrashLoopBackOff`), corrigé par [PR #74](https://github.com/QVL-Collector/collector/pull/74) ; articles d'amorçage du tir désormais avec photo (règles v4, AC2).

@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | En cours (préparée hors ligne le 2026-12-07, prouvée sur k3d ; mesures en session AWS 3) |
+| Statut | En cours : AC1, AC3, AC4 prouvés sur EKS le 2026-12-09 ; AC2 à inscrire au relevé du sprint |
 | Sprint | 2 (J5), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 2 points |
@@ -60,6 +60,17 @@ Livrables : `preStop` de 5 s (sortie des endpoints avant l'arrêt), budget d'int
 | AC3 | Prouvé sur k3d | Palier « perte d'un pod » de `tools/demo.sh`, reprise affichée (`remplaçant prêt en N s`) |
 | AC4 | Prouvé (rendu et k3d) | Plancher 2 sur AWS, `PodDisruptionBudget` `minAvailable: 1` et `unhealthyPodEvictionPolicy: AlwaysAllow` (un pod non prêt reste évinçable, le drain n'est plus bloqué par une base perdue), `topologySpreadConstraints` par nœud ; k3d : 2 pods sur 2 nœuds, drain parallèle des deux nœuds : éviction du dernier pod refusée 24 fois par le budget en 2 min (rapport) |
 
+## Session AWS 2 du 2026-12-09
+
+Tir `2026-12-09T1632Z-aws` ([evenements.md](../docs/mesures/charge/2026-12-09T1632Z-aws/evenements.md)).
+
+| AC | Résultat sur EKS |
+|---|---|
+| AC1 | Pod de la Place de marché supprimé de force au pic (5 pods prêts) : retour à 5 pods prêts en 9 s (≤ 60 s) ; 0 % d'erreurs sur la fenêtre du tir (89 808 requêtes) |
+| AC2 | I3 = 0,00 % mesuré ; **à inscrire** dans `indicateurs-sprint-3.md` à la clôture |
+| AC3 | Palier « perte d'un pod » de `demo.sh`, reprise affichée |
+| AC4 | 2 réplicas au repos sur AWS, budget d'interruption et répartition par nœud du chart |
+
 ## Definition of Done
 
 Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
@@ -75,7 +86,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 
 | Étape | Lien / date |
 |---|---|
-| Rapport de test | [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md) (k3d ; mesures AWS à ajouter) |
+| Rapport de test | [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md) (k3d ; EKS le 2026-12-09) |
 | Rapport de revue de code | [US-016-017-026-033-revue-code.md](../docs/rapports/revues/US-016-017-026-033-revue-code.md) (retours traités le 2026-12-07) |
 | Validation Martin | AAAA-MM-JJ |
 | Livraison (PR / merge) | |

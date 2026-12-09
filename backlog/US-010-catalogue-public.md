@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E3 Mise en vente contrôlée |
-| Statut | Livrée partiellement, AC AWS à prouver (AC3 et AC5 : API publique, déploiement) |
+| Statut | Livrée partiellement : AC5 prouvé sur AWS le 2026-12-09 ; AC3 à prouver |
 | Sprint | 1 (J4) |
 | Engagement | Ferme |
 | Estimation | 3 points |
@@ -78,3 +78,10 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Rapport de revue de code | [US-010-revue-code.md](../docs/rapports/revues/US-010-revue-code.md) |
 | Validation Martin | 2026-10-26 |
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/6 |
+
+### Session AWS 2 du 2026-12-09
+
+| AC | Résultat |
+|---|---|
+| AC5 | Liste publique à vide depuis le poste à travers l'ALB : 200 en 0,28 à 0,30 s sur 5 appels (< 500 ms) ([liste-vide-2026-12-09.txt](../docs/mesures/US-010/liste-vide-2026-12-09.txt)) |
+| AC3 | **Non prouvé** : double amorçage du jeu de démonstration sans doublon à jouer au prochain `up` |

@@ -10,7 +10,7 @@
 | Environnement | Cluster k3d dédié `k3d-collector-us006` (k3s 1.35.5, un serveur et un agent, politiques réseau appliquées par kube-router), supprimé en fin de banc. Aucune action AWS |
 | Outils | `tools/k3d-cloisonnement.sh` (banc), `tools/controle-cloisonnement.sh` (contrôle, même script sur EKS), `helm lint`, `shellcheck` 0.11.0 (image de la CI), `tools/tests/sortie-sans-imds.sh` |
 | Trace | [cloisonnement-k3d-2026-12-07.txt](../../mesures/US-006/cloisonnement-k3d-2026-12-07.txt) |
-| Verdict | **157 contrôles verts, 0 rouge, 1 non applicable (IMDS hors EKS)**. AC1 à AC4, AC6 et AC7 prouvés en local ; AC5 et le rejeu complet sur EKS à prouver en session AWS 2 |
+| Verdict | **157 contrôles verts, 0 rouge, 1 non applicable (IMDS hors EKS)**. AC1 à AC4, AC6 et AC7 prouvés en local ; **EKS (2026-12-09) : 163 verts, 0 rouge, 1 non applicable, AC1 à AC7 prouvés** (section « Session AWS 2 ») |
 
 ## Méthode
 
@@ -41,6 +41,22 @@ bash tools/controle-cloisonnement.sh --contexte <contexte EKS> \
 ```
 
 Sur EKS (détecté par `providerID aws://`), le script ajoute AC5 : jeton IMDSv2 refusé au Contrôle, à une Place de marché sans `collector/acces-aws` et à `default` ; IMDSv1 en 401 depuis le pod autorisé ; jeton puis identifiants du rôle obtenus (200, jamais affichés) par la seule Place de marché étiquetée ; S3 joignable par elle seule. Fluent Bit et le Cluster Autoscaler ne sont pas déployés : leur accès à l'IMDS sera prouvé à leur installation (US-014, US-017).
+
+## Session AWS 2 du 2026-12-09 (EKS)
+
+Trace : [cloisonnement-eks-2026-12-09.txt](../../mesures/US-006/cloisonnement-eks-2026-12-09.txt), lancée à la main après `up.sh` avec `--base` (RDS). **163 verts, 0 rouge, 1 non applicable.**
+
+| AC | Résultat | Verdict |
+|---|---|---|
+| AC1 | 10 verts : refus par défaut dans les 7 namespaces, flux des charts présents ; ALB vers NodePorts : HTTPS 200 et X17 vert ([contrôle après déploiement](../../mesures/US-004/controle-20261209T1507Z.txt)) | **Prouvé sur EKS** |
+| AC2 | 35 verts | **Prouvé sur EKS** |
+| AC3 | 20 verts, NodePorts réécrits depuis Terraform | **Prouvé sur EKS** |
+| AC4 | 42 verts, KEDA réel | **Prouvé sur EKS** |
+| AC5 | 12 verts : jeton IMDSv2 refusé au Contrôle, à la Place de marché sans étiquette et à `default` ; IMDSv1 en 401 ; jeton et identifiants obtenus par la seule Place de marché étiquetée. Ligne non applicable (Fluent Bit, Cluster Autoscaler) : accès prouvé par leur fonctionnement (journaux dans CloudWatch, `MO1-imds` vert ; nœud ajouté par le Cluster Autoscaler) | **Prouvé sur EKS** |
+| AC6 | 33 verts, base RDS comprise | **Prouvé sur EKS** |
+| AC7 | 11 verts | **Prouvé sur EKS** |
+
+Suites : retirer la ligne non applicable du script, brancher le contrôle dans `up.sh`.
 
 ## Contrôles statiques
 

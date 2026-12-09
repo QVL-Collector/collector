@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | Livrée partiellement, AC AWS à prouver (AC4, AC5) |
+| Statut | Livrée ; AC4 et AC5 prouvés derrière l'ALB le 2026-12-09 |
 | Sprint | 2 (J5) |
 | Engagement | Coupable (ordre de coupe S2 n° 1 : premier élément repoussé au sprint 3) |
 | Estimation | 2 points |
@@ -77,3 +77,10 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/35 |
 
 AC4 et AC5 (script curl derrière l'ALB) : preuve après déploiement, en session AWS 2 du [sprint 3](sprints/sprint-3.md) ; AC5 rejoué ensuite après chaque tir de la session 3.
+
+### Session AWS 2 du 2026-12-09
+
+| AC | Résultat derrière l'ALB |
+|---|---|
+| AC4 | 60 soumissions en rafale, chacune avec un `X-Forwarded-For` forgé différent (valeur seule ou liste de deux) : premier 429 à la 29ᵉ requête, puis 429 majoritaires ; la rotation ne remet pas la limite à zéro. Des 409 (article déjà soumis) s'intercalent après la 29ᵉ : requêtes admises par la recharge de la limite ou par un autre réplica (limite par réplica, écart V1) ([xff-forge-2026-12-09.txt](../docs/mesures/US-027/xff-forge-2026-12-09.txt)) |
+| AC5 | Après le tir, limite de tir retirée puis test rejoué : 429 à la 38ᵉ requête ([evenements.md](../docs/mesures/charge/2026-12-09T1632Z-aws/evenements.md)) |

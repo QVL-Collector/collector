@@ -105,13 +105,20 @@ Non couvert ici : l'injection par `up.sh` et l'absence de la valeur dans le dép
 | Session de tir (150 requêtes de l'adresse de tir servies, client ordinaire en 429), puis politique rechargée sans `LIMITE_DEBIT_TIR_ADRESSE` → l'ancienne adresse de tir et le client obtiennent 429 dès la 11e requête | `TestUS027AC5FinDuTirLaLimiteNominaleRedonne429` | Conforme |
 | Pendant le tir, les autres adresses restent à la limite nominale | `TestUS027AC3LimiteReleveePourLaSeuleAdresseDeTir` | Conforme |
 
+## 4 bis. Session AWS 2 du 2026-12-09 — script curl derrière l'ALB
+
+| AC | Scénario | Résultat | Statut |
+|---|---|---|---|
+| AC4 | 60 soumissions en rafale d'un même article de sonde, `X-Forwarded-For` forgé différent à chaque requête (valeur seule ou liste de deux adresses) ([xff-forge-2026-12-09.txt](../../mesures/US-027/xff-forge-2026-12-09.txt)) | 202 puis 409 (article déjà soumis) ; premier 429 à la 29ᵉ requête, puis 429 majoritaires avec des 409 intercalés (recharge de la limite, limite par réplica) | Conforme : la forge ne remet pas la limite à zéro |
+| AC5 | Fin du tir `2026-12-09T1632Z-aws` : limite de tir retirée, test rejoué ([evenements.md](../../mesures/charge/2026-12-09T1632Z-aws/evenements.md)) | 429 à la 38ᵉ requête | Conforme |
+
 ## 5. Anomalies
 
 Aucune anomalie : aucun comportement observé ne contredit un AC d'US-027.
 
 ## 6. Limites et AC non couverts ici
 
-- **Script curl après déploiement (AC4, AC5)** prévu par l'US : non joué (pas d'ALB ni d'environnement déployé). Les preuves reposent sur l'intergiciel et la Place de marché en HTTP réel avec `X-Forwarded-For` simulant le mode `append` de l'ALB.
+- **Script curl après déploiement (AC4, AC5)** : joué en session AWS 2 le 2026-12-09 (§ 4 bis). Les preuves unitaires reposent sur l'intergiciel et la Place de marché en HTTP réel avec `X-Forwarded-For` simulant le mode `append` de l'ALB.
 - **Contrôle manuel AC3** (variables de session de `up.sh`, absence de l'adresse dans le dépôt) : hors de cette campagne.
 - **Dépôt de photo et réservation** : routes non encore livrées (US-020, Transactions) ; à couvrir à leur arrivée.
 - `-race` exécuté dans un conteneur Linux (`golang:1.26`) faute de compilateur C sur le poste Windows.

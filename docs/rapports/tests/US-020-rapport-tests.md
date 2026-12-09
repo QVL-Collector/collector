@@ -267,6 +267,20 @@ Hors AC, constaté : un JPEG valide suivi d'un script (polyglotte qui reste une 
 | Écran d'examen avec photo | axe sans violation sérieuse | Aucune | Conforme |
 | 409 `article-non-modifiable` au dépôt | Message dédié | « Les photos de cet article ne sont pas modifiables… » (table des 409, couverte dès le lot 1) | Conforme |
 
+## 4 ter. Session AWS 2 du 2026-12-09 — AC8 après déploiement
+
+Trace : [inventaire-bucket-2026-12-09.txt](../../mesures/US-020/inventaire-bucket-2026-12-09.txt).
+
+| Vérification | Réel | Statut |
+|---|---|---|
+| Chiffrement | SSE-S3 `AES256`, clé de bucket, SSE-C bloqué | Conforme |
+| Accès public | `BlockPublicAcls`, `IgnorePublicAcls`, `BlockPublicPolicy`, `RestrictPublicBuckets` à `true` | Conforme |
+| Refus hors TLS | Politique `RefusHorsTLS` : `Deny` si `aws:SecureTransport = false` | Conforme |
+| CSP `img-src` servie | `img-src 'self' blob: 'self'` : origine du bucket absente | **Non conforme** au moment de la mesure ; corrigé par [PR #74](https://github.com/QVL-Collector/collector/pull/74) (`COLLECTOR_PHOTOS_ORIGIN` = hôte exact du bucket), à revérifier |
+| URL présignées dans `/collector/app` | Recherche en échec (`InvalidParameterException` sur le nom du groupe) ; valeurs piégées `X-Amz-*` absentes (US-014 AC5) | **Non prouvé**, à rejouer |
+
+Constat de déploiement, corrigé par [PR #74](https://github.com/QVL-Collector/collector/pull/74) : `PHOTOS_BUCKET` non transmis par le chart, Place de marché en `CrashLoopBackOff`.
+
 ## 5. Anomalies
 
 Aucune.

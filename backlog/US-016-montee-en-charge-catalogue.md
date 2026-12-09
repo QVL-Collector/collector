@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | En cours (préparée hors ligne le 2026-12-07, prouvée sur k3d, revue traitée ; mesures en session AWS 3) |
+| Statut | En cours : AC2 à AC6 prouvés sur EKS le 2026-12-09 ; AC1 à rejouer depuis le poste, AC7 à relire |
 | Sprint | 2 (J5), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 5 points |
@@ -72,6 +72,20 @@ Livrables : HPA de la Place de marché et du front (déjà en place, cible CPU 7
 | AC6 | Prouvé sur k3d | `docs/mesures/charge/<date>-<profil>/` : rapport HTML k6, résumés JSON, `suivi.csv`, `evenements.md` avec bilan par AC |
 | AC7 | Outillé, relecture manuelle restante | Adresses masquées à l'écriture (`masquer_ip`), alerte si une adresse reste dans le HTML ; aucun jeton ni identifiant dans les sorties (vérifié sur les archives k3d) |
 
+## Session AWS 2 du 2026-12-09
+
+Tir `2026-12-09T1632Z-aws` ([evenements.md](../docs/mesures/charge/2026-12-09T1632Z-aws/evenements.md), profil `aws`, Job k6 dans le cluster, perte d'un pod, vague) et scénario Cluster Autoscaler ([autoscaler](../docs/mesures/charge/2026-12-09T1646Z-aws-autoscaler/evenements.md)).
+
+| AC | Résultat sur EKS |
+|---|---|
+| AC1 | Seuils respectés, code 0 : 89 808 requêtes, p95 7,4 ms, 0 % d'erreurs. Tir lancé **dans le cluster** (`source cluster`) : la lettre de l'AC (depuis le poste à travers l'ALB, `--source poste`) reste à jouer |
+| AC2 | Nouveau pod prêt 21 s après le passage de la CPU au-dessus de 70 % (≤ 90 s), 6 réplicas au plus |
+| AC3 | Retour à 2 réplicas 61 s après le tir (≤ 10 min) |
+| AC4 | Nœud supplémentaire prêt 59 s après le premier pod en attente (≤ 300 s), 4 nœuds au plus ; retour à 3 nœuds 251 s après le retrait du lest. `LabRole` par l'IMDS suffit au Cluster Autoscaler : risque R7 levé |
+| AC5 | `demo.sh` : suivi des pods, nœuds, CPU et files, paliers enchaînés, bilan |
+| AC6 | Rapport HTML k6, résumés JSON, `suivi.csv`, `evenements.md` et 12 CSV Prometheus archivés |
+| AC7 | Adresses masquées (`<ip>`) dans les archives ; relecture MT7 de Martin à tracer |
+
 ## Definition of Done
 
 Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
@@ -87,7 +101,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 
 | Étape | Lien / date |
 |---|---|
-| Rapport de test | [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md) (k3d ; mesures AWS à ajouter) |
+| Rapport de test | [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md) (k3d ; EKS le 2026-12-09) |
 | Rapport de revue de code | [US-016-017-026-033-revue-code.md](../docs/rapports/revues/US-016-017-026-033-revue-code.md) (fusion après correction ; retours traités le 2026-12-07) |
 | Validation Martin | AAAA-MM-JJ |
 | Livraison (PR / merge) | |

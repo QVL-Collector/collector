@@ -243,3 +243,16 @@ bash tools/controle-apres-deploiement.sh                                       #
 | AC1, AC2, AC3, AC5 | Même contrôle sur EKS (places de pods : 6 de plus, à mesurer avec la délégation de préfixes) |
 | AC4 | Export après un vrai tir (D13), CSV versionnés dans `docs/mesures/charge/<date>/` |
 | AC5 | Inventaire de l'ALB (`controle-apres-deploiement.sh`) : aucune règle ni NodePort vers Grafana ou Prometheus |
+
+### Session AWS 2 du 2026-12-09
+
+Traces : [observabilite-aws-2026-12-09.txt](../../mesures/US-014-015/observabilite-aws-2026-12-09.txt), [alerte-ecartes-aws-2026-12-09.txt](../../mesures/US-014-015/alerte-ecartes-aws-2026-12-09.txt), export [`charge/2026-12-09T1632Z-aws/prometheus/`](../../mesures/charge/2026-12-09T1632Z-aws/prometheus/).
+
+| AC | Résultat sur AWS | Statut |
+|---|---|---|
+| AC1 | Port 9091 des 4 services et 15692 du broker relevés ; 8 familles de séries | Prouvé |
+| AC2 | 3 tableaux versionnés chargés ; Grafana interroge Prometheus | Prouvé |
+| AC3 | `--ecartes` : `CanalMessageEcarte` active dans Grafana, 0 → 1 message en 23 s (< 120 s) ; 12 règles chargées. Alerte d'outbox non provoquée sur EKS | Prouvé pour `.ecartes` ; outbox sur k3d seulement |
+| AC4 | `export-mesures.sh` après le tir : 12 CSV | Prouvé |
+| AC5 | `ClusterIP`, aucun Ingress ; `admin/prom-operator`, anonyme, inscription refusés (401) ; règles de l'ALB = liste blanche, NodePorts de la seule liste Terraform | Prouvé |
+| MO9, MO10, MO1 | Lecture seule, Grafana sans droits, opérateur limité, IMDS fermée à Prometheus et Grafana | Verts |

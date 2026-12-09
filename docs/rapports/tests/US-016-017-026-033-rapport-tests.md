@@ -62,7 +62,7 @@ Surcharges locales par `helm upgrade` : Place de marché HPA 2→4 (plafond loca
 | US-016 | AC1 | Seuils écrits avant tir, code 0 aux 4 tirs | Tir `--source poste` par l'ALB |
 | US-016 | AC2 | Nouveau pod prêt en 0 à 9 s, 4 au plus (plafond local) | ≤ 90 s, ≤ 6, capacité |
 | US-016 | AC3 | Retour à 2 en 32 à 70 s | ≤ 10 min |
-| US-016 | AC4 | Non testable sur k3d : rendu, admission PSA et filtre IMDS prouvés | **À prouver en session AWS 3** : `demo.sh --autoscaler` (nœud ≤ 5 min, ≤ 4, retour à 3) ; R6, R7 |
+| US-016 | AC4 | Non testable sur k3d : rendu, admission PSA et filtre IMDS prouvés | **Prouvé sur EKS le 2026-12-09** (59 s, 4 nœuds, retour à 3) ; R7 levé |
 | US-016 | AC5, AC6 | Conformes | `status.sh` vert avant |
 | US-016 | AC7 | Archives relues : ni jeton ni adresse (`<ip>`) | Relecture du HTML k6 AWS |
 | US-017 | AC1, AC3 | Perte forcée : 0,00 % d'erreurs, remplaçant prêt en 5 s, reprise affichée | Mesure EKS |
@@ -76,6 +76,33 @@ Surcharges locales par `helm upgrade` : Place de marché HPA 2→4 (plafond loca
 | US-033 | AC2 | 1→2 prêts au relevé où le seuil est franchi (≤ 7 s), puis retour à 1 après vidage (tir 4 : seuil local 1 ; tir 6 : `seuilFile` 2 du chart, 7 s) | Mesure EKS, `seuilFile` 2 |
 | US-033 | AC3 | Requête exécutée, 0 ; aucune commande pendant le tir local | Réservation pendant le tir AWS |
 | US-027 | AC5 | Tirs 5 et 6 : limite de tir retirée en fin de tir, 429 à la 11ᵉ puis 12ᵉ requête | Rejoué par `demo.sh` à chaque tir AWS (par l'ALB) |
+
+## Session AWS 2 du 2026-12-09 (EKS)
+
+Le contenu prévu en session 3 a été avancé en session 2 (session `20261209T1507Z`). Tir `2026-12-09T1632Z-aws` : profil `aws`, Job k6 dans le cluster (`source cluster`), nominal 30 req/s, pic 300 req/s, vague de 30 soumissions/s pendant 2 min (20 vendeurs de test), perte d'un pod. Archives : [evenements.md](../../mesures/charge/2026-12-09T1632Z-aws/evenements.md), `catalogue-resume.json`, `vague-resume.json`, `catalogue-rapport.html`, `suivi.csv`, 12 CSV Prometheus. Cluster Autoscaler : [evenements.md](../../mesures/charge/2026-12-09T1646Z-aws-autoscaler/evenements.md).
+
+Correctifs nécessaires au tir, faits en séance ([PR #74](https://github.com/QVL-Collector/collector/pull/74)) : jeton admin de `jetons-vendeurs.sh` (60 s) renouvelé à chaque vendeur ; photo jointe aux articles d'amorçage (règles v4 d'US-020).
+
+| US | AC | Mesure EKS | Attendu | Verdict |
+|---|---|---|---|---|
+| US-016 | AC1 | 89 808 requêtes, 203 req/s, p95 7,4 ms, 0 % d'erreurs, contrôles 100 %, code 0 | p95 < 500 ms, < 1 %, ≥ 99 % | Seuils respectés ; **tir depuis le poste par l'ALB (`--source poste`) à jouer** |
+| US-016 | AC2 | CPU ≥ 70 % → nouveau pod prêt en 21 s ; 6 réplicas au plus | ≤ 90 s, ≤ 6 | Conforme |
+| US-016 | AC3 | Retour à 2 réplicas 61 s après le tir | ≤ 10 min | Conforme |
+| US-016 | AC4 | Nœud prêt 59 s après le premier pod en attente, 4 nœuds ; retour à 3 nœuds 251 s après le retrait du lest | ≤ 300 s, ≤ 4 | Conforme ; R7 levé |
+| US-016 | AC5, AC6 | Suivi et paliers de `demo.sh`, archive complète | — | Conforme |
+| US-016 | AC7 | Adresses masquées (`<ip>`) | Ni jeton ni adresse | Relecture MT7 de Martin à tracer |
+| US-017 | AC1, AC3 | Pod supprimé de force à 5 pods prêts : 5 pods prêts de nouveau en 9 s ; 0 % d'erreurs sur la fenêtre | ≤ 60 s, < 1 % | Conforme |
+| US-017 | AC2 | I3 = 0,00 % | Inscrit au relevé | À inscrire à la clôture du sprint |
+| US-026 | AC1 | 2 consommateurs prêts au relevé du franchissement (61 s après le début de la vague), 2 au plus | ≤ 60 s, ≤ 3 | Conforme |
+| US-026 | AC2 | Retour à 1, 4 s après la fin du tir | Après refroidissement | Conforme |
+| US-026 | AC3 | p95 consultation 7,4 ms pendant la vague ; vague : 7 186 requêtes, p95 105 ms, 0 % d'erreurs, code 0 | < 500 ms | Conforme |
+| US-026 | AC4 | 20 vendeurs de test, jetons obtenus juste avant la vague | — | Conforme |
+| US-033 | AC1 | Code 0 (mêmes chiffres qu'US-016 AC1) | Comparaison au relevé | Étalonnage non joué : comparaison à faire |
+| US-033 | AC2 | Interactions resté à 1 consommateur, seuil non franchi | ≤ 60 s puis retour à 1 | **Non observé**, à rejouer |
+| US-033 | AC3 | `demo.sh --reservations` : 0 double réservation (sortie non archivée) | 0 | Conforme |
+| US-027 | AC5 | Limite de tir retirée, 429 à la 38ᵉ requête | 429 | Conforme |
+
+Place de marché 2 réplicas au repos, nœuds prêts 3 au plus pendant le tir, aucun pod non planifiable. Repos atteint 53 s après la fin du tir.
 
 ## Capacité EKS (t3.medium, 17 pods et ≈ 1 930 m CPU allouables par nœud)
 
@@ -138,7 +165,7 @@ la revue (0 constat).
 | R4 | KEDA installé par `up-flux.sh` (session du poste), pas par Flux restreint au namespace `collector` | Accepté (même statut que le canal) |
 | R5 | Image k6 : 30 vulnérabilités signalées | Pod éphémère, namespace `charge` sans sortie hors application |
 | R6 | Image du Cluster Autoscaler 1.35.3 : 13 vulnérabilités HIGH/CRITICAL corrigées en amont mais pas dans l'image publiée (voir ci-dessous) : X20 `analyse-image` rouge tant qu'elle tourne | Exceptions datées jusqu’au 23/12 dans `.trivyignore`, validées par Martin le 2026-12-07 ; revue Sécurité à l’audit J6 |
-| R7 | Droits AWS du `LabRole` pour le Cluster Autoscaler (`autoscaling:SetDesiredCapacity`, `TerminateInstanceInAutoScalingGroup`, `Describe*`) jamais vérifiés | Journal du pod en session 3 ; repli D03 : node group fixe de 3 nœuds |
+| R7 | ~~Droits AWS du `LabRole` pour le Cluster Autoscaler (`autoscaling:SetDesiredCapacity`, `TerminateInstanceInAutoScalingGroup`, `Describe*`) jamais vérifiés~~ | **Levé le 2026-12-09** : sous `LabRole` par l'IMDS, nœud ajouté en 59 s puis retiré (retour à 3 en 251 s), voir « Session AWS 2 » ; repli inutile |
 | R8 | Limite de débit par réplica (écart V1) : le rejeu du 429 traverse jusqu'à 6 réplicas derrière l'ALB | 60 requêtes au plus, arrêt au premier 429 |
 
 ## Déroulé de la session AWS 3
@@ -174,3 +201,5 @@ Durée estimée hors `up.sh`/`down.sh` : 1 h à 1 h 15.
 ## Verdict
 
 Mécanismes conformes sur k3d, retours de revue traités (tirs 5 et 6). Décisions de Martin du 2026-12-07 appliquées. Restent : les mesures AWS de la session 3, US-016 AC4 (Cluster Autoscaler) et l'arbitrage de R6 (image du Cluster Autoscaler).
+
+**Mise à jour du 2026-12-09 (session AWS 2)** : mesures EKS conformes pour US-016 AC2 à AC6, US-017 AC1, AC3, AC4, US-026 AC1 à AC4, US-033 AC3 ; R7 levé. Restent : US-016 AC1 depuis le poste, US-016 AC7 (relecture), US-017 AC2 (I3 au relevé), US-033 AC1 (comparaison) et AC2 (Interactions).

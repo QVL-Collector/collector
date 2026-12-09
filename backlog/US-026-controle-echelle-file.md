@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | En cours (préparée hors ligne le 2026-12-07, prouvée sur k3d ; mesures en session AWS 3) |
+| Statut | En cours : AC1 à AC4 prouvés sur EKS le 2026-12-09 ; AC5 prouvé sur k3d |
 | Sprint | 2 (J5), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Coupable (ordre de coupe S2 n° 2, D01 : vague de soumissions en premier) |
 | Estimation | 3 points |
@@ -67,6 +67,18 @@ Livrables : KEDA 2.21.1 installé par `tools/up-flux.sh` (namespace `keda`, imag
 | AC4 | Prouvé sur k3d | Vendeurs de test créés juste avant la vague par l'API d'administration, jetons par le vrai flux code + PKCE, un vendeur par utilisateur virtuel, fichier dans `tools/.session/` (ignoré par git, refus d'un chemin du dépôt), vendeurs retirés en fin de tir |
 | AC5 | Prouvé sur k3d | Identité `keda` : lecture de la longueur de file 200 ; publication refusée (`403 ACCESS_REFUSED`), lecture de messages, purge et définitions 401 |
 
+## Session AWS 2 du 2026-12-09
+
+Tir `2026-12-09T1632Z-aws` ([evenements.md](../docs/mesures/charge/2026-12-09T1632Z-aws/evenements.md)), vague de 30 soumissions/s pendant 2 min, 20 vendeurs de test.
+
+| AC | Résultat sur EKS |
+|---|---|
+| AC1 | 2 consommateurs prêts au relevé où KEDA franchit le seuil (61 s après le début de la vague), 2 au plus (≤ 3) |
+| AC2 | Retour à 1 consommateur 4 s après la fin du tir |
+| AC3 | p95 de la consultation 7,4 ms pendant la vague (< 500 ms) ; vague : 7 186 requêtes, p95 105 ms, 0 % d'erreurs, code 0 |
+| AC4 | Jetons des 20 vendeurs de test obtenus juste avant la vague (jeton admin renouvelé à chaque vendeur, [PR #74](https://github.com/QVL-Collector/collector/pull/74)) |
+| AC5 | Non rejoué sur EKS (preuve k3d) |
+
 ## Definition of Done
 
 Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
@@ -82,7 +94,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 
 | Étape | Lien / date |
 |---|---|
-| Rapport de test | [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md) (k3d ; mesures AWS à ajouter) |
+| Rapport de test | [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md) (k3d ; EKS le 2026-12-09) |
 | Rapport de revue de code | [US-016-017-026-033-revue-code.md](../docs/rapports/revues/US-016-017-026-033-revue-code.md) (retours traités le 2026-12-07) |
 | Validation Martin | AAAA-MM-JJ |
 | Livraison (PR / merge) | |
