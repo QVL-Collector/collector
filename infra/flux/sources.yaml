@@ -26,6 +26,7 @@ spec:
     /*
     !/infra/application/
     !/infra/canal/
+    !/deploy/
   include:
     - repository:
         name: env-demo
