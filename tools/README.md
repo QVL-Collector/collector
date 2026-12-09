@@ -30,6 +30,7 @@ Scripts Bash ([D11](../docs/decisions/D11-iac-allumage-cout.md)), lancés sous G
 | `tests/masquage-journaux.sh` | US-014 AC5 sans cluster : script Lua de `infra/observabilite/tiers/journaux.yaml` exécuté dans l'image Fluent Bit épinglée sur un enregistrement piégé (formes `clé=valeur`, `Clé: valeur`, JSON dans un texte, champs JSON à clé sensible) |
 | `tests/garde-fous-cout.sh` | US-005 sans AWS : cibles et champs des planifications G1 (état complet, `apply` partiel, clé KMS et bucket jamais ciblés), journal et cumul G5 (CRLF, ligne sans fin), seuil de 35 $ et `--repetition-soutenance`, relecture du `couts.csv` du dépôt (AC8), rappel G7 avec PowerShell et `at` simulés |
 | `tests/masquage-preuves.sh` | Masquage des archives de preuves sans AWS : compte, nœuds `ip-10-…`, adresses privées et publiques, jetons, paramètres présignés, URL de base, hôte RDS ; horodatages, versions et empreintes intacts |
+| `tests/changements.sh` | US-002 : filtre `ci/changements.sh` rejoué dans un dépôt Git jetable (documentation seule, front, service isolé ou amont de `place-de-marche`, bibliothèque, contrat, outillage de CI, `push` et planification), sorties `GITHUB_OUTPUT` et résumé, refus d'une PR sans `BASE`/`TETE` ou à base inconnue, nom de module invalide |
 
 Les tests de `tools/tests/` tournent en CI (job « Workflows et scripts »).
 
