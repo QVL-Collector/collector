@@ -34,7 +34,7 @@ import (
 
 const (
 	imagePostgreSQL     = "postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db"
-	imageRabbitMQ       = "rabbitmq:4.3.7-management@sha256:79fb281ef7e0a15e3c5e0e12e66e944cebbf14a129493ef464369abd2c48d01a"
+	imageRabbitMQ       = "rabbitmq:4.3.8-management@sha256:188a8aa3939d71770319697fc2cdd47f1e5e8f1ad450c7cab802c498ccd01afc"
 	baseInteractions    = "interactions"
 	baseMarche          = "marche"
 	vhostDuCanal        = "collector"

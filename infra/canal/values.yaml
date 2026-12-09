@@ -2,7 +2,7 @@
 # Secret "rabbitmq-interne", cree par outils/kubernetes.sh depuis l'entree standard (MC5, AC6).
 
 # Image epinglee par version et empreinte (meme valeur pour docker compose, lue par outils/lib.sh).
-image: rabbitmq:4.3.7-management@sha256:79fb281ef7e0a15e3c5e0e12e66e944cebbf14a129493ef464369abd2c48d01a
+image: rabbitmq:4.3.8-management@sha256:188a8aa3939d71770319697fc2cdd47f1e5e8f1ad450c7cab802c498ccd01afc
 
 # Secret du broker (00-utilisateurs.json, cookie-erlang), pose avant l'installation du chart.
 secretInterne: rabbitmq-interne
