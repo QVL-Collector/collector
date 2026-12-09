@@ -58,9 +58,12 @@ else
   printf 'ok    fichier absent : aucune exception\n'
 fi
 
+mkdir -p "$TRAVAIL/depot"
+git -C "$TRAVAIL/depot" init -q
+
 verifier() {
   local attendu="$1" nom="$2" code=0
-  (cd "$RACINE" && AUJOURDHUI=2026-12-10 bash "$VERIFIER" "$3" > /dev/null 2>&1) || code=$?
+  (cd "$TRAVAIL/depot" && AUJOURDHUI=2026-12-10 bash "$VERIFIER" "$3" > /dev/null 2>&1) || code=$?
   if { [ "$attendu" = ok ] && [ "$code" -eq 0 ]; } || { [ "$attendu" = ko ] && [ "$code" -ne 0 ]; }; then
     printf 'ok    %s\n' "$nom"
   else
