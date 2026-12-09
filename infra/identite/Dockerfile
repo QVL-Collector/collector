@@ -10,6 +10,7 @@ RUN /opt/keycloak/bin/kc.sh build
 FROM ${KEYCLOAK_BASE_IMAGE}
 COPY --from=construction /opt/keycloak/ /opt/keycloak/
 COPY --chown=1000:0 infra/identite/realm-collector.json /opt/keycloak/data/import/realm-collector.json
+COPY --chown=1000:0 infra/identite/mots-de-passe-interdits.txt /opt/keycloak/data/password-blacklists/mots-de-passe-interdits.txt
 USER 1000
 ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
 CMD ["start", "--optimized", "--import-realm"]

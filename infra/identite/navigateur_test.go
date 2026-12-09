@@ -15,7 +15,8 @@ import (
 )
 
 const (
-	redirectionDuSite      = "http://localhost:5173/rappel"
+	origineDuSite          = "http://localhost:5173"
+	redirectionDuSite      = origineDuSite + "/rappel"
 	cheminDAutorisation    = "/realms/" + Realm + "/protocol/openid-connect/auth"
 	cheminDuJetonDuRealm   = "/realms/" + Realm + "/protocol/openid-connect/token"
 	methodeDeDefi          = "S256"
