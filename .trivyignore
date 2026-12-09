@@ -38,7 +38,7 @@ AWS-0040 exp:2026-12-20
 KSV-0056 exp:2026-12-23
 
 # composant: infra/identite (image Keycloak 26.8.2, bibliothèque com.google.guava:guava 33.6.0-jre embarquée par Keycloak)
-# images: collector/keycloak ghcr.io/qvl-collector/keycloak
+# images: collector/infra-identite ghcr.io/qvl-collector/keycloak
 # justification: aucune version de Keycloak ne livre encore guava corrigé ; remplacer la bibliothèque dans l'image casserait le support de l'éditeur
 # mesure: Keycloak exposé uniquement derrière l'ALB en HTTPS, console d'administration non publiée, image remontée dès qu'une version corrigée sort
 # validation: Martin, 2026-12-07 ; revue Sécurité à l'audit J6
