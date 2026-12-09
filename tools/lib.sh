@@ -50,6 +50,20 @@ masquer() { sed -E 's/[0-9]{12}/<compte>/g'; }
 
 masquer_ip() { sed -E 's/[0-9]{12}/<compte>/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/<ip>/g'; }
 
+masquer_preuve() {
+  sed -u -E \
+    -e 's/\b[0-9]{12}\b/<compte>/g' \
+    -e 's/\bip-(10|172|192)(-[0-9]{1,3}){3}\b/ip-<ip-privee>/g' \
+    -e 's/\b10(\.[0-9]{1,3}){3}\b/<ip-privee>/g' \
+    -e 's/\b172\.(1[6-9]|2[0-9]|3[01])(\.[0-9]{1,3}){2}\b/<ip-privee>/g' \
+    -e 's/\b192\.168(\.[0-9]{1,3}){2}\b/<ip-privee>/g' \
+    -e 's/\b([0-9]{1,3}\.){3}[0-9]{1,3}\b/<ip>/g' \
+    -e 's/(Bearer )[A-Za-z0-9._~+\/=-]+/\1<jeton>/g' \
+    -e 's/(X-Amz-(Signature|Credential|Security-Token)=)[^&"[:space:]]+/\1<masque>/Ig' \
+    -e 's#postgres(ql)?://[^@[:space:]]+@#postgres://<identifiants>@#g' \
+    -e 's/[a-z0-9-]+\.[a-z0-9]+\.us-east-1\.rds\.amazonaws\.com/<hote-rds>/g'
+}
+
 jq() { command jq "$@" | tr -d '\r'; }
 
 journal() { printf '[%s] %s\n' "$(date -u +%H:%M:%SZ)" "$*" | masquer >&2; }

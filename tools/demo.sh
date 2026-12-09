@@ -7,6 +7,7 @@
 #                 [--source cluster|poste] [--base URL] [--emetteur URL] [--adresse-tir IP] [--repos-min N]
 #   tools/demo.sh --contexte CONTEXTE --reservations
 #   tools/demo.sh --contexte CONTEXTE --autoscaler
+#   tools/demo.sh --contexte CONTEXTE [--profil k3d|aws] --amorcage-seul   (US-010 AC3 : amorçage du catalogue seul)
 # --source : générateur du tir de consultation, Job k6 dans le cluster (défaut) ou k6 du poste par l'ALB (--base).
 # La vague et l'amorçage partent toujours du poste (jetons hors dépôt, adresse du tir admise par la limite de débit).
 # En fin de tir, la limite de débit nominale est rétablie et rejouée (429 attendu, US-027 AC5 ; D13).
@@ -19,7 +20,7 @@ set -euo pipefail
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 usage() {
-  sed -n '6,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+  sed -n '6,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
   exit 2
 }
 
@@ -35,6 +36,7 @@ ADRESSE_TIR=""
 REPOS_MIN=""
 RESERVATIONS=0
 AUTOSCALER=0
+AMORCAGE_SEUL=0
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --contexte) CONTEXTE="${2:-}"; shift 2 ;;
@@ -49,6 +51,7 @@ while [ "$#" -gt 0 ]; do
     --repos-min) REPOS_MIN="${2:-}"; shift 2 ;;
     --reservations) RESERVATIONS=1; shift ;;
     --autoscaler) AUTOSCALER=1; shift ;;
+    --amorcage-seul) AMORCAGE_SEUL=1; shift ;;
     *) usage ;;
   esac
 done
@@ -594,7 +597,7 @@ spec:
       containers:
         - name: psql
           image: $POSTGRES_IMAGE
-          command: ["sh", "-c", "sleep 10; psql \"\$BASE_DE_DONNEES_URL\" -X -A -t -c \"SELECT count(*) FROM commande a JOIN commande b ON a.article_id = b.article_id AND a.id < b.id AND a.cree_le < b.echeance AND b.cree_le < a.echeance\""]
+          command: ["sh", "-c", "sleep 10; psql \"\$BASE_DE_DONNEES_URL\" -X -A -t -c \"SELECT (SELECT count(*) FROM commande) || ';' || (SELECT count(*) FROM commande a JOIN commande b ON a.article_id = b.article_id AND a.id < b.id AND a.cree_le < b.echeance AND b.cree_le < a.echeance)\""]
           env:
             - name: BASE_DE_DONNEES_URL
               valueFrom: { secretKeyRef: { name: base-migration, key: BASE_DE_DONNEES_URL } }
@@ -614,16 +617,38 @@ YAML
   }
   resultat="$(kc -n transactions logs "job/$job" | tr -d ' ')"
   kc -n transactions delete job "$job" --wait=false >/dev/null
-  if [ "$resultat" = 0 ]; then
-    journal "US-033 AC3 : aucun article réservé deux fois (commandes en attente de paiement par article)"
+  [[ "$resultat" =~ ^[0-9]+\;[0-9]+$ ]] || echec "contrôle SQL des réservations illisible"
+  if [ "${resultat#*;}" = 0 ]; then
+    journal "US-033 AC3 : ${resultat%;*} commande(s) en base, aucun article réservé deux fois (fenêtres de réservation qui se chevauchent : 0)"
   else
-    echec "US-033 AC3 : $resultat article(s) avec plusieurs réservations en cours"
+    echec "US-033 AC3 : ${resultat#*;} paire(s) de commandes d'un même article aux fenêtres de réservation qui se chevauchent (${resultat%;*} commande(s) en base)"
+  fi
+}
+
+adresse_tir_par_defaut() {
+  [ -z "$ADRESSE_TIR" ] || return 0
+  if [ "$PROFIL" = k3d ]; then
+    ADRESSE_TIR=127.0.0.1
+  else
+    ADRESSE_TIR="$(ip_poste)"
+    ADRESSE_TIR="${ADRESSE_TIR%/32}"
   fi
 }
 
 exiger_outils kubectl helm jq curl awk
 if [ "$RESERVATIONS" -eq 1 ]; then
   controler_reservations
+  exit 0
+fi
+if [ "$AMORCAGE_SEUL" -eq 1 ]; then
+  exiger_outils k6 openssl
+  EVENEMENTS="$SESSION_TIR/evenements.md"
+  mkdir -p "$SESSION_TIR"
+  trap nettoyer EXIT
+  adresse_tir_par_defaut
+  appliquer_adresse_tir
+  preparer_vague
+  amorcer
   exit 0
 fi
 if [ "$AUTOSCALER" -eq 1 ]; then
@@ -649,9 +674,7 @@ printf 'Débits : nominal %s req/s, pic %s req/s ; paliers 20s, %s, %s, %s, %s, 
 
 kc get nodes -o wide | masquer_ip >&2
 if [ "$VAGUE" -eq 1 ] || [ "$AMORCAGE" -eq 1 ]; then
-  if [ -z "$ADRESSE_TIR" ]; then
-    if [ "$PROFIL" = k3d ]; then ADRESSE_TIR=127.0.0.1; else ADRESSE_TIR="$(ip_poste)"; ADRESSE_TIR="${ADRESSE_TIR%/32}"; fi
-  fi
+  adresse_tir_par_defaut
   appliquer_adresse_tir
   preparer_vague
   [ "$AMORCAGE" -eq 0 ] || amorcer
