@@ -62,19 +62,19 @@ mkdir -p "$TRAVAIL/depot"
 git -C "$TRAVAIL/depot" init -q
 
 verifier() {
-  local attendu="$1" nom="$2" code=0
-  (cd "$TRAVAIL/depot" && AUJOURDHUI=2026-12-10 bash "$VERIFIER" "$3" > /dev/null 2>&1) || code=$?
-  if { [ "$attendu" = ok ] && [ "$code" -eq 0 ]; } || { [ "$attendu" = ko ] && [ "$code" -ne 0 ]; }; then
+  local attendu="$1" nom="$2" message="${4:-}" code=0 sortie
+  sortie="$(cd "$TRAVAIL/depot" && AUJOURDHUI=2026-12-10 bash "$VERIFIER" "$3" 2>&1)" || code=$?
+  if { [ "$attendu" = ok ] && [ "$code" -eq 0 ]; } || { [ "$attendu" = ko ] && [ "$code" -ne 0 ] && grep -qF "$message" <<<"$sortie"; }; then
     printf 'ok    %s\n' "$nom"
   else
-    printf 'ÉCHEC %s : code %s\n' "$nom" "$code"
+    printf 'ÉCHEC %s : code %s\n%s\n' "$nom" "$code" "$sortie"
     ECHECS=$((ECHECS + 1))
   fi
 }
 
 verifier ok "verifier-exceptions accepte le champ images" "$TRAVAIL/exceptions"
 printf '# composant: essai\n# images:\n# justification: essai\n# mesure: essai\n# validation: Sécurité 2026-12-09, Martin 2026-12-09\n# creee: 2026-12-09\nCVE-2026-9 exp:2026-12-23\n' > "$TRAVAIL/vide"
-verifier ko "verifier-exceptions refuse un champ images vide" "$TRAVAIL/vide"
+verifier ko "verifier-exceptions refuse un champ images vide" "$TRAVAIL/vide" "champ « images » vide"
 verifier ok "registre .trivyignore du dépôt valide" "$RACINE/.trivyignore"
 
 if (( ECHECS > 0 )); then
