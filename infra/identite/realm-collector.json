@@ -16,11 +16,12 @@
   "waitIncrementSeconds": 60,
   "maxFailureWaitSeconds": 900,
   "maxDeltaTimeSeconds": 43200,
+  "passwordPolicy": "length(12) and notUsername and notEmail and passwordBlacklist(mots-de-passe-interdits.txt)",
   "minimumQuickLoginWaitSeconds": 60,
   "quickLoginCheckMilliSeconds": 1000,
   "accessTokenLifespan": 300,
   "ssoSessionIdleTimeout": 1800,
-  "ssoSessionMaxLifespan": 36000,
+  "ssoSessionMaxLifespan": 28800,
   "revokeRefreshToken": true,
   "refreshTokenMaxReuse": 0,
   "internationalizationEnabled": true,
@@ -198,21 +199,19 @@
       "frontchannelLogout": true,
       "consentRequired": false,
       "fullScopeAllowed": false,
-      "rootUrl": "https://collector.qvl-project.com",
+      "rootUrl": "https://${COLLECTOR_DOMAINE:collector.qvl-project.com}",
       "baseUrl": "/",
       "redirectUris": [
-        "https://collector.qvl-project.com/rappel",
-        "https://collector.localhost/rappel",
-        "http://localhost:5173/rappel"
+        "https://${COLLECTOR_DOMAINE:collector.qvl-project.com}/rappel",
+        "${COLLECTOR_ORIGINE_DEV:https://collector.qvl-project.com}/rappel"
       ],
       "webOrigins": [
-        "https://collector.qvl-project.com",
-        "https://collector.localhost",
-        "http://localhost:5173"
+        "https://${COLLECTOR_DOMAINE:collector.qvl-project.com}",
+        "${COLLECTOR_ORIGINE_DEV:https://collector.qvl-project.com}"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "https://collector.qvl-project.com/##https://collector.localhost/##http://localhost:5173/",
+        "post.logout.redirect.uris": "https://${COLLECTOR_DOMAINE:collector.qvl-project.com}/##${COLLECTOR_ORIGINE_DEV:https://collector.qvl-project.com}/",
         "oauth2.device.authorization.grant.enabled": "false",
         "oidc.ciba.grant.enabled": "false",
         "use.refresh.tokens": "true"

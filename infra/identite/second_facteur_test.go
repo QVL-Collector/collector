@@ -33,6 +33,8 @@ func TestSecondFacteurDuRealmCollector(t *testing.T) {
 	t.Run("AC6 l'admin avec OTP doit saisir un code valide pour obtenir le code d'autorisation", s.adminSaisitLOTP)
 	t.Run("PKCE S256 exigé par collector-web", s.pkceS256Exige)
 	t.Run("redirection hors liste refusée", s.redirectionHorsListeRefusee)
+	t.Run("MA13 politique de mot de passe et liste interdite appliquées", s.politiqueDeMotDePasseAppliquee)
+	t.Run("MA11 session de 8 h, redirections du site par emplacements", s.sessionEtRedirectionsDuSite)
 }
 
 func (s *scenarioDuRealm) vendeurSansSecondFacteur(t *testing.T) {

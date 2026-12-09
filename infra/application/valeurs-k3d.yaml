@@ -12,6 +12,7 @@ base:
         matchLabels: { app.kubernetes.io/name: postgres }
 
 identite:
+  origineDeveloppement: http://localhost:5173
   ressources:
     requests: { cpu: 250m, memory: 512Mi }
     limits: { memory: 1Gi }

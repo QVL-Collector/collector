@@ -28,6 +28,10 @@ spec:
           env:
             - name: KC_HOSTNAME
               value: {{ printf "https://auth.%s" .Values.domaine | quote }}
+            - { name: COLLECTOR_DOMAINE, value: {{ .Values.domaine | quote }} }
+            {{- with $v.origineDeveloppement }}
+            - { name: COLLECTOR_ORIGINE_DEV, value: {{ . | quote }} }
+            {{- end }}
             - { name: KC_HTTP_ENABLED, value: "true" }
             - { name: KC_PROXY_HEADERS, value: xforwarded }
             {{- with .Values.exposition.sources }}

@@ -6,12 +6,13 @@ Realm décrit en code ([D06](../../docs/decisions/D06-authentification-autorisat
 |---|---|
 | Realm | `collector` |
 | Rôles de realm | `acheteur` (rôle par défaut : `default-roles-collector`, composite d'`acheteur`, déclaré aussi dans `roles.realm`, sans quoi l'import ne l'applique pas, constat XP03), `vendeur`, `admin` (composite de `moderation` et `administration`, ES-20) |
-| Client du site | `collector-web` : public, code d'autorisation seul, PKCE `S256` obligatoire, implicite et « mot de passe » désactivés, `Full scope allowed` désactivé, URI de redirection exactes (`/rappel`) ; portées `basic`, `roles`, `profile`, `web-origins` |
+| Client du site | `collector-web` : public, code d'autorisation seul, PKCE `S256` obligatoire, implicite et « mot de passe » désactivés, `Full scope allowed` désactivé, URI de redirection exactes (`/rappel`) : `https://${COLLECTOR_DOMAINE}` (défaut `collector.qvl-project.com`, `domaine` du chart) et `${COLLECTOR_ORIGINE_DEV}` (défaut : le même domaine ; `http://localhost:5173` sur k3d seulement, `identite.origineDeveloppement`), aucune adresse locale dans l'image (SEC-J6-04) ; portées `basic`, `roles`, `profile`, `web-origins` |
 | Audiences du jeton d'accès | `place-de-marche`, `transactions`, `interactions` (`OIDC_AUDIENCE` des services) |
 | Client de service | `transactions` (US-030) : confidentiel (`client-secret`), comptes de service seuls (aucun flux standard, implicite, « mot de passe »), `Full scope allowed` désactivé, portées `basic` et `reserver` ; jeton de 5 min sans jeton de rafraîchissement |
 | Portée `reserver` | Attribuée au seul client `transactions` (MA3) ; ajoute l'audience `place-de-marche` et figure dans `scope` |
 | Compte de service | `service-account-transactions` déclaré dans le realm avec `realmRoles: []` : aucun rôle de realm, pas même le rôle par défaut `acheteur` (piège de D06, MA5) ; son jeton ne porte ni `realm_access` ni l'audience `transactions` |
-| Jeton d'accès | 5 min ; rafraîchissement à usage unique (rotation) |
+| Jeton d'accès | 5 min ; rafraîchissement à usage unique (rotation) ; session de 8 h au plus (`ssoSessionMaxLifespan` 28800, MA11) |
+| Mots de passe | `length(12) and notUsername and notEmail and passwordBlacklist(mots-de-passe-interdits.txt)` (ES-09, MA13) ; liste [mots-de-passe-interdits.txt](mots-de-passe-interdits.txt) copiée dans l'image sous `/opt/keycloak/data/password-blacklists/`, sans laquelle l'import échoue ; faux positifs du filtre de Bloom de Keycloak ramenés de 1e-4 à 1e-9 ([keycloak.conf](keycloak.conf), copié dans l'image et monté par les tests), sinon un mot de passe aléatoire est parfois refusé |
 | Second facteur | OTP TOTP (6 chiffres, 30 s) imposé au seul rôle `admin` (ES-10, US-022 AC6) |
 
 Les portées sont déclarées dans le realm (`clientScopes`) : un realm qui en déclare une ne reçoit plus les portées intégrées de Keycloak à l'import, d'où `basic` (`sub`, `auth_time`), `roles` (`realm_access.roles`), `profile` (nom et `preferred_username` dans le jeton d'identité, lus par le front) et `web-origins` écrites ici, sur le modèle validé par XP03. `email` et `acr` ne sont plus émises : aucun service ni le front ne les lit.
@@ -29,7 +30,7 @@ MSYS_NO_PATHCONV=1 docker run --rm -p 8080:8080 \
   -e KC_BOOTSTRAP_ADMIN_USERNAME=amorce \
   -e KC_BOOTSTRAP_ADMIN_PASSWORD="$(openssl rand -hex 16)" \
   -e SECRET_CLIENT_TRANSACTIONS="${SECRET_CLIENT_TRANSACTIONS:?à tirer pour la session}" \
-  -v "$(pwd -W)/infra/identite/realm-collector.json:/opt/keycloak/data/import/realm-collector.json:ro" \
+  -e COLLECTOR_ORIGINE_DEV=http://localhost:5173   -v "$(pwd -W)/infra/identite/realm-collector.json:/opt/keycloak/data/import/realm-collector.json:ro"   -v "$(pwd -W)/infra/identite/mots-de-passe-interdits.txt:/opt/keycloak/data/password-blacklists/mots-de-passe-interdits.txt:ro" \
   quay.io/keycloak/keycloak:26.8.1 start-dev --import-realm
 ```
 

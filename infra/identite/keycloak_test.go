@@ -57,6 +57,14 @@ func demarrerKeycloak(t *testing.T) *keycloakDeTest {
 	if err != nil {
 		t.Fatalf("chemin du realm : %v", err)
 	}
+	interdits, err := filepath.Abs(FichierDesInterdits)
+	if err != nil {
+		t.Fatalf("chemin des mots de passe interdits : %v", err)
+	}
+	configuration, err := filepath.Abs(FichierDeConfiguration)
+	if err != nil {
+		t.Fatalf("chemin de la configuration : %v", err)
+	}
 	secretDAmorce := valeurAleatoire()
 	secretTransactions := valeurAleatoire()
 	conteneur, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
@@ -68,9 +76,12 @@ func demarrerKeycloak(t *testing.T) *keycloakDeTest {
 				"KC_BOOTSTRAP_ADMIN_USERNAME": compteDAmorce,
 				"KC_BOOTSTRAP_ADMIN_PASSWORD": secretDAmorce,
 				VariableSecretTransactions:    secretTransactions,
+				VariableOrigineDev:            origineDuSite,
 			},
 			Files: []testcontainers.ContainerFile{
 				{HostFilePath: realm, ContainerFilePath: dossierDImport + FichierDuRealm, FileMode: 0o644},
+				{HostFilePath: interdits, ContainerFilePath: DossierDesInterdits + FichierDesInterdits, FileMode: 0o644},
+				{HostFilePath: configuration, ContainerFilePath: DossierDeConfiguration + FichierDeConfiguration, FileMode: 0o644},
 			},
 			WaitingFor: wait.ForHTTP(cheminDeDecouverte).WithPort(portKeycloak).WithStartupTimeout(delaiDeDemarrage),
 		},

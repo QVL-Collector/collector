@@ -31,6 +31,7 @@ identite:
   namespace: identite
   image: keycloak
   realm: collector
+  origineDeveloppement: ""
   nodePort: 30081
   ressources:
     requests: { cpu: 500m, memory: 768Mi }
