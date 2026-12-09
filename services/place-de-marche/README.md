@@ -154,7 +154,7 @@ Intergiciel `libs/platform/ratelimit` (seau de jetons en mémoire), posé après
 
 - Deux seaux par requête, débités ensemble : l'adresse du client et le compte (sujet du jeton). Le premier vide refuse : 429 Problem Details, `Retry-After` en secondes arrondies au supérieur, journal Info `event=http.debit_depasse` avec `adresse_client` (adresse lue), `cle` (clé du seau d'adresse, /64 en IPv6) et `limite` (`adresse` ou `compte`).
 - Adresse du client : dernière valeur du dernier `X-Forwarded-For`, celle ajoutée par l'ALB en mode `append` ; à défaut, adresse source de la connexion. Une adresse IPv6 compte pour son /64. La confiance dans l'en-tête repose sur les NodePorts joignables depuis l'ALB seul (MS2, MS4).
-- Adresse de tir : `LIMITE_DEBIT_TIR_ADRESSE`, injectée à chaque session par `up.sh`, jamais versionnée ; ses requêtes (adresse et compte) suivent la limite de tir, toutes les autres la limite nominale. Aucune route ni en-tête de contournement (ME4, MT6).
+- Adresse de tir : `LIMITE_DEBIT_TIR_ADRESSE`, posée par `tools/demo.sh` le temps d'un tir (`placeDeMarche.limiteDebit.tirAdresse`, D13 voie b), retirée à la fin du tir ou à son interruption, puis 429 rejoué (US-027 AC5) ; jamais versionnée ; ses requêtes (adresse et compte) suivent la limite de tir, toutes les autres la limite nominale. Aucune route ni en-tête de contournement (ME4, MT6).
 - Mémoire bornée : seaux pleins purgés chaque minute, 50 000 clés au plus (éviction d'une clé quelconque au-delà).
 - Écart V1 : limite par réplica, non partagée ; la limite effective est multipliée par le nombre de réplicas (architecture § 9.8).
 
@@ -188,7 +188,7 @@ Format commun : [`libs/platform/logging`](../../libs/platform/logging/README.md)
 | `CANAL_EMETTEUR_ATTENDU` | `serve` | `controle` | Seul `user-id` accepté sur la file des résultats (MC2) |
 | `LIMITE_DEBIT_PAR_MINUTE` | `serve` | `30` | Débit nominal par adresse et par compte, en requêtes par minute (entier ≥ 1) |
 | `LIMITE_DEBIT_RAFALE` | `serve` | `10` | Rafale nominale (taille du seau, entier ≥ 1) |
-| `LIMITE_DEBIT_TIR_ADRESSE` | `serve` | aucune | Adresse IP du poste de tir, injectée à l'exécution ; vide : aucune limite relevée |
+| `LIMITE_DEBIT_TIR_ADRESSE` | `serve` | aucune | Adresse IP du poste de tir, posée par `tools/demo.sh` pendant un tir seulement ; vide : aucune limite relevée |
 | `LIMITE_DEBIT_TIR_PAR_MINUTE` | `serve` | `6000` | Débit relevé pour l'adresse de tir, en requêtes par minute |
 | `LIMITE_DEBIT_TIR_RAFALE` | `serve` | `200` | Rafale relevée pour l'adresse de tir |
 | `ADRESSE_API` | `serve` | `:8080` | Écoute de l'API |

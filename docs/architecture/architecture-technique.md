@@ -442,7 +442,7 @@ Schéma : **[02-vue-aws.md](schemas/02-vue-aws.md)**.
 
 - **Région et réseau** : us-east-1, un VPC sur deux zones (us-east-1a, us-east-1b). Sous-réseaux publics : l'ALB et la passerelle NAT, rien d'autre. Sous-réseaux privés applicatifs : les nœuds, sans IP publique. Sous-réseaux privés de données : RDS.
 - **Sortie** : une passerelle NAT unique (images GHCR et tierces, API AWS) ; point de terminaison S3 de type passerelle, gratuit, pour les photos.
-- **Calcul** : plan de contrôle EKS opéré par AWS ; node group géré de t3.medium, 2 nœuds au repos, 4 au plus. Un namespace par service, plus ceux du socle (Keycloak, RabbitMQ) et de l'exploitation (Flux, observabilité).
+- **Calcul** : plan de contrôle EKS opéré par AWS ; node group géré de t3.medium, 3 nœuds au repos, 4 au plus (Cluster Autoscaler, D03 complément du 2026-12-07). Un namespace par service, plus ceux du socle (Keycloak, RabbitMQ) et de l'exploitation (Flux, observabilité).
 - **Mise à l'échelle** : Place de marché par le HPA sur la CPU (2 à 6 réplicas) ; Contrôle par KEDA sur la longueur de sa file (1 à 3) ; nœuds par le Cluster Autoscaler (2 à 4). Transactions, Interactions, Keycloak et RabbitMQ : une instance.
 - **Données** : RDS PostgreSQL hors du cluster, joignable depuis le seul groupe de sécurité des nœuds ; bases `marche`, `transactions`, `interactions`, `keycloak`. Le Contrôle n'a pas de base. Bucket S3 des photos créé une fois par `bootstrap.sh`.
 - **Accès AWS des pods** : sans IRSA dans le Learner Lab, par le rôle du nœud (`LabRole`) via l'IMDSv2, réservé par politique réseau aux seuls pods qui en ont besoin (Place de marché pour S3, Fluent Bit, Cluster Autoscaler) (MS3, X16).
@@ -505,7 +505,7 @@ En bref :
 | `demo.sh` | Tir progressif, perte d'un pod, vague de soumissions pour KEDA | — |
 
 - **Garde-fous** : destruction programmée par EventBridge Scheduler avant la fin de session (G1, à prouver par X15) ; inventaire bloquant (G2) ; étiquettes (G3) ; plafonds validés par l'IaC (G4) ; journal des coûts et arrêt à 70 % du budget (G5).
-- **Coût estimé** : ≈ 0,34 $/h, ≈ 1,35 $ par session de 4 h, ≈ 38 $ sur le projet (≈ 47 $ avec marge), à rapprocher du budget réel lu le premier jour (D11).
+- **Coût estimé** : ≈ 0,38 $/h (3 nœuds), ≈ 1,52 $ par session de 4 h, ≈ 38 $ sur le projet (≈ 47 $ avec marge), à rapprocher du budget réel lu le premier jour (D11).
 - **Démarrage sans dépendance dure** : les services démarrent sans Keycloak (clés chargées à la première requête) ; leurs sondes n'appellent pas Keycloak.
 
 ### 9.8 Écarts du POC par rapport à la V1

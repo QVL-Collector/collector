@@ -9,6 +9,7 @@ journalNiveau: info
 metriques:
   port: 9091
   namespace: observabilite
+arretPropreS: 5
 
 exposition:
   sources: []
@@ -23,6 +24,8 @@ canal:
   namespace: canal
   hote: rabbitmq.canal.svc
   port: 5672
+  vhost: collector
+  authentificationKeda: canal-supervision
 
 identite:
   namespace: identite
@@ -45,6 +48,10 @@ placeDeMarche:
     max: 6
     cibleCpu: 70
     descenteStabilisationS: 300
+  pdb:
+    minDisponible: 1
+  limiteDebit:
+    tirAdresse: ""
   reservation:
     duree: 10m
     dureeMax: 30m
@@ -58,6 +65,13 @@ controle:
   ressources:
     requests: { cpu: 50m, memory: 32Mi }
     limits: { memory: 128Mi }
+  keda:
+    actif: true
+    file: controle.demandes
+    min: 1
+    max: 3
+    seuilFile: 5
+    refroidissementS: 60
 
 interactions:
   repliques: 1
@@ -65,6 +79,13 @@ interactions:
   ressources:
     requests: { cpu: 50m, memory: 32Mi }
     limits: { memory: 128Mi }
+  keda:
+    actif: true
+    file: interactions.publication-decidee
+    min: 1
+    max: 2
+    seuilFile: 2
+    refroidissementS: 60
 
 transactions:
   repliques: 1
@@ -85,6 +106,8 @@ front:
     max: 6
     cibleCpu: 70
     descenteStabilisationS: 300
+  pdb:
+    minDisponible: 1
 
 migrations:
   delaiS: 300

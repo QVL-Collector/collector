@@ -88,17 +88,17 @@ verifier "aucune cible persistante dans un état complet" \
 printf 'G5 : journal et cumul des coûts (AC5, AC8)\n'
 CSV_COUTS="$TEMPORAIRE/couts.csv"
 verifier "cumul sans journal" "$(cumul_couts)" 0.00
-verifier "coût renvoyé, identique à la ligne écrite" "$(ajouter_cout 58)" 0.33
+verifier "coût renvoyé, identique à la ligne écrite" "$(ajouter_cout 58)" 0.37
 verifier "en-tête créé" "$(head -n 1 "$CSV_COUTS")" "$ENTETE_COUTS"
-verifier "ligne date;durée;coût" "$(sed -n 2p "$CSV_COUTS")" "$(date -u +%Y-%m-%d);58;0.33"
+verifier "ligne date;durée;coût" "$(sed -n 2p "$CSV_COUTS")" "$(date -u +%Y-%m-%d);58;0.37"
 ajouter_cout 240 >/dev/null
-verifier "coût d'une session complète (4 h à 0,34 \$/h)" "$(sed -n 3p "$CSV_COUTS" | cut -d';' -f3)" 1.36
-verifier "cumul de deux sessions" "$(cumul_couts)" 1.69
-printf '2026-11-01;60;0.34' >"$TEMPORAIRE/sans-fin.csv"
+verifier "coût d'une session complète (4 h à 0,38 \$/h)" "$(sed -n 3p "$CSV_COUTS" | cut -d';' -f3)" 1.52
+verifier "cumul de deux sessions" "$(cumul_couts)" 1.89
+printf '2026-11-01;60;0.38' >"$TEMPORAIRE/sans-fin.csv"
 CSV_COUTS="$TEMPORAIRE/sans-fin.csv"
 ajouter_cout 60 >/dev/null
 verifier "ajout après une dernière ligne sans fin de ligne" "$(wc -l <"$CSV_COUTS" | tr -d ' ')" 2
-verifier "lignes conservées" "$(cumul_couts)" 0.34
+verifier "lignes conservées" "$(cumul_couts)" 0.38
 
 LIGNE_SURE='^[0-9]{4}-[0-9]{2}-[0-9]{2};[0-9]+;[0-9]+\.[0-9]{2}$'
 verifier "AC8 : ligne sans compte, adresse ni session" "$(ligne_cout 2026-11-20 58 | grep -Ec "$LIGNE_SURE")" 1

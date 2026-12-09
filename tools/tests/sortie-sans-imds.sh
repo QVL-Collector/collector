@@ -66,6 +66,15 @@ FLUENT_BIT='{"matchLabels":{"app.kubernetes.io/name":"fluent-bit","collector/acc
 REFUS_JOURNAUX='{"metadata":{"namespace":"journaux"},"spec":{"podSelector":{},"policyTypes":["Ingress","Egress"]}}'
 cas true "Fluent Bit : exception accesAws du namespace journaux (MO1)" "$REFUS_JOURNAUX,$(aws journaux "$FLUENT_BIT" '[{"to":[{"ipBlock":{"cidr":"169.254.169.254/32"}}],"ports":[{"port":80,"protocol":"TCP"}]}]')"
 cas false "étiquette accesAws dans observabilite (Grafana, Prometheus sans IMDS)" "$REFUS,$(aws observabilite "$FLUENT_BIT" '[{"to":[{"ipBlock":{"cidr":"169.254.169.254/32"}}]}]')"
+
+CA='{"matchLabels":{"app.kubernetes.io/name":"cluster-autoscaler","collector/acces-aws":"true"}}'
+IMDS_SEUL='[{"to":[{"ipBlock":{"cidr":"169.254.169.254/32"}}],"ports":[{"port":80,"protocol":"TCP"}]}]'
+REFUS_CA='{"metadata":{"namespace":"autoscaler"},"spec":{"podSelector":{},"policyTypes":["Ingress","Egress"]}}'
+cas true "Cluster Autoscaler : identité du nœud par l'IMDS" "$REFUS_CA,$(aws autoscaler "$CA" "$IMDS_SEUL")"
+cas false "Cluster Autoscaler : sans l'étiquette accesAws" "$REFUS_CA,$(aws autoscaler '{"matchLabels":{"app.kubernetes.io/name":"cluster-autoscaler"}}' "$IMDS_SEUL")"
+cas false "namespace autoscaler : autre application" "$REFUS_CA,$(aws autoscaler '{"matchLabels":{"app.kubernetes.io/name":"autre","collector/acces-aws":"true"}}' "$IMDS_SEUL")"
+cas false "étiquettes du Cluster Autoscaler dans kube-system" '{"metadata":{"namespace":"kube-system"},"spec":{"podSelector":{},"policyTypes":["Egress"]}},'"$(aws kube-system "$CA" "$IMDS_SEUL")"
+cas false "Cluster Autoscaler : IMDS et toute la sortie" "$REFUS_CA,$(aws autoscaler "$CA" '[{"to":[{"ipBlock":{"cidr":"169.254.169.254/32"}}]},{}]')"
 [ "$ECHECS" -eq 0 ] || {
   printf '%s cas en échec\n' "$ECHECS"
   exit 1

@@ -23,6 +23,7 @@ spec:
         {{- end }}
     spec:
       {{- include "collector.securitePod" (dict) | nindent 6 }}
+      {{- include "collector.repartition" $ctx | nindent 6 }}
       terminationGracePeriodSeconds: 20
       containers:
         - name: place-de-marche
@@ -40,10 +41,14 @@ spec:
             - { name: RESERVATION_DUREE_MAX, value: {{ $v.reservation.dureeMax | quote }} }
             - { name: RESERVATION_CLIENT_AUTORISE, value: transactions }
             - { name: CANAL_EMETTEUR_ATTENDU, value: controle }
+            {{- with $v.limiteDebit.tirAdresse }}
+            - { name: LIMITE_DEBIT_TIR_ADRESSE, value: {{ . | quote }} }
+            {{- end }}
             {{- include "collector.oidc" . | nindent 12 }}
             {{- include "collector.canal" (dict "racine" . "identite" "marche") | nindent 12 }}
             {{- include "collector.base" (dict "racine" . "secret" "base-execution") | nindent 12 }}
           {{- include "collector.sondes" . | nindent 10 }}
+          {{- include "collector.arretPropre" $ctx | nindent 10 }}
           resources:
             {{- toYaml $v.ressources | nindent 12 }}
           {{- include "collector.securiteConteneur" . | nindent 10 }}
@@ -84,3 +89,4 @@ spec:
 ---
 {{ include "collector.hpa" (merge (dict "hpa" $v.hpa) $ctx) }}
 {{- end }}
+{{- include "collector.pdb" (merge (dict "valeurs" $v) $ctx) }}

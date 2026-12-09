@@ -160,3 +160,18 @@ resource "aws_autoscaling_attachment" "noeuds" {
   autoscaling_group_name = aws_eks_node_group.principal.resources[0].autoscaling_groups[0].name
   lb_target_group_arn    = aws_lb_target_group.front.arn
 }
+
+resource "aws_autoscaling_group_tag" "autodecouverte" {
+  for_each = {
+    "k8s.io/cluster-autoscaler/enabled"      = "true"
+    "k8s.io/cluster-autoscaler/${local.nom}" = "owned"
+  }
+
+  autoscaling_group_name = aws_eks_node_group.principal.resources[0].autoscaling_groups[0].name
+
+  tag {
+    key                 = each.key
+    value               = each.value
+    propagate_at_launch = false
+  }
+}

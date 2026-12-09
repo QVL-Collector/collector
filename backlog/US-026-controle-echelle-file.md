@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | À faire |
+| Statut | En cours (préparée hors ligne le 2026-12-07, prouvée sur k3d ; mesures en session AWS 3) |
 | Sprint | 2 (J5), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Coupable (ordre de coupe S2 n° 2, D01 : vague de soumissions en premier) |
 | Estimation | 3 points |
@@ -55,6 +55,18 @@ Mesures : MC4, MT5.
 
 - [D03](../docs/decisions/D03-hebergement-orchestration.md) (X8) · [D13](../docs/decisions/D13-strategie-tests-charge.md) (MT5)
 
+## Avancement (préparation hors ligne du 2026-12-07)
+
+Livrables : KEDA 2.21.1 installé par `tools/up-flux.sh` (namespace `keda`, images épinglées par empreinte, Secrets lus dans `keda` seul : `rbac.enabledCustomScaledRefKinds: false` et `restrict.secret`, prouvé par `auth can-i get secrets` = `no` hors `keda` et contrôlé par X20 `droits-keda` ; entrée refusée par défaut sauf 6443, 9443 et 9666 ; sortie sans IMDS), `ScaledObject` du Contrôle (1 à 3, longueur de `controle.demandes`, `ClusterTriggerAuthentication` `canal-supervision`, aucun secret en clair), `tests/charge/soumissions.js`, `tests/charge/jetons-vendeurs.sh`, palier « vague » de `tools/demo.sh`. Rapport : [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md).
+
+| AC | État | Preuve ou reste à faire |
+|---|---|---|
+| AC1 | Prouvé sur k3d ; mesure AWS en session 3 | 2 consommateurs prêts au relevé où KEDA franchit le seuil (pas de 7 s), 17 à 43 s après le début de la vague, 3 au plus. Le Contrôle absorbe la vague avec une file courte (7 au plus à 20/s, 13 à 40/s) : **`seuilFile` 5** (décision de Martin du 2026-12-07, valeur du chart), le seuil 20 n'aurait jamais été franchi |
+| AC2 | Prouvé sur k3d | Retour à 1 après vidage de la file et 60 s de stabilisation (`refroidissementS`) |
+| AC3 | Prouvé sur k3d | Vague et tir simultanés, p95 de la consultation 5 ms (k3d, sans valeur pour AWS) ; à mesurer sur AWS |
+| AC4 | Prouvé sur k3d | Vendeurs de test créés juste avant la vague par l'API d'administration, jetons par le vrai flux code + PKCE, un vendeur par utilisateur virtuel, fichier dans `tools/.session/` (ignoré par git, refus d'un chemin du dépôt), vendeurs retirés en fin de tir |
+| AC5 | Prouvé sur k3d | Identité `keda` : lecture de la longueur de file 200 ; publication refusée (`403 ACCESS_REFUSED`), lecture de messages, purge et définitions 401 |
+
 ## Definition of Done
 
 Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
@@ -70,7 +82,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 
 | Étape | Lien / date |
 |---|---|
-| Rapport de test | |
-| Rapport de revue de code | |
+| Rapport de test | [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md) (k3d ; mesures AWS à ajouter) |
+| Rapport de revue de code | [US-016-017-026-033-revue-code.md](../docs/rapports/revues/US-016-017-026-033-revue-code.md) (retours traités le 2026-12-07) |
 | Validation Martin | AAAA-MM-JJ |
 | Livraison (PR / merge) | |

@@ -2,7 +2,7 @@
 # Déploiement de l'application sur un cluster prêt (US-007 AC3, AC4, AC6 ; D07 MD2 ; D10 P2 et filet P1), appelé par
 # up.sh : empreintes et commit source de env/demo, signatures vérifiées, namespaces et refus par défaut, base amorcée,
 # Secrets par service (repris s'ils existent), puis Flux épinglé sur les commits vérifiés ou helm en direct (--sans-flux),
-# réconciliation attendue et tests de fumée.
+# réconciliation attendue et tests de fumée. KEDA et le Cluster Autoscaler (AWS) sont posés par la session du poste.
 #   ./up-flux.sh --contexte CONTEXTE --valeurs aws|k3d [--sans-flux] [--rotation]
 #   ./up-flux.sh --contexte k3d-NOM --valeurs k3d --sans-flux --empreintes FICHIER [--images-locales]
 # --empreintes : fichier au format de env/demo, avec --sans-flux seulement (Flux ne lit que env/demo).
@@ -51,6 +51,10 @@ CHART="$DEPOT/infra/application"
 VALEURS="$CHART/valeurs-$CIBLE.yaml"
 DOSSIER_FLUX="$DEPOT/infra/flux"
 LISTE_IMAGES="$DEPOT/tools/ci/images.txt"
+KEDA_DEPOT="https://kedacore.github.io/charts"
+KEDA_VERSION="2.21.1"
+AUTOSCALER_DEPOT="https://kubernetes.github.io/autoscaler"
+AUTOSCALER_VERSION="9.61.0"
 POSTGRES_IMAGE="postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db"
 URL_AUTORITES_RDS="https://truststore.pki.rds.amazonaws.com/us-east-1/us-east-1-bundle.pem"
 BASES=(marche interactions transactions)
@@ -177,6 +181,22 @@ poser_namespaces() {
   kc apply -f "$DOSSIER_K8S/admission.yaml" >/dev/null
   kc -n front delete networkpolicy sortie-sans-imds --ignore-not-found >/dev/null
   journal "namespaces applicatifs (PSS restricted, quotas, plafonds), refus par défaut, DNS et admission posés"
+}
+
+installer_keda() {
+  kc apply -f "$DOSSIER_K8S/keda.yaml" >/dev/null
+  hm upgrade --install keda keda --repo "$KEDA_DEPOT" --version "$KEDA_VERSION" -n keda -f "$(chemin_natif "$DOSSIER_K8S/keda-valeurs.yaml")" --wait --timeout 6m >/dev/null || echec "installation de KEDA en échec"
+  kc apply -f "$DOSSIER_K8S/keda-authentification.yaml" >/dev/null
+  journal "KEDA $KEDA_VERSION installé : secrets lus dans keda seul (ni get générique ni liste hors keda), entrée et sortie filtrées, authentification canal-supervision"
+}
+
+installer_autoscaler() {
+  [ "$CIBLE" = aws ] || return 0
+  kc apply -f "$DOSSIER_K8S/autoscaler.yaml" >/dev/null
+  hm upgrade --install cluster-autoscaler cluster-autoscaler --repo "$AUTOSCALER_DEPOT" --version "$AUTOSCALER_VERSION" -n autoscaler \
+    -f "$(chemin_natif "$DOSSIER_K8S/autoscaler-valeurs.yaml")" --set "autoDiscovery.clusterName=$NOM" --set "awsRegion=$AWS_REGION" \
+    --wait --timeout 5m >/dev/null || echec "installation du Cluster Autoscaler en échec"
+  journal "Cluster Autoscaler installé (chart $AUTOSCALER_VERSION) : node group $NOM découvert par ses étiquettes, identité LabRole du nœud par l'IMDS"
 }
 
 preparer_base() {
@@ -452,6 +472,8 @@ lire_empreintes
 verifier_signatures
 lire_ports
 poser_namespaces
+installer_keda
+installer_autoscaler
 preparer_base
 charger_mots_de_passe
 amorcer_base

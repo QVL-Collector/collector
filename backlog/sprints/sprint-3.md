@@ -29,7 +29,7 @@ Statuts au 2026-11-20.
 | [US-028](../US-028-notification-vendeur.md) | Être notifié de la décision de publication | Back, Front, DevOps | Ferme | Livrée | US-011, US-013, US-025 | [#37](https://github.com/QVL-Collector/collector/pull/37) |
 | [US-029](../US-029-reprise-interactions.md) | Aucune notification perdue quand Interactions est arrêté | Back, DevOps | Ferme | Livrée | US-028 | [#38](https://github.com/QVL-Collector/collector/pull/38) |
 | [US-032](../US-032-espace-acheteur.md) | Suivre ses réservations dans l'espace acheteur | Back, Front | Coupable | Livrée | US-031 | [#47](https://github.com/QVL-Collector/collector/pull/47) |
-| [US-033](../US-033-non-regression-quatre-services.md) | Rejouer la charge avec les quatre services | DevOps, Test | Coupable | À faire (session AWS 3) | US-016, US-028, US-030 | — |
+| [US-033](../US-033-non-regression-quatre-services.md) | Rejouer la charge avec les quatre services | DevOps, Test | Coupable | En cours (préparée hors ligne, prouvée sur k3d le 2026-12-07 ; mesures en session AWS 3) | US-016, US-028, US-030 | — |
 
 ### Reportées des sprints 1 et 2
 
@@ -44,10 +44,10 @@ Statuts au 2026-11-20.
 | [US-010](../US-010-catalogue-public.md) | Consulter le catalogue public : AC d'environnement | 1 | Livrée partiellement, AC AWS à prouver (AC3, AC5) | 2 | [#6](https://github.com/QVL-Collector/collector/pull/6) |
 | [US-014](../US-014-journaux-centralises.md) | Journaux centralisés et corrélés (partie DevOps) | 1 | À faire | 3 | — |
 | [US-015](../US-015-metriques-tableaux-de-bord.md) | Métriques et tableaux de bord | 2 | À faire | 3 | — |
-| [US-016](../US-016-montee-en-charge-catalogue.md) | Absorber un pic de visiteurs sur le catalogue | 2 | À faire | 3 | — |
-| [US-017](../US-017-perte-instance-sous-charge.md) | Rester disponible quand une instance tombe sous charge | 2 | À faire | 3 | — |
+| [US-016](../US-016-montee-en-charge-catalogue.md) | Absorber un pic de visiteurs sur le catalogue | 2 | En cours (préparée hors ligne, prouvée sur k3d le 2026-12-07) | 3 | — |
+| [US-017](../US-017-perte-instance-sous-charge.md) | Rester disponible quand une instance tombe sous charge | 2 | En cours (préparée hors ligne, prouvée sur k3d le 2026-12-07) | 3 | — |
 | [US-020](../US-020-photo-securisee.md) | Ajouter une photo à un article, en toute sécurité | 2 | À faire | 3 | — |
-| [US-026](../US-026-controle-echelle-file.md) | Absorber une vague de soumissions (KEDA sur le Contrôle) | 2 | À faire | 3 | — |
+| [US-026](../US-026-controle-echelle-file.md) | Absorber une vague de soumissions (KEDA sur le Contrôle) | 2 | En cours (préparée hors ligne, prouvée sur k3d le 2026-12-07) | 3 | — |
 
 ## Plan des sessions AWS
 

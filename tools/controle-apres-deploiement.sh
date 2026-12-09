@@ -503,6 +503,24 @@ controler_montages() {
   fi
 }
 
+controler_droits_keda() {
+  local compte="system:serviceaccount:keda:keda-operator" ns hors="" lecture
+  k -n keda get serviceaccount keda-operator >/dev/null 2>&1 || {
+    resultat X20 droits-keda nv "KEDA absent"
+    return 0
+  }
+  lecture="$(k auth can-i get secrets -n keda --as="$compte" 2>/dev/null || true)"
+  for ns in $(k get ns -o jsonpath='{.items[*].metadata.name}'); do
+    [ "$ns" != keda ] || continue
+    [ "$(k auth can-i get secrets -n "$ns" --as="$compte" 2>/dev/null || true)" = no ] || hors="$hors $ns"
+  done
+  if [ -z "$hors" ] && [ "$lecture" = yes ]; then
+    resultat X20 droits-keda ok "opérateur KEDA : Secrets lisibles dans keda seul (auth can-i get secrets)"
+  else
+    resultat X20 droits-keda ko "opérateur KEDA : Secrets lisibles hors keda :${hors:- aucun} ; dans keda : ${lecture:-?}"
+  fi
+}
+
 controler_analyses() {
   local images image n=0 recommandee actuelle
   if ! docker info >/dev/null 2>&1; then
@@ -600,6 +618,7 @@ controler_sortie_imds
 printf 'X20 secrets et analyses (AC9)\n' >&2
 controler_secrets
 controler_montages
+controler_droits_keda
 controler_analyses
 
 if ecrire_verdict; then
