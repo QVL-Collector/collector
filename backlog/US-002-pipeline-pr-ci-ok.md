@@ -80,7 +80,7 @@ Cochée le 2026-12-07 : revue a posteriori au J6, sur les preuves du Suivi ci-de
 
 | Étape | Lien / date |
 |---|---|
-| Rapport de test | |
+| Rapport de test | [US-002-rapport-tests.md](../docs/rapports/tests/US-002-rapport-tests.md) |
 | Rapport de revue de code | [US-002-revue-code.md](../docs/rapports/revues/US-002-revue-code.md) |
 | Validation Martin | 2026-10-26 |
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/1 |
