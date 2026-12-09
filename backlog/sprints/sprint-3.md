@@ -132,7 +132,7 @@ Relevé détaillé : [indicateurs-sprint-3.md](../../docs/mesures/indicateurs-sp
 
 ## Clôture
 
-- [ ] Audits : regroupés en J6 (décision de pilotage) ; fichiers `docs/audits/sprint-3-architecture.md` et `sprint-3-securite.md` non produits
+- [x] Audits : regroupés en J6 (décision de pilotage) : [architecture](../../docs/audits/audit-architecture-2026-12-09.md), [sécurité](../../docs/audits/audit-securite-2026-12-09.md)
 - [ ] Documentation touchée à jour
 - [ ] US livrées mergées sur `main`, branches mergées supprimées
 - [ ] Infrastructure éteinte, aucune ressource restante (`tools/status.sh --strict`)

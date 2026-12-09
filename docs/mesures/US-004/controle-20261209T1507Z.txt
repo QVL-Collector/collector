@@ -43,6 +43,7 @@ Contrôle après déploiement, session 20261209T1507Z, 2026-12-09T16:19:12Z
 [ko] X20 analyse-image : cr.fluentbit.io/fluent/fluent-bit:5.2.1@sha256:8db4e4fc1009fd6dabac7e6a3366ad006ca0c3a140ea938db79044d52964943d : constat bloquant (rapports/i6-trivy-controle-image-1.json)
 [ok] X20 analyse-image : docker.io/grafana/grafana:13.3.2-distroless-slim@sha256:1725b68be6b62d7e81c8bee7829b26775b74126647c3d1b19029add4050cb8c5 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
 [ko] X20 analyse-image : ghcr.io/fluxcd/helm-controller:v1.7.2@sha256:cc944eff709767f9a4d22de6b52dfa330f<compte>ed7787320b056b84f8 : constat bloquant (rapports/i6-trivy-controle-image-3.json)
+(note) Ligne précédente : empreinte sha256 de helm-controller tronquée par le masquage du numéro de compte (« <compte> » a remplacé une suite de chiffres de l'empreinte) ; elle n'est pas utilisable telle quelle.
 [ko] X20 analyse-image : ghcr.io/fluxcd/source-controller:v1.10.2@sha256:1405a9e460833df9aff920664243c0df271f42be05e0bf38db31d2b7e9ebbaab : constat bloquant (rapports/i6-trivy-controle-image-4.json)
 [ok] X20 analyse-image : ghcr.io/kedacore/keda-admission-webhooks:2.21.1@sha256:5f4b0b0f7831b9f53738be85e99449a1747a5effa970305fe602455ab0f4fcd3 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
 [ok] X20 analyse-image : ghcr.io/kedacore/keda-metrics-apiserver:2.21.1@sha256:747e376b3e80dc4f72bf4f7043f47cc4cdb56f34b1aed9531789f474996e1c84 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret

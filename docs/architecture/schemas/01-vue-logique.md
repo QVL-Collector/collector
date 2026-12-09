@@ -1,7 +1,7 @@
 # Schéma 01 — Vue logique du POC : services, canal, contrats
 
 Document parent : [architecture-technique.md](../architecture-technique.md) § 3. Décisions : [D02](../../decisions/D02-decoupage-applicatif.md), [D04](../../decisions/D04-stack.md), [D05](../../decisions/D05-communication-interservice.md), [D06](../../decisions/D06-authentification-autorisation.md), [D07](../../decisions/D07-donnees.md).
-Statut : D05 et D06 sont **Candidate**, sous réserve du bac à sable (XP02, XP03 de [D14](../../decisions/D14-experimentations.md)).
+Statut : D05 et D06 sont **Confirmées** par le bac à sable (XP02, XP03 de [D14](../../decisions/D14-experimentations.md), verdicts du 2026-11-20).
 
 ```mermaid
 flowchart LR

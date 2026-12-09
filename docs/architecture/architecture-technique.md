@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Statut | v1.0 — décisions D01 à D14 intégrées ; D03, D05, D06 et D08 **Candidate**, sous réserve du bac à sable (D14) |
-| Date | 2026-10-26 |
+| Statut | v1.1 — décisions D01 à D14 intégrées ; D03, D05, D06 et D08 **Confirmées** par le bac à sable (XP01 à XP03, 2026-11-20) |
+| Date | 2026-12-09 |
 | Fonction | Architecture |
-| Décisions | [INDEX.md](../decisions/INDEX.md) : D01, D02, D04, D07, D09 à D14 décidées ; D03, D05, D06, D08 candidates |
+| Décisions | [INDEX.md](../decisions/INDEX.md) : D01, D02, D04, D07, D09 à D14 décidées ; D03, D05, D06, D08 confirmées (2026-11-20) |
 | Références | [exigences.md](../00-cadrage/exigences.md), [exigences-securite.md](../securite/exigences-securite.md) |
 | Critères servis | C2, C10, C8 |
 
@@ -14,7 +14,7 @@
 - Ce document est le **schéma d'architecture technique** demandé par la consigne (§ 1.2.1) : il intègre la sécurité et les solutions retenues (base de données, protocoles, frameworks, hébergement).
 - Il décrit **ce qui est retenu** et renvoie aux décisions pour **pourquoi** : les options, avis et justifications vivent dans les fichiers Dxx, pas ici.
 - La V1 retenue par Martin dans D02 est l'**option B, quatre services** (Place de marché, Transactions, Interactions, Contrôle de publication), chacun propriétaire de ses données. Le POC en construit une tranche (§ 3), selon l'**option P2** du complément de D02.
-- **Statut Candidate** : l'hébergement EKS (D03), RabbitMQ (D05), Keycloak (D06) et l'exposition Route 53 / ACM / ALB (D08) sont retenus **sous réserve du bac à sable** (XP01 à XP03, du 2026-10-27 au 2026-11-02). Chacun a un repli nommé (§ 9.1) ; un repli activé donnera une v1.1 de ce document.
+- **Statut Confirmée** : l'hébergement EKS (D03), RabbitMQ (D05), Keycloak (D06) et l'exposition Route 53 / ACM / ALB (D08) ont été confirmés par le bac à sable (XP01 à XP03, verdicts du 2026-11-20). Aucun repli n'a été activé ; les réserves de XP02 sont citées au § 9.1.
 
 ### 1.1 Vue d'ensemble
 
@@ -360,6 +360,8 @@ Technologies de chaque composant : § 9.1.
 | Observabilité et journal d'audit | Diagnostic d'un parcours à travers les services ; traçabilité des actions sensibles | Journaux, métriques ou traces ; journal d'audit | Consultation par l'exploitation | Tous les services ; identifiant de corrélation propagé | ENF-25, ES-23 | Construit : Prometheus, Grafana, CloudWatch Logs (D09) |
 | Chaîne de livraison | Build, tests, scans, déploiement de chaque service, création et destruction de l'environnement | Artefacts, rapports | — | Dépôt | ENF-22, ENF-28, ES-05, ES-06, ES-32 | Construite : GitHub Actions, GHCR, Flux, Terraform (D10, D11) |
 
+- **Réservation dans la Place de marché** : la réservation est un sous-module d'Annonces (`services/place-de-marche/internal/reservations`). Il dépend du domaine `annonces`, jamais l'inverse, et partage la table `article` d'Annonces, qu'il met à jour par une écriture conditionnelle (D07, R1) ; le prédicat « réservé maintenant » est commun aux deux, dans `internal/disponibilite`.
+
 ### 5.2 Intégrations externes
 
 | Tiers | Échange | Interface côté plateforme | Exigences | POC |
@@ -372,7 +374,7 @@ Technologies de chaque composant : § 9.1.
 ## 6. Règles d'architecture
 
 1. **Propriété des données** : chaque service est seul à lire et écrire ses données, avec son propre compte d'accès. Les autres passent par ses événements ou, pour la seule réservation, par son appel synchrone.
-2. **Modules dans un service** : la Place de marché et Interactions regroupent plusieurs domaines. Leurs modules gardent des frontières vérifiées en CI, pour pouvoir être séparés plus tard (règle E1 à E4, [D02](../decisions/D02-decoupage-applicatif.md), option A).
+2. **Modules dans un service** : la Place de marché et Interactions regroupent plusieurs domaines. Leurs modules gardent des frontières vérifiées par revue (graphe d'imports relevé le 2026-12-09, [audit d'architecture](../audits/audit-architecture-2026-12-09.md) § 1 ; pas de contrôle automatique en CI dans le POC), pour pouvoir être séparés plus tard (règle E1 à E4, [D02](../decisions/D02-decoupage-applicatif.md), option A).
 3. **Un seul appel synchrone entre services en V1** : Transactions → Place de marché. Tout nouvel appel synchrone entre services doit être justifié : il couple la disponibilité des deux services.
 4. **Diffusion par défaut des événements métier** ; point à point pour la demande et le résultat de contrôle.
 5. **Aucun événement perdu** : un événement est émis de façon fiable après le changement d'état qu'il annonce (outbox transactionnelle, D05) ; chaque consommateur est idempotent ; un identifiant de corrélation suit le parcours.
@@ -413,22 +415,22 @@ Le contrat est porté par D05 (conséquence de D01) : JSON Schema v1 dans `contr
 
 ### 9.1 Synthèse
 
-Le choix est ici ; sa justification est dans la décision citée. « Candidate » : retenue sous réserve du bac à sable (D14, verdicts au 2026-11-02).
+Le choix est ici ; sa justification est dans la décision citée. « Confirmée » : retenue après le bac à sable (D14, verdicts XP01 à XP03 du 2026-11-20).
 
 | Élément | Solution retenue | Statut | Repli | Décision |
 |---|---|---|---|---|
 | Fonctionnalité du POC | Mise en vente avec contrôle automatisé de publication, contrat versionné | Décidée | — | [D01](../decisions/D01-fonctionnalite-poc.md) |
 | Découpage | 4 services, tous déployés dans le POC (P2), walking skeleton WS-2 | Décidée | WS-1 si le canal n'est pas prêt en J4 | [D02](../decisions/D02-decoupage-applicatif.md) |
-| Hébergement, orchestration | Amazon EKS 1.35+, node group géré t3.medium (2 à 4), HPA, KEDA, Cluster Autoscaler ; un chart Helm commun | **Candidate** (XP01) | ECS sur Fargate | [D03](../decisions/D03-hebergement-orchestration.md) |
+| Hébergement, orchestration | Amazon EKS 1.35+, node group géré t3.medium (3 à 4), HPA, KEDA, Cluster Autoscaler ; un chart Helm commun | **Confirmée** (XP01, 2026-11-20) | ECS sur Fargate | [D03](../decisions/D03-hebergement-orchestration.md) |
 | Back | Go, bibliothèque standard (`net/http`, `encoding/json`, `slog`), sans framework ni ORM ; `libs/platform` pour les jetons, Problem Details, OpenTelemetry, canal | Décidée | — | [D04](../decisions/D04-stack.md) |
 | Front | React, TypeScript strict, MUI, Vite, react-i18next ; application statique, TanStack Query | Décidée | — | [D04](../decisions/D04-stack.md) |
 | API | REST/JSON, préfixe `/v1`, OpenAPI par service dans `contracts/api/`, erreurs RFC 9457 | Décidée | — | [D04](../decisions/D04-stack.md) |
-| Canal asynchrone | RabbitMQ 4.x en conteneur dans EKS, files quorum, client `amqp091-go` ; messages JSON validés par JSON Schema (`contracts/messages/`) ; outbox côté Place de marché, idempotence côté consommateur | **Candidate** (XP02) | NATS JetStream | [D05](../decisions/D05-communication-interservice.md) |
+| Canal asynchrone | RabbitMQ 4.x en conteneur dans EKS, files quorum, client `amqp091-go` ; messages JSON validés par JSON Schema (`contracts/messages/`) ; outbox côté Place de marché, idempotence côté consommateur | **Confirmée** (XP02, 2026-11-20), avec réserves : demande CPU du broker à 500m (XC8) ; remise en file par `Nack` à proscrire (XC4), sans objet pour `libs/platform`, qui ne remet jamais en file | NATS JetStream | [D05](../decisions/D05-communication-interservice.md) |
 | Appel synchrone | « Réserver » en HTTP/JSON sur un port interne non routé, OpenAPI interne | Décidée avec D05 | — | [D05](../decisions/D05-communication-interservice.md) |
-| Identité, autorisation | Keycloak en conteneur, base dans RDS ; OIDC + PKCE, jetons d'accès de 5 min en mémoire, rotation du jeton de rafraîchissement ; MFA admin ; jeton de service par `client_credentials` ; vérification `jwx` | **Candidate** (XP03) | Cognito, sous conditions | [D06](../decisions/D06-authentification-autorisation.md) |
+| Identité, autorisation | Keycloak en conteneur, base dans RDS ; OIDC + PKCE, jetons d'accès de 5 min en mémoire, rotation du jeton de rafraîchissement ; MFA admin ; jeton de service par `client_credentials` ; vérification `jwx` | **Confirmée** (XP03, 2026-11-20) | Cognito, sous conditions | [D06](../decisions/D06-authentification-autorisation.md) |
 | Données | Une instance RDS PostgreSQL db.t3.micro Single-AZ, recréée à chaque session ; une base, un rôle de migration et un rôle d'exécution par service ; migrations `goose` ; pilote `pgx` | Décidée | — | [D07](../decisions/D07-donnees.md) |
 | Photos | Dépôt par l'API, ré-encodage, bucket S3 privé, lecture par URL présignée courte | Décidée, conditionnée à X6 | — | [D07](../decisions/D07-donnees.md) |
-| Exposition | Sous-domaine délégué à Route 53, certificat ACM, ALB créé par Terraform sans contrôleur d'entrée, front `nginx-unprivileged` sur la même origine que l'API | **Candidate** (XP03) | DNS chez le registrar ; sans ACM : NLB et Let's Encrypt | [D08](../decisions/D08-exposition-tls-domaine.md) |
+| Exposition | Sous-domaine délégué à Route 53, certificat ACM, ALB créé par Terraform sans contrôleur d'entrée, front `nginx-unprivileged` sur la même origine que l'API | **Confirmée** (XP03, 2026-11-20) | DNS chez le registrar ; sans ACM : NLB et Let's Encrypt | [D08](../decisions/D08-exposition-tls-domaine.md) |
 | Observabilité | OpenTelemetry Go ; Prometheus et Grafana dans le cluster ; Fluent Bit vers CloudWatch Logs pour journaux et audit | Décidée | Sous ECS : `awslogs`, Container Insights | [D09](../decisions/D09-observabilite.md) |
 | Livraison | GitHub public, GitHub Actions, GHCR, cosign ; GitOps par Flux | Décidée | Déploiement depuis le poste (P1) | [D10](../decisions/D10-forge-ci-cd.md) |
 | IaC, exploitation | Terraform épinglé, état local chiffré par le poste, couches persistante et éphémère, scripts `up`, `down`, `status`, `demo` | Décidée | — | [D11](../decisions/D11-iac-allumage-cout.md) |
@@ -443,7 +445,7 @@ Schéma : **[02-vue-aws.md](schemas/02-vue-aws.md)**.
 - **Région et réseau** : us-east-1, un VPC sur deux zones (us-east-1a, us-east-1b). Sous-réseaux publics : l'ALB et la passerelle NAT, rien d'autre. Sous-réseaux privés applicatifs : les nœuds, sans IP publique. Sous-réseaux privés de données : RDS.
 - **Sortie** : une passerelle NAT unique (images GHCR et tierces, API AWS) ; point de terminaison S3 de type passerelle, gratuit, pour les photos.
 - **Calcul** : plan de contrôle EKS opéré par AWS ; node group géré de t3.medium, 3 nœuds au repos, 4 au plus (Cluster Autoscaler, D03 complément du 2026-12-07). Un namespace par service, plus ceux du socle (Keycloak, RabbitMQ) et de l'exploitation (Flux, observabilité).
-- **Mise à l'échelle** : Place de marché par le HPA sur la CPU (2 à 6 réplicas) ; Contrôle par KEDA sur la longueur de sa file (1 à 3) ; nœuds par le Cluster Autoscaler (2 à 4). Transactions, Interactions, Keycloak et RabbitMQ : une instance.
+- **Mise à l'échelle** (valeurs du chart `infra/application/values.yaml` et de `infra/ephemere/variables.tf`) : Place de marché et front par le HPA sur la CPU (2 à 6 réplicas chacun) ; Contrôle par KEDA sur la longueur de sa file (1 à 3) ; Interactions par KEDA sur la longueur de sa file (1 à 2) ; nœuds par le Cluster Autoscaler (3 à 4). Transactions, Keycloak et RabbitMQ : une instance.
 - **Données** : RDS PostgreSQL hors du cluster, joignable depuis le seul groupe de sécurité des nœuds ; bases `marche`, `transactions`, `interactions`, `keycloak`. Le Contrôle n'a pas de base. Bucket S3 des photos créé une fois par `bootstrap.sh`.
 - **Accès AWS des pods** : sans IRSA dans le Learner Lab, par le rôle du nœud (`LabRole`) via l'IMDSv2, réservé par politique réseau aux seuls pods qui en ont besoin (Place de marché pour S3, Fluent Bit, Cluster Autoscaler) (MS3, X16).
 - **Couches d'IaC** : persistante (zone Route 53, certificat ACM, configuration du bucket, groupes de journaux), appliquée une fois ; éphémère (VPC, NAT, ALB et alias DNS, EKS et node group, RDS), créée et détruite à chaque session ; Helm pour tout ce qui vit dans le cluster.
@@ -488,7 +490,7 @@ En bref :
 ### 9.6 Observabilité
 
 - **Instrumentation** : SDK OpenTelemetry Go dans `libs/platform` ; métriques exposées sur un port distinct, relevé par Prometheus ; journaux `slog` JSON sur la sortie standard (`service`, `trace_id`, `correlation_id`, `audit`) ; masquage des jetons, URL présignées et secrets à la source, puis dans Fluent Bit (MO3).
-- **Corrélation** : identifiant de corrélation fixé à l'entrée, recopié dans chaque message et chaque journal ; contexte de trace W3C dans les en-têtes HTTP et AMQP. Pas de stockage de traces sur AWS ; une trace exemplaire est capturée avec Jaeger en local.
+- **Corrélation** : identifiant de corrélation fixé à l'entrée, recopié dans chaque message et chaque journal ; contexte de trace W3C propagé dans les en-têtes HTTP et AMQP et recopié dans les journaux (`trace_id`), sans export : aucune trace ne sort du processus dans le POC. Export des traces en V1.
 - **Métriques** : Prometheus (rétention 12 h) et Grafana dans le cluster, Grafana par `port-forward` seulement ; tableaux de bord versionnés ; export après chaque tir dans `docs/mesures/charge/`.
 - **Journaux et audit** : Fluent Bit en DaemonSet vers CloudWatch Logs ; groupe applicatif (7 jours) et groupe d'audit (30 jours) créés dans la couche persistante, qui survivent à l'extinction. L'origine d'un événement d'audit vient des métadonnées Kubernetes, pas du message (MO2).
 - **Alertes** : règles Prometheus visibles dans Grafana (entrée dans une file `.ecartes`, outbox non publiée, erreurs 5xx, latence p95, HPA au maximum, redémarrages) ; liste dans D09. Aucune notification externe dans le POC.
@@ -517,7 +519,7 @@ Chaque écart est assumé pour le POC, borné et documenté dans la décision ci
 | Identité d'exécution unique (`LabRole`) pour tous les pods ; cloisonnement seulement réseau et applicatif ; isolement financier démontré en structure seulement | Une identité d'exécution par service | D02, D03 (MS3), ES-38 |
 | Trafic interne en clair dans le VPC : ALB → NodePorts, AMQP, « réserver » (confinement réseau) ; l'appelant de « réserver » n'authentifie pas l'appelé | TLS jusqu'aux cibles et TLS interne | D05, D08 (ME9), M-SYN-01 |
 | Jetons d'accès en mémoire dans le navigateur | Intermédiaire serveur (BFF), cookie `HttpOnly` | D06 |
-| Points uniques de défaillance : RDS Single-AZ, NAT unique, Keycloak et RabbitMQ à une instance, Transactions et Interactions à une instance | Haute disponibilité de ces composants | D03, D02 |
+| Points uniques de défaillance : RDS Single-AZ, NAT unique, Keycloak et RabbitMQ à une instance, Transactions à une instance, Interactions à une instance au repos | Haute disponibilité de ces composants | D03, D02 |
 | Broker sans volume persistant ; pertes couvertes par le renvoi des articles « en contrôle » et le rejeu de l'outbox | Stockage persistant du broker | D05 |
 | Base recréée à chaque session ; sauvegardes restaurables (ES-30) non démontrées | Sauvegardes dans un coffre verrouillé ou un compte séparé | D03, D07 |
 | Limitation de débit par réplica ; pas de limite par origine sur la connexion | Limite partagée, règle WAF à base de débit | D08 (ME9) |
@@ -527,12 +529,12 @@ Chaque écart est assumé pour le POC, borné et documenté dans la décision ci
 | Rôles des comptes de test posés par l'import du realm | Attribution du rôle vendeur par un compte de service limité à ce seul rôle | D06 |
 | Échéance de réservation courte, pour la démonstration | Échéance au-delà de la session du prestataire et du délai des événements | D02 |
 | Aucune préproduction | Environnement de préproduction | D10 |
+| Événements Keycloak (MO6) non relevés : connexions et actions d'administration absentes du groupe d'audit (non couvert par US-014) | Événements de connexion et d'administration dans le groupe d'audit (ES-23, ES-10) | D09 (MO6) |
 
 ## 10. Points ouverts
 
 | Point | Où il se tranche |
 |---|---|
-| Verdicts du bac à sable : EKS ou ECS Fargate, RabbitMQ ou NATS, Keycloak ou Cognito, Route 53 / ACM ou repli ; critères de sécurité bloquants (X16, X12/X19, XC2, XC7, XC9, XE4/ME8) | D14, le 2026-11-02 ; un repli activé donne une v1.1 de ce document |
 | Réservation de l'IMDS aux seuls pods autorisés (MS3) et accès S3 de la Place de marché par le rôle du nœud (X6), qui conditionne le stockage des photos | XP01 |
 | Cluster Autoscaler et destruction programmée (X15) sous `LabRole` | XP00, XP01 |
 | Namespaces : MS4 et le cloisonnement des Secrets (D05) posent un namespace par service ; D10 limite Flux au « namespace de l'application ». Le compte de service de Flux doit recevoir un `Role` dans chaque namespace applicatif | Première US d'infrastructure |
@@ -540,7 +542,7 @@ Chaque écart est assumé pour le POC, borné et documenté dans la décision ci
 | Durée de l'échéance de réservation en V1, au regard de la session du prestataire et du délai de livraison des événements (ES-14) | D02 (V1), choix du prestataire |
 | Confirmation de paiement tardive (M-RES-01) : principe fixé par D05 (événement de conflit, Transactions suspend, un humain décide du remboursement tracé) ; conception détaillée | Conception de l'achat V1 |
 
-Points fermés depuis la v0.2 : mode de diffusion, identités et droits sur le canal, anti-perte et retour du résultat (D05) ; authentification de service à service et propagation de l'identité (D06) ; mécanisme de la réservation atomique (D07, R1) ; réception des alertes de fraude, l'adaptateur interrogeant l'outil en V1 (D05) ; partage des règles de détection des coordonnées, paquet Go du Contrôle importé par Interactions en V1 (D04) ; origine des photos publiées, URL présignées S3 (D07, D08).
+Points fermés depuis la v0.2 : mode de diffusion, identités et droits sur le canal, anti-perte et retour du résultat (D05) ; authentification de service à service et propagation de l'identité (D06) ; mécanisme de la réservation atomique (D07, R1) ; réception des alertes de fraude, l'adaptateur interrogeant l'outil en V1 (D05) ; partage des règles de détection des coordonnées, paquet Go du Contrôle importé par Interactions en V1 (D04) ; origine des photos publiées, URL présignées S3 (D07, D08). Fermé en v1.1 : verdicts du bac à sable, EKS, RabbitMQ, Keycloak et Route 53 / ACM / ALB confirmés le 2026-11-20 (XP01 à XP03), sans repli.
 
 ## 11. Historique
 
@@ -550,3 +552,4 @@ Points fermés depuis la v0.2 : mode de diffusion, identités et droits sur le c
 | 2026-10-09 | v0.1 | Option B retenue par Martin : quatre services, diffusion, appel synchrone authentifié, adaptateur de fraude, FC11 ; réservation à échéance détenue par la Place de marché ; revalidation sans seuil ; décision admin sur une révision (409) ; schéma du POC sous réserve du complément D02 |
 | 2026-10-09 | v0.2 | POC option P2 (D02) : quatre services déployés, Interactions minimal et Transactions réduit à la réservation ; schéma du POC redessiné ; séquence de la réservation du POC (§ 4.3), achat V1 en § 4.4 ; composants, technologies et points ouverts mis à jour. Cohérence avec la révision de sécurité pour l'option B : ES-38, M-CAN-05, M-CAN-06, M-SYN-01, M-RES-01 et M-RES-02 en § 2.3 ; « vendu » différé et double vente (§ 2.2) ; règles 6 et 11 du § 6 ; nouvel essai de la réservation (§ 4.3) |
 | 2026-10-26 | v1.0 | Décisions D03 à D14 intégrées : vue d'ensemble (§ 1.1) ; solutions retenues, vue AWS, exposition, livraison, sécurité intégrée, observabilité, allumage et extinction, écarts POC / V1 (§ 9) ; schémas 01 à 05 dans `schemas/` ; schéma du POC et séquence de mise en vente déplacés vers 01 et 04 ; réservation précisée avec les jetons Keycloak, le port interne et la mise à jour conditionnelle (§ 4.3) ; § 8 aligné sur D05 ; points ouverts revus (§ 10). Statut Candidate de D03, D05, D06 et D08 signalé |
+| 2026-12-09 | v1.1 | Statuts de D03, D05, D06 et D08 passés à « Confirmée » (XP01 à XP03, 2026-11-20), réserves de XP02 citées, point ouvert du bac à sable fermé ; intègre le complément D03 du 2026-12-07 (3 nœuds au repos, 4 au plus) ; capacité alignée sur le chart (nœuds 3 à 4, Interactions KEDA 1 à 2, front HPA 2 à 6) ; règle 2 : frontières de modules vérifiées par revue ; corrélation sans export de traces ; sous-module de réservation décrit (§ 5.1) ; écart MO6 déclaré (§ 9.8). Suite de l'[audit d'architecture du 2026-12-09](../audits/audit-architecture-2026-12-09.md) |
