@@ -97,6 +97,7 @@ func demarrerKeycloakDuRealm(t *testing.T) *fournisseurKeycloak {
 				"KC_BOOTSTRAP_ADMIN_PASSWORD": kc.secretDAmorce,
 				variableSecretService:         kc.secretTransactions,
 				variableOrigineDev:            origineDuFront,
+				"KC_SPI_PASSWORD_POLICY__PASSWORD_BLACKLIST__FALSE_POSITIVE_PROBABILITY": "0.000000001",
 			},
 			Files: []testcontainers.ContainerFile{
 				{HostFilePath: realm, ContainerFilePath: "/opt/keycloak/data/import/realm-collector.json", FileMode: 0o644},

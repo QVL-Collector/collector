@@ -7,6 +7,8 @@ const (
 	DossierDesInterdits        = "/opt/keycloak/data/password-blacklists/"
 	VariableDomaine            = "COLLECTOR_DOMAINE"
 	VariableOrigineDev         = "COLLECTOR_ORIGINE_DEV"
+	VariableFauxPositifs       = "KC_SPI_PASSWORD_POLICY__PASSWORD_BLACKLIST__FALSE_POSITIVE_PROBABILITY"
+	FauxPositifsDeLaListe      = "0.000000001"
 	Realm                      = "collector"
 	ClientDuSite               = "collector-web"
 	ClientTransactions         = "transactions"

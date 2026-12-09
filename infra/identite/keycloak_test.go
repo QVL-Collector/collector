@@ -73,6 +73,7 @@ func demarrerKeycloak(t *testing.T) *keycloakDeTest {
 				"KC_BOOTSTRAP_ADMIN_PASSWORD": secretDAmorce,
 				VariableSecretTransactions:    secretTransactions,
 				VariableOrigineDev:            origineDuSite,
+				VariableFauxPositifs:          FauxPositifsDeLaListe,
 			},
 			Files: []testcontainers.ContainerFile{
 				{HostFilePath: realm, ContainerFilePath: dossierDImport + FichierDuRealm, FileMode: 0o644},
