@@ -1,0 +1,33 @@
+# US-005 AC1/AC7 — armement 2026-12-09 16:18Z
+------------------------------------------
+|              ListSchedules             |
++----------+-----------------------------+
+|   etat   |             nom             |
++----------+-----------------------------+
+|  ENABLED |  collector-t30-nat          |
+|  ENABLED |  collector-t30-node-group   |
+|  ENABLED |  collector-t10-cluster-eks  |
+|  ENABLED |  collector-t10-eip          |
+|  ENABLED |  collector-t30-alb          |
+|  ENABLED |  collector-t30-rds          |
++----------+-----------------------------+
+collector-t30-nat	at(2026-12-09T17:58:00)	arn:aws:scheduler:::aws-sdk:ec2:deleteNatGateway
+collector-t30-node-group	at(2026-12-09T17:58:00)	arn:aws:scheduler:::aws-sdk:eks:deleteNodegroup
+collector-t10-cluster-eks	at(2026-12-09T18:18:00)	arn:aws:scheduler:::aws-sdk:eks:deleteCluster
+collector-t10-eip	at(2026-12-09T18:18:00)	arn:aws:scheduler:::aws-sdk:ec2:releaseAddress
+collector-t30-alb	at(2026-12-09T17:58:00)	arn:aws:scheduler:::aws-sdk:elasticloadbalancingv2:deleteLoadBalancer
+collector-t30-rds	at(2026-12-09T17:58:00)	arn:aws:scheduler:::aws-sdk:rds:deleteDBInstance
+
+## Rappel du poste (G7)
+
+TaskName                 State
+--------                 -----
+Collector-rappel-fin-lab Ready
+
+
+
+StartBoundary            
+-------------            
+2026-12-09T18:43:00+01:00
+
+

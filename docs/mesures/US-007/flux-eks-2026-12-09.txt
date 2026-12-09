@@ -1,0 +1,41 @@
+# US-007 AC3/AC4/AC9 — Flux sur EKS, 2026-12-09T16:39Z
+## Sources et releases
+NAME                                               URL                                          AGE   READY   STATUS
+gitrepository.source.toolkit.fluxcd.io/collector   https://github.com/QVL-Collector/collector   69m   True    stored artifact for revision 'sha1:1610257ffdf2064ad378d245e62e0015189ee9e0'
+gitrepository.source.toolkit.fluxcd.io/env-demo    https://github.com/QVL-Collector/collector   69m   True    stored artifact for revision 'sha1:3ef6b8075f13040cb433815d1ca03fdbb4777e6e'
+
+NAME                                                       CHART               VERSION   SOURCE KIND     SOURCE NAME   AGE   READY   STATUS
+helmchart.source.toolkit.fluxcd.io/collector-application   infra/application   *         GitRepository   collector     62m   True    packaged 'collector-application' chart with version '0.1.1+1610257ffdf2.1' and merged v
+helmchart.source.toolkit.fluxcd.io/collector-canal         infra/canal         *         GitRepository   collector     69m   True    packaged 'collector-canal' chart with version '0.1.1+1610257ffdf2'
+
+NAME                                             AGE   READY   STATUS
+helmrelease.helm.toolkit.fluxcd.io/application   62m   True    Helm upgrade succeeded for release collector/application.v6 with chart collector-application@0.1.1+1610257ffdf2.1
+helmrelease.helm.toolkit.fluxcd.io/canal         69m   True    Helm install succeeded for release canal/canal.v1 with chart collector-canal@0.1.1+1610257ffdf2
+
+## Images déployées (empreintes signées vérifiées par up-flux.sh)
+[15:34:10Z] signature vérifiée : ghcr.io/qvl-collector/place-de-marche@sha256:eb91ca54b98c0f25609785d391d7b191b7a6088ae36cf35cb062e4cbd66a2397
+[15:34:17Z] signature vérifiée : ghcr.io/qvl-collector/controle@sha256:179aad109e979ade13eb038ba32a490d11b046ebc28153537c1a2b1c8b55278e
+[15:34:22Z] signature vérifiée : ghcr.io/qvl-collector/interactions@sha256:c15c393e53be5b34e2c9af8384d24073e28cb6765d0354a1f4a921b3367b24bc
+[15:34:26Z] signature vérifiée : ghcr.io/qvl-collector/transactions@sha256:020714118cf1a9e5d1559fda316c866e47b7066e90dd5cfc9516526df9d74831
+[15:34:32Z] signature vérifiée : ghcr.io/qvl-collector/front@sha256:6c7260ff02c24845487c974c116e29c4ce38f34882011aa7495566f23cceeef4
+[15:34:37Z] signature vérifiée : ghcr.io/qvl-collector/keycloak@sha256:faee5db51eb9b5eb1b107594ebe48dbdf36ee1a0ec5ddc91b0a333c4c3b82844
+
+## Droits du compte deployeur
+Warning: resource 'clusterroles' is not namespace scoped in group 'rbac.authorization.k8s.io'
+
+collector : créer un Deployment=yes ; lire les Secrets=yes ; ClusterRole=no
+Warning: resource 'clusterroles' is not namespace scoped in group 'rbac.authorization.k8s.io'
+
+place-de-marche : créer un Deployment=yes ; lire les Secrets=no ; ClusterRole=no
+Warning: resource 'clusterroles' is not namespace scoped in group 'rbac.authorization.k8s.io'
+
+controle : créer un Deployment=yes ; lire les Secrets=no ; ClusterRole=no
+Warning: resource 'clusterroles' is not namespace scoped in group 'rbac.authorization.k8s.io'
+
+kube-system : créer un Deployment=no ; lire les Secrets=no ; ClusterRole=no
+Warning: resource 'clusterroles' is not namespace scoped in group 'rbac.authorization.k8s.io'
+
+default : créer un Deployment=no ; lire les Secrets=no ; ClusterRole=no
+
+## Contrôleurs Flux : liaisons de cluster
+(vide = aucune liaison de cluster pour collector)

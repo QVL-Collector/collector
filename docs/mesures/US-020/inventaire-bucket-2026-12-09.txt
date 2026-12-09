@@ -1,0 +1,53 @@
+# US-020 AC8 — bucket des photos 2026-12-09
+{
+    "ServerSideEncryptionConfiguration": {
+        "Rules": [
+            {
+                "ApplyServerSideEncryptionByDefault": {
+                    "SSEAlgorithm": "AES256"
+                },
+                "BucketKeyEnabled": true,
+                "BlockedEncryptionTypes": {
+                    "EncryptionType": [
+                        "SSE-C"
+                    ]
+                }
+            }
+        ]
+    }
+}
+{
+    "PublicAccessBlockConfiguration": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+    }
+}
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "RefusHorsTLS",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:*",
+            "Resource": [
+                "arn:aws:s3:::collector-photos-9b53143001",
+                "arn:aws:s3:::collector-photos-9b53143001/*"
+            ],
+            "Condition": {
+                "Bool": {
+                    "aws:SecureTransport": "false"
+                }
+            }
+        }
+    ]
+}
+## CSP servie
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: 'self'; font-src 'self'; connect-src 'self' https://auth.collector.qvl-project.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+## URL présignées dans /collector/app
+
+évènements contenant X-Amz-Signature (2 dernières heures) : 
+An error occurred (InvalidParameterException) when calling the FilterLogEvents operation: 1 validation error detected: Value at 'logGroupName' failed to satisfy constraint: Member must satisfy regular expression pattern: [\.\-_/#A-Za-z0-9]+
