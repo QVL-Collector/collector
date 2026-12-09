@@ -54,6 +54,12 @@ cdk.out/
 # AWS SAM
 .aws-sam/
 
+# --- Exports de realm Keycloak (secrets des clients, empreintes des mots de passe) ---
+*realm-export*.json
+**/export/*.json
+**/exports/*.json
+*-users-[0-9]*.json
+
 # --- Dépendances et builds ---
 node_modules/
 target/
