@@ -1,0 +1,19 @@
+[16:36:21Z] contrôle de l'observabilité sur collector (aws)
+ok   US-015-AC5-clusterip         Prometheus, Grafana, kube-state-metrics, Fluent Bit : Services ClusterIP, aucun Ingress
+ok   US-015-AC5-prom-operator     admin/prom-operator refusé (401)
+ok   US-015-AC5-anonyme           accès anonyme refusé (401)
+ok   US-015-AC5-inscription       inscription refusée (401) ; anonyme, inscription et greffons désactivés
+ok   US-015-AC2-tableaux          3 tableaux versionnés chargés
+ok   US-015-AC2-source            Grafana interroge Prometheus
+ok   US-015-AC1-cibles            port 9091 des 4 services et 15692 du broker (/metrics, /metrics/detailed) relevés
+ok   US-015-AC1-series            8 familles présentes (débit, latence, outbox, files, HPA, nœuds, CPU)
+ok   US-015-AC3-regles            12 règles d'alerte versionnées chargées
+ok   MO9-lecture-seule            Grafana, Prometheus, kube-state-metrics, Fluent Bit : aucune lecture des Secrets (cluster, observabilite, journaux)
+ok   MO9-grafana-sans-droits      Grafana : aucun Role ni ClusterRole lié, aucun jeton de compte de service monté, aucun sidecar
+ok   MO10-operateur               opérateur limité au namespace observabilite ; ClusterRole du chart avec Secrets : écart inscrit dans D09 (MO10)
+ok   MO1-imds                     IMDS fermée à Prometheus et Grafana ; Fluent Bit seul admis (étiquette accesAws, AWS)
+ok   US-014-AC2-retention         /collector/app=7 /collector/audit=30 jours (MO7)
+ok   US-014-AC2-aiguillage        audit=true dans /collector/audit, le reste dans /collector/app (aws)
+ok   US-014-AC6-origine           audit déclaré service=transactions, rangé sous controle.sonde-journaux (métadonnées Kubernetes)
+ok   US-014-AC5-pieges            9 valeurs piégées (Bearer, X-Amz-Credential, X-Amz-Signature, mot de passe d'URL, email, password=, champ client_secret, "password":"…" et Password:… dans un texte) absentes, masquées par Fluent Bit
+[16:39:28Z] observabilité : tous les contrôles sont verts

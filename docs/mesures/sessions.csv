@@ -20,3 +20,23 @@ horodatage_utc;session;script;etape;duree_s;commentaire
 2026-11-20T12:33:06Z;20261120T1146Z;controle;verdict;347;rouge
 2026-11-20T12:40:04Z;20261120T1146Z;down;destroy;395;fin du destroy (statut 0)
 2026-11-20T12:42:02Z;20261120T1146Z;down;inventaire;513;X5 : 9 min (cible 20), destroy 0, inventaire 0
+2026-12-09T15:07:27Z;20261209T1507Z;up;controles;122;identité, fenêtre, budget, persistant, inventaire
+2026-12-09T15:23:18Z;20261209T1507Z;up;apply:aws_nat_gateway.unique;126;fin de création depuis le lancement de l'apply
+2026-12-09T15:23:18Z;20261209T1507Z;up;apply:aws_lb_listener.https;155;fin de création depuis le lancement de l'apply
+2026-12-09T15:23:18Z;20261209T1507Z;up;apply:aws_db_instance.principale;403;fin de création depuis le lancement de l'apply
+2026-12-09T15:23:18Z;20261209T1507Z;up;apply:aws_eks_cluster.principal;775;fin de création depuis le lancement de l'apply
+2026-12-09T15:23:18Z;20261209T1507Z;up;apply:aws_eks_addon.avant_noeuds["kube-proxy"];783;fin de création depuis le lancement de l'apply
+2026-12-09T15:23:18Z;20261209T1507Z;up;apply:aws_eks_addon.avant_noeuds["vpc-cni"];783;fin de création depuis le lancement de l'apply
+2026-12-09T15:23:19Z;20261209T1507Z;up;apply:aws_eks_node_group.principal;892;fin de création depuis le lancement de l'apply
+2026-12-09T15:23:19Z;20261209T1507Z;up;apply:aws_eks_addon.apres_noeuds["coredns"];906;fin de création depuis le lancement de l'apply
+2026-12-09T15:23:19Z;20261209T1507Z;up;apply:aws_eks_addon.apres_noeuds["metrics-server"];927;fin de création depuis le lancement de l'apply
+2026-12-09T15:23:19Z;20261209T1507Z;up;apply;951;apply terminé
+2026-12-09T15:23:24Z;20261209T1507Z;up;noeuds-ready;1078;kubeconfig et nœuds Ready
+2026-12-09T15:25:12Z;20261209T1507Z;up;observabilite;1187;Prometheus, Grafana, Fluent Bit vers CloudWatch Logs
+2026-12-09T15:32:02Z;20261209T1507Z;up;controles;68;identité, fenêtre, budget, persistant, inventaire
+2026-12-09T15:33:03Z;20261209T1507Z;up;apply;52;apply terminé
+2026-12-09T15:33:08Z;20261209T1507Z;up;noeuds-ready;134;kubeconfig et nœuds Ready
+2026-12-09T15:34:03Z;20261209T1507Z;up;observabilite;189;Prometheus, Grafana, Fluent Bit vers CloudWatch Logs
+2026-12-09T16:19:12Z;20261209T1507Z;controle;verdict;655;rouge
+2026-12-09T17:08:12Z;20261209T1507Z;down;destroy;699;fin du destroy (statut 0)
+2026-12-09T17:09:47Z;20261209T1507Z;down;inventaire;794;X5 : 14 min (cible 20), destroy 0, inventaire 0
