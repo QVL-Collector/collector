@@ -34,7 +34,7 @@ const (
 	origineDuFront         = "http://localhost:5173"
 	redirectionDuFront     = origineDuFront + "/rappel"
 	variableOrigineDev     = "COLLECTOR_ORIGINE_DEV"
-	motsDePasseInterdits   = "mots-de-passe-interdits.txt"
+	fichierDesInterdits    = "mots-de-passe-interdits.txt"
 	formulaireDeConnexionK = "kc-form-login"
 	typeFormulaire         = "application/x-www-form-urlencoded"
 	cheminAdminCollector   = "/admin/realms/" + realmCollector
@@ -82,7 +82,7 @@ func demarrerKeycloakDuRealm(t *testing.T) *fournisseurKeycloak {
 	if err != nil {
 		t.Fatalf("chemin du realm : %v", err)
 	}
-	interdits, err := filepath.Abs(filepath.Join("..", "..", "..", "..", "infra", "identite", motsDePasseInterdits))
+	interdits, err := filepath.Abs(filepath.Join("..", "..", "..", "..", "infra", "identite", fichierDesInterdits))
 	if err != nil {
 		t.Fatalf("chemin des mots de passe interdits : %v", err)
 	}
@@ -100,7 +100,7 @@ func demarrerKeycloakDuRealm(t *testing.T) *fournisseurKeycloak {
 			},
 			Files: []testcontainers.ContainerFile{
 				{HostFilePath: realm, ContainerFilePath: "/opt/keycloak/data/import/realm-collector.json", FileMode: 0o644},
-				{HostFilePath: interdits, ContainerFilePath: "/opt/keycloak/data/password-blacklists/" + motsDePasseInterdits, FileMode: 0o644},
+				{HostFilePath: interdits, ContainerFilePath: "/opt/keycloak/data/password-blacklists/" + fichierDesInterdits, FileMode: 0o644},
 			},
 			WaitingFor: wait.ForHTTP("/realms/" + realmCollector + "/.well-known/openid-configuration").WithPort(portDeKeycloak).WithStartupTimeout(4 * time.Minute),
 		},
