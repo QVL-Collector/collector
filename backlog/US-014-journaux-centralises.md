@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | En cours |
+| Statut | En cours : AC1, AC2, AC5, AC6 prouvés sur AWS le 2026-12-09 ; AC3 et AC4 à prouver dans CloudWatch |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme (ordre de coupe S1 n° 2 : glisse en tête du sprint 2) |
 | Estimation | 3 points |
@@ -44,6 +44,18 @@ Au 2026-12-07. Back : PR #56 fusionnée ([rapport](../docs/rapports/tests/US-014
 | AC4 | Prouvé | — | Visible dans `/collector/audit` |
 | AC5 | Source prouvée | Seconde couche prouvée (6 valeurs piégées) | Valeurs piégées absentes de CloudWatch |
 | AC6 | Côté service prouvé | Origine par les métadonnées prouvée | Flux CloudWatch `namespace.pod` |
+
+Session AWS 2 du 2026-12-09 : `controle-observabilite.sh --valeurs aws` tout vert ([observabilite-aws-2026-12-09.txt](../docs/mesures/US-014-015/observabilite-aws-2026-12-09.txt)).
+
+| AC | Résultat sur AWS |
+|---|---|
+| AC2 | Journaux dans CloudWatch par le rôle du nœud ; `audit=true` dans `/collector/audit`, le reste dans `/collector/app` ; rétentions 7 et 30 jours |
+| AC3 | **Non joué** : incident provoqué (Contrôle arrêté) et parcours par `--correlation` à faire |
+| AC4 | Aiguillage d'un événement d'audit de sonde prouvé ; événement d'une vraie décision dans `/collector/audit` non relevé |
+| AC5 | 9 valeurs piégées absentes de CloudWatch, masquées par Fluent Bit |
+| AC6 | Événement déclaré `service=transactions` rangé sous `controle.sonde-journaux` (métadonnées Kubernetes) |
+
+Analyse Trivy du contrôle après déploiement : `fluent-bit` 5.2.1 rouge pour CVE-2026-136270 et CVE-2026-140044 (exceptions en attente de Martin, voir [US-004](US-004-environnement-aws-https.md)).
 
 ## Sécurité
 

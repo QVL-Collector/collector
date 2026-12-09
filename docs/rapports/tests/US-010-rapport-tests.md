@@ -124,3 +124,10 @@ Aucune anomalie : aucun comportement observé ne contredit un AC du périmètre 
 | AC4 | Aucune violation CSP en navigateur réel derrière nginx (Playwright) | Test |
 | AC5 | Liste publique < 500 ms à vide (Playwright `request`) | Back, Test |
 | AC6 | axe-core en navigateur réel, contraste compris (`@axe-core/playwright`) | Test |
+
+## Session AWS 2 du 2026-12-09
+
+| AC | Preuve | Résultat | Statut |
+|---|---|---|---|
+| AC5 | Liste publique à vide, depuis le poste à travers l'ALB, 5 appels ([liste-vide-2026-12-09.txt](../../mesures/US-010/liste-vide-2026-12-09.txt)) | 200 en 0,28 à 0,30 s | Conforme (< 500 ms) |
+| AC3 | Double amorçage sans doublon | Non joué | À faire au prochain `up` |

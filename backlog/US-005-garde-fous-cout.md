@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E2 Plateforme AWS |
-| Statut | En cours |
+| Statut | En cours : AC1, AC4, AC5 prouvés et AC7 armé sur AWS le 2026-12-09 ; restent AC2, AC3, l'affichage d'AC7 et la relecture AC8 |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 2, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 2 points |
@@ -103,3 +103,21 @@ Reste à prouver en session AWS (X15) :
 - **AC4** : après `down.sh`, aucune planification ni groupe (`inventaire.sh --strict`) et tâche `Collector-rappel-fin-lab` absente.
 - **AC7** : tâche planifiée créée sans élévation sur le poste et boîte de dialogue affichée à l'heure (`Get-ScheduledTask Collector-rappel-fin-lab`).
 - **AC5, AC8** : ligne réelle ajoutée au `down.sh`, relue avant commit (contrôle manuel tracé).
+
+### Session AWS 2 du 2026-12-09 (session `20261209T1507Z`)
+
+Preuves : [armement-2026-12-09.txt](../docs/mesures/US-005/armement-2026-12-09.txt), [sessions.csv](../docs/mesures/sessions.csv), [couts.csv](../docs/mesures/couts.csv).
+
+| AC | Résultat |
+|---|---|
+| AC1 | 6 planifications G1 `ENABLED` sous `LabRole` : node group, RDS, ALB, NAT à T-30 ; cluster EKS et adresse à T-10 (casse Scheduler acceptée) |
+| AC2 | **Non prouvé** : la session s'est terminée par `down.sh` avant T-30, G1 ne s'est pas déclenché |
+| AC3 | **Non joué** (`up.sh --prolonger`) |
+| AC4 | Après `down.sh` : planifications supprimées, inventaire strict vide |
+| AC5 | Ligne `2026-12-09;125;0.79` ajoutée par `down.sh` ; cumul ≈ 1,12 $ sur 50 $ |
+| AC7 | Tâche `Collector-rappel-fin-lab` créée sans élévation, prête, échéance 45 min avant la fin du lab ; boîte de dialogue non constatée (tâche annulée par `down.sh` avant l'échéance) |
+| AC8 | `couts.csv` sans compte, adresse ni session (relecture à confirmer par Martin, contrôle manuel tracé) |
+
+`down.sh` : 14 min (cible 20), destroy statut 0.
+
+Reste : AC2 (session courte sans `down`, déclenchement réel de G1 puis inventaire strict), AC3 (`--prolonger` après un nouveau « Start Lab »).

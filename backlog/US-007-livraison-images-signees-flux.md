@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E1 Chaîne de livraison |
-| Statut | En cours |
+| Statut | En cours : AC3, AC4 (chemin passant) et AC9 prouvés sur EKS le 2026-12-09 ; AC5 à jouer |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 2, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme (ordre de coupe S1 n° 1 : repli sur le déploiement depuis le poste, signature conservée) |
 | Estimation | 5 points |
@@ -83,3 +83,17 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Rapport de revue de code | |
 | Validation Martin | AAAA-MM-JJ |
 | Livraison (PR / merge) | |
+
+### Session AWS 2 du 2026-12-09
+
+Preuve : [flux-eks-2026-12-09.txt](../docs/mesures/US-007/flux-eks-2026-12-09.txt).
+
+| AC | Résultat sur EKS |
+|---|---|
+| AC3 | Flux (source-controller, helm-controller) installé par `up.sh` ; sources `collector` et `env-demo` prêtes, `HelmRelease` `application` et `canal` réconciliées (`Helm upgrade succeeded`) |
+| AC4 | Signatures cosign vérifiées par `up-flux.sh` avant déploiement pour les 6 images (Place de marché, Contrôle, Interactions, Transactions, front, Keycloak), épinglées par empreinte. Refus d'une empreinte non signée non provoqué sur EKS |
+| AC9 | Compte `deployeur` : création de Deployment permise dans `collector`, `place-de-marche` et `controle`, refusée dans `kube-system` et `default` ; Secrets lisibles dans `collector` seul parmi ces namespaces ; aucun `ClusterRole` ; aucune liaison de cluster pour `collector` |
+
+Correctifs trouvés pendant la session : valeurs de la release sans saut de ligne final ([PR #71](https://github.com/QVL-Collector/collector/pull/71)), `spec.ignore` qui écartait `deploy/demo/empreintes.yaml` ([PR #74](https://github.com/QVL-Collector/collector/pull/74)). Contrôle après déploiement : `helm-controller` v1.7.2 et `source-controller` v1.10.2 rouges à l'analyse Trivy (CVE-2026-136270, CVE-2026-140044, voir [US-004](US-004-environnement-aws-https.md)).
+
+Reste : AC5 (retour arrière sur une version en échec), cas négatif d'AC4 sur EKS.

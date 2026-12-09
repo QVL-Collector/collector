@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E2 Plateforme AWS |
-| Statut | En cours (AC1 à AC4, AC6, AC7 prouvés sur k3d ; AC5 et rejeu EKS en session AWS 2) |
+| Statut | En cours : AC1 à AC7 prouvés sur EKS le 2026-12-09 (163 ok, 0 ko) ; reste la validation de Martin |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 2, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 5 points |
@@ -81,6 +81,22 @@ Livré sur la branche, prouvé sur un cluster k3d dédié (k3s 1.35.5, politique
 
 Session AWS 2, après `up.sh` : `bash tools/controle-cloisonnement.sh --contexte <contexte EKS> --base "$(terraform -chdir=infra/ephemere output -raw adresse_rds)"`, puis consigner la sortie dans `docs/mesures/US-006/`.
 
+### Session AWS 2 du 2026-12-09
+
+`tools/controle-cloisonnement.sh` sur EKS avec RDS : **163 ok, 0 ko, 1 non applicable** ([cloisonnement-eks-2026-12-09.txt](../docs/mesures/US-006/cloisonnement-eks-2026-12-09.txt)).
+
+| AC | Résultat sur EKS |
+|---|---|
+| AC1 | Refus par défaut en entrée et en sortie dans les 7 namespaces, politiques des charts présentes ; ALB vers NodePorts : HTTPS 200 et X17 du contrôle après déploiement |
+| AC2 | 35 contrôles verts (privilégié, `hostNetwork`, `hostPath` refusés ; pod conforme admis) |
+| AC3 | 20 contrôles verts avec les NodePorts réécrits depuis Terraform |
+| AC4 | 42 contrôles verts, KEDA réel installé |
+| AC5 | Jeton IMDSv2 refusé au Contrôle, à la Place de marché sans étiquette et à `default` ; IMDSv1 en 401 ; jeton puis identifiants obtenus par la seule Place de marché étiquetée ; aucune sortie vers l'IMDS hors exception dans chaque namespace. Fluent Bit et Cluster Autoscaler (ligne « non applicable » du script, écrite avant leur installation) : accès prouvé par leur fonctionnement, journaux dans CloudWatch ([observabilité](../docs/mesures/US-014-015/observabilite-aws-2026-12-09.txt), `MO1-imds`) et nœud ajouté ([autoscaler](../docs/mesures/charge/2026-12-09T1646Z-aws-autoscaler/evenements.md)) |
+| AC6 | 33 contrôles verts, base RDS comprise (Contrôle refusé, X19) |
+| AC7 | 11 contrôles verts : aucun Secret lisible hors namespace, aucun jeton monté |
+
+Reste : retirer la ligne « non applicable » du script (Fluent Bit et Cluster Autoscaler désormais installés) et brancher le contrôle dans `up.sh` (décision du 2026-12-07).
+
 ### Décisions et risque accepté (Martin, 2026-12-07)
 
 - Risque résiduel accepté par Martin pour le POC : sur EKS, les namespaces sans politique réseau (`kube-system`, puis `keda` et la collecte des journaux) partagent le groupe de sécurité des nœuds, que RDS accepte : ils joignent la base au niveau réseau. Fermeture possible plus tard par groupes de sécurité par pod (V1).
@@ -104,7 +120,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 
 | Étape | Lien / date |
 |---|---|
-| Rapport de test | [US-006-rapport-tests.md](../docs/rapports/tests/US-006-rapport-tests.md) (k3d, 2026-12-07) |
+| Rapport de test | [US-006-rapport-tests.md](../docs/rapports/tests/US-006-rapport-tests.md) (k3d, 2026-12-07 ; EKS, 2026-12-09) |
 | Rapport de revue de code | [US-006-revue-code.md](../docs/rapports/revues/US-006-revue-code.md) (2026-12-07, retours traités) |
 | Validation Martin | AAAA-MM-JJ |
 | Livraison (PR / merge) | |

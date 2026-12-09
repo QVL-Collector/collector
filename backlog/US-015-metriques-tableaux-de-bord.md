@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | En cours |
+| Statut | En cours : AC1, AC2, AC4, AC5 et AC3 (`.ecartes`) prouvés sur AWS le 2026-12-09 ; alerte d'outbox à prouver sur EKS |
 | Sprint | 2 (J5), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 3 points |
@@ -42,6 +42,16 @@ Au 2026-12-07. Back : PR #57 ouverte (métriques sur `:9091`). DevOps : branche 
 | AC3 | `.ecartes` : alerte dans Grafana en 37 s ; outbox : 1 min 45 (promtool) | `--ecartes` sur EKS |
 | AC4 | `tools/export-mesures.sh` : 12 CSV | Export après un vrai tir (D13) |
 | AC5 | `ClusterIP`, `admin/prom-operator`, anonyme et inscription refusés, mot de passe tiré à chaque `up` | Inventaire de l'ALB (`controle-apres-deploiement.sh`) |
+
+Session AWS 2 du 2026-12-09 ([observabilite-aws-2026-12-09.txt](../docs/mesures/US-014-015/observabilite-aws-2026-12-09.txt), [alerte-ecartes-aws-2026-12-09.txt](../docs/mesures/US-014-015/alerte-ecartes-aws-2026-12-09.txt)) :
+
+| AC | Résultat sur AWS |
+|---|---|
+| AC1 | Port 9091 des 4 services et 15692 du broker relevés, 8 familles de séries présentes |
+| AC2 | 3 tableaux versionnés chargés, Grafana interroge Prometheus |
+| AC3 | `.ecartes` : `CanalMessageEcarte` active dans Grafana en 23 s (< 120 s), message de sonde retiré ensuite ; alerte d'outbox non provoquée sur EKS (promtool sur k3d) |
+| AC4 | 12 CSV exportés après le tir : [`charge/2026-12-09T1632Z-aws/prometheus/`](../docs/mesures/charge/2026-12-09T1632Z-aws/prometheus/) |
+| AC5 | Services `ClusterIP`, aucun Ingress ; `admin/prom-operator`, anonyme et inscription refusés (401) ; règles de l'ALB limitées à la liste blanche ([contrôle après déploiement](../docs/mesures/US-004/controle-20261209T1507Z.txt)) |
 
 ## Sécurité
 

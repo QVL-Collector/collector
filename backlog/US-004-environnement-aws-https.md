@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E2 Plateforme AWS |
-| Statut | En cours |
+| Statut | En cours : AC1, AC3 à AC8, AC10, AC11 verts ; AC2 à remesurer, AC9 rouge (4 images tierces, exceptions en attente) au 2026-12-09 |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 2, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme — **première US d'infrastructure** : X17 et X20 y sont des AC bloquants (D14) |
 | Estimation | 8 points |
@@ -164,3 +164,22 @@ Reste à faire en session AWS :
 | AC11 | Contrôle rejoué par `up.sh` |
 
 Reste : AC2 et AC4 (seconde mesure), AC9 avec l'image de la CI.
+
+### Session AWS 2 du 2026-12-09 (session `20261209T1507Z`)
+
+Preuves : [controle-20261209T1507Z.txt](../docs/mesures/US-004/controle-20261209T1507Z.txt), [tls-20261209T1507Z.txt](../docs/mesures/US-004/tls-20261209T1507Z.txt), [status-2026-12-09.txt](../docs/mesures/US-004/status-2026-12-09.txt), [sessions.csv](../docs/mesures/sessions.csv), [couts.csv](../docs/mesures/couts.csv).
+
+| AC | Résultat |
+|---|---|
+| AC2 | HTTPS 200 atteint, **mesure non retenue** : `up.sh` relancé après des correctifs de déploiement (valeurs de la release Flux sans saut de ligne final, `spec.ignore` de Flux qui écartait `env/demo`, `PHOTOS_BUCKET` non transmis, origine des photos dans la CSP, jeton admin de `jetons-vendeurs.sh` expiré, amorçage sans photo refusé par les règles v4 ; [PR #71](https://github.com/QVL-Collector/collector/pull/71), [PR #74](https://github.com/QVL-Collector/collector/pull/74)). Premier passage : `apply` 951 s, nœuds prêts 1 078 s, observabilité 1 187 s. **À remesurer au prochain `up`** |
+| AC4 | `down.sh` : 14 min (cible 20), destroy statut 0, inventaire strict vide, planifications supprimées. Seconde mesure faite (2 sur 2) |
+| AC5 | `status.sh` : session, temps restant, coût (0,47 $ à 74 min), couche persistante, ressources, nœuds, pods |
+| AC7 | Redirection 301, TLS 1.0/1.1 refusés, 1.2 accepté, certificat valide, HSTS, y compris sur la 404 fixe |
+| AC8 | X17 vert (adresses publiques, balayages, hors plage, un seul load balancer, aucun Service `LoadBalancer`, NodePorts de la liste Terraform) ; XE4 : 32 chemins interdits refusés |
+| AC9 | **Rouge** sur la seule analyse d'images tierces : `fluent-bit` 5.2.1, `helm-controller` v1.7.2, `source-controller` v1.10.2, `rabbitmq` 4.3.7, par CVE-2026-136270 (glibc) et CVE-2026-140044 (busybox), publiées après la préparation. Images de l'application (dont le front de la CI) sans constat ; aucune occurrence de secret ; montages conformes ; AMI recommandée. RabbitMQ monté en 4.3.8 ([PR #72](https://github.com/QVL-Collector/collector/pull/72)). **Exceptions pour les deux CVE en attente de la validation de Martin**, non ajoutées à `.trivyignore` |
+| AC10 | Ouverture non demandée : ALB resté restreint au poste (`ALB ouvert à Internet false`) sur verdict rouge |
+| AC11 | Contrôle rejoué par `up.sh` |
+
+Session : 125 min allumée, ≈ 0,79 $ ; cumul du projet ≈ 1,12 $.
+
+Reste : AC2 (mesure propre au prochain `up`), AC9 (décision sur les deux CVE, puis contrôle vert).
