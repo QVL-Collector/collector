@@ -5,7 +5,8 @@
 #   fs      dépendances d'un verrou (web/) ; bloque une vulnérabilité critique ou élevée corrigeable
 #   config  configuration en code (infra/, Dockerfile, manifests, charts) ; bloque une mauvaise configuration critique ou élevée
 #   image   image construite ; bloque une vulnérabilité critique ou élevée corrigeable et tout secret embarqué
-# Exceptions : .trivyignore (validé par tools/ci/verifier-exceptions.sh).
+# Exceptions : .trivyignore (validé par tools/ci/verifier-exceptions.sh), restreint à la cible par tools/ci/exceptions-cible.sh :
+#   une image ne reçoit que les blocs dont le champ « images » cite son dépôt ; config et fs, que les blocs sans ce champ.
 # Journal public : seuls des compteurs sont affichés (MQ5) ; le détail part dans l'onglet sécurité (SARIF).
 
 set -euo pipefail
@@ -29,8 +30,15 @@ esac
 
 TRIVY=(docker compose -f tools/ci/outils.yml run --rm -T trivy)
 JSON="rapports/trivy-$NOM.json"
+EXCEPTIONS="rapports/trivyignore-$NOM"
 
-"${TRIVY[@]}" "${ARGS[@]}" --quiet --format json --output "/$JSON" "$CIBLE"
+if [[ "$MODE" == image ]]; then
+  bash tools/ci/exceptions-cible.sh .trivyignore "$CIBLE" > "$EXCEPTIONS"
+else
+  bash tools/ci/exceptions-cible.sh .trivyignore > "$EXCEPTIONS"
+fi
+
+"${TRIVY[@]}" "${ARGS[@]}" --quiet --ignorefile "/$EXCEPTIONS" --format json --output "/$JSON" "$CIBLE"
 "${TRIVY[@]}" convert --quiet --format sarif --output "/rapports/trivy-$NOM.sarif" "/$JSON"
 
 jq --arg outil "trivy-$NOM" '
@@ -52,7 +60,7 @@ jq --arg outil "trivy-$NOM" '
 
 cat "rapports/i6-trivy-$NOM.json"
 BLOQUANTS="$(jq '.bloquants' < "rapports/i6-trivy-$NOM.json")"
-rm -f "$JSON"
+rm -f "$JSON" "$EXCEPTIONS"
 
 if (( BLOQUANTS > 0 )); then
   echo "::error::Trivy ($MODE, $NOM) : $BLOQUANTS constat(s) bloquant(s) ; détail dans l'onglet sécurité du dépôt"
