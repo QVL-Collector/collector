@@ -63,6 +63,7 @@ SESSION_K8S="$DOSSIER_SESSION/k8s-$CONTEXTE"
 COMMIT_ENV=""
 COMMIT_SOURCE=""
 VALEURS_PORTS=()
+VALEURS_AWS=()
 
 kc() { kubectl --context "$CONTEXTE" --request-timeout=30s "$@"; }
 hm() { helm --kube-context "$CONTEXTE" "$@"; }
@@ -152,6 +153,8 @@ lire_ports() {
     echec "NodePorts illisibles dans les sorties Terraform (application_active ?)"
   fi
   journal "NodePorts lus dans Terraform : ${VALEURS_PORTS[*]}"
+  VALEURS_AWS=("placeDeMarche.photos.bucket=collector-photos-$(aws sts get-caller-identity --query Account --output text | tr -d '\r\n' | sha256sum | cut -c1-10)")
+  journal "bucket des photos : ${VALEURS_AWS[0]#*=}"
 }
 
 poser_nodeports_autorises() {
@@ -396,7 +399,11 @@ poser_secrets() {
 
 releases_rendues() {
   local ports
-  ports="$(printf '%s\n' "${VALEURS_PORTS[@]}" | awk -F'[.=]' '{ printf "    %s:\n      nodePort: %s\n", $1, $3 }')"
+  ports="$(printf '%s\n' "${VALEURS_PORTS[@]}" "${VALEURS_AWS[@]}" | sed '/^$/d' | sort | awk -F= '{
+    n = split($1, k, ".")
+    for (i = 1; i < n; i++) if (k[i] != prec[i]) { for (j = i; j <= 9; j++) prec[j] = ""; printf "%*s%s:\n", 2 + 2 * i, "", k[i]; prec[i] = k[i] }
+    printf "%*s%s: %s\n", 2 + 2 * n, "", k[n], $2
+  }')"
   sed "s|infra/application/valeurs-aws.yaml|infra/application/valeurs-$CIBLE.yaml|" "$DOSSIER_FLUX/releases.yaml" |
     awk -v ports="$ports" '{ print } /^  releaseName: application$/ && ports != "" { printf "  values:\n%s\n", ports }'
 }
@@ -428,7 +435,7 @@ installer_sans_flux() {
   hm upgrade --install canal "$(chemin_natif "$DEPOT/infra/canal")" -n canal --wait --timeout 6m >/dev/null
   [ "$IMAGES_LOCALES" -eq 0 ] ||
     options+=(--set "registreAttendu=$(printf '%s\n' "$IMAGES_EMPREINTES" | head -n 1 | cut -d/ -f1)/")
-  for valeur in "${VALEURS_PORTS[@]}"; do options+=(--set "$valeur"); done
+  for valeur in "${VALEURS_PORTS[@]}" "${VALEURS_AWS[@]}"; do [ -z "$valeur" ] || options+=(--set "$valeur"); done
   hm upgrade --install application "$(chemin_natif "$CHART")" -n collector \
     -f "$(chemin_natif "$VALEURS")" -f "$(chemin_natif "$EMPREINTES")" "${options[@]}" \
     --wait --timeout 15m >/dev/null || echec "installation du chart en échec"
