@@ -86,6 +86,10 @@ func demarrerKeycloakDuRealm(t *testing.T) *fournisseurKeycloak {
 	if err != nil {
 		t.Fatalf("chemin des mots de passe interdits : %v", err)
 	}
+	configuration, err := filepath.Abs(filepath.Join("..", "..", "..", "..", "infra", "identite", "keycloak.conf"))
+	if err != nil {
+		t.Fatalf("chemin de la configuration de Keycloak : %v", err)
+	}
 	kc := &fournisseurKeycloak{ctx: ctx, secretDAmorce: texteAleatoire(), secretTransactions: texteAleatoire()}
 	conteneur, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
 		ContainerRequest: testcontainers.ContainerRequest{
@@ -97,11 +101,11 @@ func demarrerKeycloakDuRealm(t *testing.T) *fournisseurKeycloak {
 				"KC_BOOTSTRAP_ADMIN_PASSWORD": kc.secretDAmorce,
 				variableSecretService:         kc.secretTransactions,
 				variableOrigineDev:            origineDuFront,
-				"KC_SPI_PASSWORD_POLICY__PASSWORD_BLACKLIST__FALSE_POSITIVE_PROBABILITY": "0.000000001",
 			},
 			Files: []testcontainers.ContainerFile{
 				{HostFilePath: realm, ContainerFilePath: "/opt/keycloak/data/import/realm-collector.json", FileMode: 0o644},
 				{HostFilePath: interdits, ContainerFilePath: "/opt/keycloak/data/password-blacklists/" + fichierDesInterdits, FileMode: 0o644},
+				{HostFilePath: configuration, ContainerFilePath: "/opt/keycloak/conf/keycloak.conf", FileMode: 0o644},
 			},
 			WaitingFor: wait.ForHTTP("/realms/" + realmCollector + "/.well-known/openid-configuration").WithPort(portDeKeycloak).WithStartupTimeout(4 * time.Minute),
 		},
