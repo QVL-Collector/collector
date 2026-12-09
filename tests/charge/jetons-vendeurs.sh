@@ -142,6 +142,7 @@ mkdir -p "$(dirname "$SORTIE")"
 : >"$TRAVAIL/jetons.jsonl"
 for i in $(seq 1 "$NOMBRE"); do
   nom="$PREFIXE$SERIE-$i"
+  jeton_admin
   mdp="$(openssl rand -hex 16)"
   creer_vendeur "$nom" "$mdp"
   jeton_vendeur "$nom" "$mdp" >>"$TRAVAIL/jetons.jsonl"
