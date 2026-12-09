@@ -3,6 +3,7 @@
 #
 # Chaque entrée est précédée, sans ligne vide, de ses champs en commentaire :
 #   # composant: <module, image ou fichier>
+#   # images: <dépôt> [<dépôt> ...]   (facultatif : portée d'une exception d'image, appliquée par tools/ci/exceptions-cible.sh)
 #   # justification: <non atteignable, pas de correctif, faux positif démontré>
 #   # mesure: <mesure compensatoire>
 #   # validation: <Sécurité AAAA-MM-JJ, Martin AAAA-MM-JJ>
@@ -55,6 +56,9 @@ if [[ -f "$FICHIER" ]]; then
     for c in "${CHAMPS[@]}"; do
       [[ -n "${BLOC[$c]:-}" ]] || erreur "$N" "exception $ID : champ « $c » manquant"
     done
+    if [[ -v BLOC[images] && -z "${BLOC[images]//[[:space:]]/}" ]]; then
+      erreur "$N" "exception $ID : champ « images » vide"
+    fi
     if [[ ! "$LIGNE" =~ exp:([0-9]{4}-[0-9]{2}-[0-9]{2}) ]]; then
       erreur "$N" "exception $ID : échéance exp:AAAA-MM-JJ manquante"
       continue
