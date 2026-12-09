@@ -8,6 +8,7 @@ const base = (__ENV.BASE || 'https://collector.qvl-project.com').replace(/\/$/, 
 const vendeurs = new SharedArray('vendeurs', () => JSON.parse(open(__ENV.JETONS)));
 const amorcage = Boolean(__ENV.AMORCAGE);
 const scenario = amorcage ? 'amorcage' : 'vague';
+const photo = amorcage ? open(__ENV.PHOTO || './photo.jpg', 'b') : null;
 
 const scenarios = amorcage
   ? {
@@ -62,9 +63,22 @@ export default function () {
   if (!check(brouillon, { 'brouillon 201': (r) => r.status === 201 })) {
     return;
   }
+  const article = `${base}/marche/v1/vendeur/articles/${brouillon.json('id')}`;
+  let revision = brouillon.json('revision');
+  if (photo) {
+    const depot = http.post(`${article}/photos`, photo, {
+      timeout: '10s',
+      tags: { name: 'photo' },
+      headers: { Authorization: `Bearer ${vendeur.jeton}`, 'Content-Type': 'image/jpeg' },
+    });
+    if (!check(depot, { 'photo 201': (r) => r.status === 201 })) {
+      return;
+    }
+    revision = http.get(article, entetes(vendeur.jeton, 'relecture')).json('revision') ?? revision;
+  }
   const soumission = http.post(
-    `${base}/marche/v1/vendeur/articles/${brouillon.json('id')}/soumission`,
-    JSON.stringify({ revision: brouillon.json('revision') }),
+    `${article}/soumission`,
+    JSON.stringify({ revision }),
     entetes(vendeur.jeton, 'soumission'),
   );
   check(soumission, { 'soumission 202': (r) => r.status === 202 });
