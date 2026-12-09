@@ -38,6 +38,10 @@ identite:
 
 placeDeMarche:
   repliques: 2
+  photos:
+    bucket: ""
+    region: us-east-1
+    adresseS3: ""
   nodePort: 30082
   ressources:
     requests: { cpu: 100m, memory: 64Mi }

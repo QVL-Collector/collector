@@ -41,6 +41,12 @@ spec:
             - { name: RESERVATION_DUREE_MAX, value: {{ $v.reservation.dureeMax | quote }} }
             - { name: RESERVATION_CLIENT_AUTORISE, value: transactions }
             - { name: CANAL_EMETTEUR_ATTENDU, value: controle }
+            - { name: PHOTOS_BUCKET, value: {{ $v.photos.bucket | quote }} }
+            - { name: PHOTOS_REGION, value: {{ $v.photos.region | quote }} }
+            {{- with $v.photos.adresseS3 }}
+            - { name: PHOTOS_S3_ADRESSE, value: {{ . | quote }} }
+            - { name: PHOTOS_S3_STYLE_CHEMIN, value: "true" }
+            {{- end }}
             {{- with $v.limiteDebit.tirAdresse }}
             - { name: LIMITE_DEBIT_TIR_ADRESSE, value: {{ . | quote }} }
             {{- end }}
