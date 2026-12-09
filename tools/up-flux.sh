@@ -398,7 +398,7 @@ releases_rendues() {
   local ports
   ports="$(printf '%s\n' "${VALEURS_PORTS[@]}" | awk -F'[.=]' '{ printf "    %s:\n      nodePort: %s\n", $1, $3 }')"
   sed "s|infra/application/valeurs-aws.yaml|infra/application/valeurs-$CIBLE.yaml|" "$DOSSIER_FLUX/releases.yaml" |
-    awk -v ports="$ports" '{ print } /^  releaseName: application$/ && ports != "" { printf "  values:\n%s", ports }'
+    awk -v ports="$ports" '{ print } /^  releaseName: application$/ && ports != "" { printf "  values:\n%s\n", ports }'
 }
 
 installer_flux() {
