@@ -132,8 +132,8 @@ grafana:
   testFramework:
     enabled: false
   image:
-    tag: 13.3.2-distroless-slim
-    sha: 1725b68be6b62d7e81c8bee7829b26775b74126647c3d1b19029add4050cb8c5
+    tag: 13.4.0-distroless-slim
+    sha: 0f5bd28fe40d19592a66e501317e5b542e8d73a93edb69f78e84127ffd991fcc
   rbac:
     create: false
   serviceAccount:

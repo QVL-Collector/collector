@@ -55,14 +55,6 @@ CVE-2026-107494 exp:2026-12-23
 CVE-2026-124709 exp:2026-12-23
 CVE-2026-124851 exp:2026-12-23
 
-# composant: infra/observabilite/tiers/supervision.yaml (image Grafana 13.3.2-distroless-slim, bibliothèque github.com/openfga/openfga v1.18.3 embarquée dans usr/share/grafana/bin/grafana)
-# images: grafana/grafana
-# justification: pas de correctif publié pour le composant ; 13.3.2 est la dernière version de Grafana et aucune ne livre openfga 1.23.0
-# mesure: Grafana joignable par port-forward seulement (Service ClusterIP, aucun Ingress), anonyme, inscription et greffons coupés, mot de passe tiré à chaque up, aucun droit Kubernetes ni jeton de compte de service monté, image remontée dès qu'une version corrigée sort
-# validation: Martin, 2026-12-07 ; revue Sécurité à l'audit J6
-# creee: 2026-12-07
-CVE-2026-137181 exp:2026-12-23
-
 # composant: infra/observabilite/tiers/supervision.yaml (image kube-state-metrics v2.20.0, stdlib Go 1.26.6, golang.org/x/net v0.57.0, golang.org/x/text v0.40.0, golang.org/x/crypto v0.54.0, google.golang.org/grpc v1.79.3)
 # images: registry.k8s.io/kube-state-metrics/kube-state-metrics
 # justification: pas de correctif publié pour le composant ; v2.20.0 est la dernière version de kube-state-metrics et n'est pas reconstruite sur les bibliothèques corrigées
