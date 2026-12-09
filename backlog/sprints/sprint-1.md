@@ -124,7 +124,7 @@ I2 et I3 sont mesurés à partir du sprint 2 (premier tir de charge).
 
 ## Clôture
 
-- [ ] Audits : [architecture](../../docs/audits/sprint-1-architecture.md), [sécurité](../../docs/audits/sprint-1-securite.md) — non faits ; regroupés en J6 (décision de pilotage)
+- [x] Audits : regroupés en J6 (décision de pilotage) : [architecture](../../docs/audits/audit-architecture-2026-12-09.md), [sécurité](../../docs/audits/audit-securite-2026-12-09.md)
 - [ ] Documentation touchée à jour (README « Démarrer / arrêter », `docs/exploitation.md`) — README mis à jour avec US-004 ; `docs/exploitation.md` inexistant
 - [ ] US livrées mergées sur `main`, branches mergées supprimées — US livrées mergées ; branches locales `feat/US-013-soumission-controle-completude` et `docs/statuts-us-livrees` encore présentes
 - [x] Infrastructure éteinte, aucune ressource restante — aucune ressource du POC allumée pendant le sprint

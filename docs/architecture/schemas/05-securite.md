@@ -1,7 +1,7 @@
 # Schéma 05 — Sécurité intégrée : frontières de confiance et contrôles
 
 Document parent : [architecture-technique.md](../architecture-technique.md) § 9.5. Frontières FC1 à FC11 : [exigences-securite.md](../../securite/exigences-securite.md) § 3 et architecture § 2.3. Mesures : MS (D03), MC (D05), MA (D06), MD (D07), ME (D08), MO (D09), MP (D10), MI (D11).
-Statut : D03, D05, D06 et D08 sont **Candidate** ; les critères de sécurité bloquants du bac à sable (X16, X12/X19, XC2, XC7, XC9, XE4/ME8) conditionnent leur adoption ([D14](../../decisions/D14-experimentations.md)).
+Statut : D03, D05, D06 et D08 sont **Confirmées** par le bac à sable (XP01 à XP03, verdicts du 2026-11-20, [D14](../../decisions/D14-experimentations.md)), qui a évalué les critères de sécurité bloquants (X16, X12/X19, XC2, XC7, XC9, XE4/ME8).
 
 ```mermaid
 flowchart TB

@@ -112,7 +112,7 @@ Relevé détaillé : [indicateurs-sprint-2.md](../../docs/mesures/indicateurs-sp
 
 ## Clôture
 
-- [ ] Audits : [architecture](../../docs/audits/sprint-2-architecture.md), [sécurité](../../docs/audits/sprint-2-securite.md) — non faits ; regroupés en J6 (décision de pilotage)
+- [x] Audits : regroupés en J6 (décision de pilotage) : [architecture](../../docs/audits/audit-architecture-2026-12-09.md), [sécurité](../../docs/audits/audit-securite-2026-12-09.md)
 - [ ] Documentation touchée à jour — D05 précisée ; `docs/exploitation.md` inexistant
 - [ ] US livrées mergées sur `main`, branches mergées supprimées — US livrées mergées ; branches distantes `feat/US-019-*`, `feat/US-021-*`, `feat/US-022-*`, `feat/US-023-*`, `feat/US-024-*` et branche locale `feat/US-018-filtrage-coordonnees` encore présentes
 - [x] Infrastructure éteinte, aucune ressource restante — aucune ressource du POC allumée pendant le sprint (extinction de la session EKS 1 de XP01 suivie dans [XP01](../../docs/experimentations/XP01-orchestrateur.md), critère G3)

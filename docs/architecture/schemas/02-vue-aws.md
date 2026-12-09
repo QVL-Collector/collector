@@ -1,7 +1,7 @@
 # Schéma 02 — Vue technique AWS du POC
 
 Document parent : [architecture-technique.md](../architecture-technique.md) § 9.2. Décisions : [D03](../../decisions/D03-hebergement-orchestration.md), [D07](../../decisions/D07-donnees.md), [D08](../../decisions/D08-exposition-tls-domaine.md), [D09](../../decisions/D09-observabilite.md), [D11](../../decisions/D11-iac-allumage-cout.md).
-Statut : EKS (D03) et l'exposition Route 53 / ACM / ALB (D08) sont **Candidate**, sous réserve du bac à sable (XP01, XP03 de [D14](../../decisions/D14-experimentations.md)). Repli de D03 : ECS sur Fargate.
+Statut : EKS (D03) et l'exposition Route 53 / ACM / ALB (D08) sont **Confirmées** par le bac à sable (XP01, XP03 de [D14](../../decisions/D14-experimentations.md), verdicts du 2026-11-20). Repli de D03, non activé : ECS sur Fargate. Capacité alignée le 2026-12-09 sur `infra/application/values.yaml` et `infra/ephemere/variables.tf`.
 
 ```mermaid
 flowchart TB
@@ -28,12 +28,12 @@ flowchart TB
         ALB["ALB HTTPS, créé par Terraform<br/>TLS 1.2+, règles en liste blanche"]
         NAT["Passerelle NAT unique"]
       end
-      subgraph PRIV["Sous-réseaux privés : node group géré t3.medium, 2 à 4 nœuds"]
+      subgraph PRIV["Sous-réseaux privés : node group géré t3.medium, 3 à 4 nœuds"]
         subgraph APPNS["Namespaces applicatifs, un par service"]
-          FRONT["Front nginx-unprivileged"]
+          FRONT["Front nginx-unprivileged<br/>HPA 2 à 6"]
           PDM["Place de marché<br/>HPA 2 à 6"]
           TRX["Transactions, 1"]
-          ITR["Interactions, 1"]
+          ITR["Interactions<br/>KEDA 1 à 2"]
           CTL["Contrôle<br/>KEDA 1 à 3"]
         end
         subgraph SOCLE["Socle dans le cluster, une instance chacun"]

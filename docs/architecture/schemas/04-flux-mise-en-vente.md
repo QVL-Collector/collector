@@ -1,7 +1,7 @@
 # Schéma 04 — Flux de mise en vente : soumission, contrôle, décision, diffusion
 
 Document parent : [architecture-technique.md](../architecture-technique.md) § 4.1. Décisions : [D01](../../decisions/D01-fonctionnalite-poc.md), [D02](../../decisions/D02-decoupage-applicatif.md), [D05](../../decisions/D05-communication-interservice.md), [D06](../../decisions/D06-authentification-autorisation.md), [D07](../../decisions/D07-donnees.md).
-Le passage par l'ALB n'est pas représenté. Les messages passent par RabbitMQ (statut **Candidate**, XP02).
+Le passage par l'ALB n'est pas représenté. Les messages passent par RabbitMQ (statut **Confirmée**, XP02 du 2026-11-20).
 
 ```mermaid
 sequenceDiagram
