@@ -312,6 +312,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+      security-events: write # publication des rapports SARIF dans l'onglet sécurité
     defaults:
       run:
         working-directory: web
@@ -342,12 +343,38 @@ jobs:
           path: web/coverage/coverage-summary.json
           retention-days: 90
           if-no-files-found: ignore
-      - name: Construire l'image du front sans la pousser, Trivy image
+      - name: Construire l'image du front sans la pousser
+        id: image
         if: github.event_name != 'push'
         working-directory: .
         run: |
           docker build --file web/Dockerfile --tag collector/web:ci web
-          bash tools/ci/trivy.sh image collector/web:ci web-image
+          echo "construite=true" >> "$GITHUB_OUTPUT"
+      - name: Restaurer la base Trivy
+        if: steps.image.outputs.construite == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/trivy
+          key: trivy-web-image-${{ github.run_id }}
+          restore-keys: trivy-
+      - name: Trivy image (critique ou élevée corrigeable, secrets embarqués)
+        if: steps.image.outputs.construite == 'true'
+        working-directory: .
+        run: bash tools/ci/trivy.sh image collector/web:ci web-image
+      - name: Publier le rapport SARIF (Trivy image)
+        if: always() && env.SARIF_PUBLIABLE == 'true' && hashFiles('rapports/trivy-web-image.sarif') != ''
+        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+        with:
+          sarif_file: rapports/trivy-web-image.sarif
+          category: trivy-image-web
+      - name: Conserver les compteurs I6
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: i6-web
+          path: rapports/i6-*.json
+          retention-days: 90
+          if-no-files-found: ignore
 
   e2e:
     name: Front (parcours et accessibilité, Playwright)
@@ -390,7 +417,7 @@ jobs:
 
   securite:
     name: Compteurs de sécurité (I6)
-    needs: [secrets, sast, config, go]
+    needs: [secrets, sast, config, go, web]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
