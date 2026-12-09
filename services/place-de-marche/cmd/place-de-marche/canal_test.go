@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	imageRabbitMQ         = "rabbitmq:4.3.7-management@sha256:79fb281ef7e0a15e3c5e0e12e66e944cebbf14a129493ef464369abd2c48d01a"
+	imageRabbitMQ         = "rabbitmq:4.3.8-management@sha256:188a8aa3939d71770319697fc2cdd47f1e5e8f1ad450c7cab802c498ccd01afc"
 	vhostDuCanal          = "collector"
 	identiteMarche        = "marche"
 	identiteAdmin         = "admin-canal"
