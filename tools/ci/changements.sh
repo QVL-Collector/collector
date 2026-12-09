@@ -54,7 +54,8 @@ TOUT=false
 FICHIERS=()
 if [[ "$EVENEMENT" == "pull_request" ]]; then
   : "${BASE:?BASE requis en pull_request}" "${TETE:?TETE requis en pull_request}"
-  mapfile -t FICHIERS < <(git diff --name-only "$BASE...$TETE")
+  DIFF="$(git diff --name-only "$BASE...$TETE")"
+  [[ -z "$DIFF" ]] || mapfile -t FICHIERS <<< "$DIFF"
 else
   TOUT=true
 fi
