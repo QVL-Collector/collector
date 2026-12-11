@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E3 Mise en vente contrôlée |
-| Statut | En cours : code livré ([PR #59](https://github.com/QVL-Collector/collector/pull/59)) ; AC8 en partie prouvé sur AWS le 2026-12-09 (bucket), CSP et journaux à rejouer |
+| Statut | Livrée : AC1 à AC7 et AC9 prouvés en test ([rapport](../docs/rapports/tests/US-020-rapport-tests.md)) ; AC8 prouvé sur AWS (bucket le 2026-12-09, CSP et journaux le 2026-12-11) |
 | Sprint | 2 (J5), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme (ordre de coupe S2 n° 4 : une seule photo par article) |
 | Estimation | 5 points |
@@ -78,10 +78,10 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 
 | Étape | Lien / date |
 |---|---|
-| Rapport de test | |
-| Rapport de revue de code | |
+| Rapport de test | [US-020-rapport-tests.md](../docs/rapports/tests/US-020-rapport-tests.md) |
+| Rapport de revue de code | [US-020-revue-code.md](../docs/rapports/revues/US-020-revue-code.md) |
 | Validation Martin | AAAA-MM-JJ |
-| Livraison (PR / merge) | |
+| Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/59 |
 
 À la livraison ([PR #59](https://github.com/QVL-Collector/collector/pull/59)) : rejouer AC2 d'[US-023](US-023-catalogue-filtre-fiche.md) (photos sur la fiche), couvert par cette US (décision du 2026-12-07).
 
@@ -96,3 +96,14 @@ Preuve : [inventaire-bucket-2026-12-09.txt](../docs/mesures/US-020/inventaire-bu
 | AC8 — journaux | **Non prouvé** : la recherche de `X-Amz-Signature` dans `/collector/app` a échoué (`InvalidParameterException`, nom de groupe mal transmis par la commande). Seul indice : valeurs piégées `X-Amz-Signature` et `X-Amz-Credential` absentes de CloudWatch (US-014 AC5). À rejouer |
 
 Déploiement : `PHOTOS_BUCKET` n'était pas transmis par le chart (Place de marché en `CrashLoopBackOff`), corrigé par [PR #74](https://github.com/QVL-Collector/collector/pull/74) ; articles d'amorçage du tir désormais avec photo (règles v4, AC2).
+
+### Session AWS 3 du 2026-12-11
+
+Preuves : [journaux-presignees-2026-12-11.txt](../docs/mesures/US-020/journaux-presignees-2026-12-11.txt), Playwright sur le site déployé [playwright-20261211T135229Z](../docs/mesures/US-020/playwright-20261211T135229Z/liste.txt) ([rapport HTML](../docs/mesures/US-020/playwright-20261211T135229Z/rapport-html/index.html)).
+
+| AC | Résultat sur AWS |
+|---|---|
+| AC8 — CSP | `img-src 'self' blob: https://collector-photos-<suffixe>.s3.us-east-1.amazonaws.com` : limité au bucket des photos (hôte exact) et à l'origine du site ; Playwright : photo d'un article publié servie par le bucket, aucune violation CSP |
+| AC8 — journaux | 10 URL présignées réellement émises dans la fenêtre (recherche non vide par construction) ; après 90 s d'acheminement, 0 occurrence de `X-Amz-Signature`, `X-Amz-Credential`, `X-Amz-Security-Token` (y compris insensible à la casse) dans les événements de la fenêtre du 13:08:44Z au 14:15:10Z (`/collector/app` : 112 984 ; `/collector/audit` : 3 800) |
+
+Tous les AC sont prouvés (DT-10 et SEC-J6-06 remboursés).

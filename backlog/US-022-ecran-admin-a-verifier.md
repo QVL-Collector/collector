@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E3 Mise en vente contrôlée |
-| Statut | Livrée partiellement, AC AWS à prouver (AC6) |
+| Statut | Livrée : AC6 prouvé sur AWS le 2026-12-11 (par l'API) |
 | Sprint | 2 (J5) |
 | Engagement | Ferme (ordre de coupe S2 n° 3 : écran minimal, une liste et deux actions) |
 | Estimation | 5 points |
@@ -83,3 +83,13 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/28 |
 
 AC6 (second facteur de l'admin) et parcours Playwright sur l'environnement déployé : preuve en session AWS 2 du [sprint 3](sprints/sprint-3.md).
+
+### Session AWS 3 du 2026-12-11
+
+Preuve : [identite-api-2026-12-11.txt](../docs/mesures/US-008/identite-api-2026-12-11.txt) (script [comptes-demo.sh](../tools/comptes-demo.sh)), par l'API, flux code + PKCE du client `collector-web`.
+
+| AC | Résultat |
+|---|---|
+| AC6 | `demo-admin`, après le mot de passe : écran d'enrôlement TOTP (action requise `CONFIGURE_TOTP` à la première connexion, formulaire `kc-totp-settings-form`, QR code), aucun code d'autorisation délivré ; une fois l'OTP enrôlé, le flux conditionnel du realm le demande à chaque connexion. `demo-vendeur-a` : code d'autorisation dès le mot de passe, sans second facteur |
+
+Tous les AC sont prouvés. Le parcours admin dans le navigateur sur le site déployé n'a pas été joué.

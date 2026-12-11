@@ -98,7 +98,7 @@ Prouvé sur le poste, sur une copie du dépôt et des cas d'essai jetables (rien
 | AC5 | Image d'essai `alpine:3.18.0` : 9 critiques ou élevées corrigeables, rouge | Exécution sur l'image d'un service |
 | AC6 | Exceptions complètes à 20 jours : porte verte ; mêmes exceptions échues : contrôle rouge et Trivy rouge ; champ manquant ou échéance > 30 jours : rouge | Démonstration en PR (exception valide puis échue) |
 | AC7 | Compteurs JSON produits par chaque porte ; SARIF générés | SARIF visibles dans l'onglet sécurité ; résumé et artefact `i6` du job `securite` |
-| AC8 | Composants prouvés un par un ci-dessus | Fait le 2026-12-11 sur GitHub, voir ci-dessous ; reste `main` verte |
+| AC8 | Composants prouvés un par un ci-dessus | Fait le 2026-12-11 sur GitHub, voir ci-dessous, `main` verte comprise |
 
 ### Démonstration BP3 sur GitHub (AC8, 2026-12-11)
 
@@ -106,5 +106,6 @@ Preuve archivée : [bp3-demonstration-2026-12-11.txt](../docs/mesures/US-003/bp3
 
 - PR brouillon [#98](https://github.com/QVL-Collector/collector/pull/98) (lodash 4.17.20 et clé fictive `generic-api-key`) : `Secrets (gitleaks)` rouge (1 secret, valeur masquée), `Configuration et dépendances (Trivy)` rouge (Trivy fs : 2 élevées corrigeables), `ci-ok` rouge ; `mergeStateStatus` BLOCKED. Fermée sans fusion, branche supprimée.
 - `main` au même moment : gitleaks et Trivy verts, la branche de démonstration ne la rougit pas ; mais `ci-ok` rouge pour une cause indépendante (govulncheck : vulnérabilités atteignables de `net/http`, toolchain go1.26.11, cinq modules). Dernière exécution verte : 2026-12-10 (planifiée).
-- Verdict : CI rouge et fusion refusée atteints ; « `main` verte » à rejouer après la montée de la toolchain Go.
+- Verdict initial : CI rouge et fusion refusée atteints ; « `main` verte » à rejouer après la montée de la toolchain Go.
+- Complément du 2026-12-11 : toolchain montée en go1.26.12 ([PR #104](https://github.com/QVL-Collector/collector/pull/104)) ; run `push` de `main` [48802157751](https://github.com/QVL-Collector/collector/actions/runs/48802157751) (commit `45a1ebd`) vert, tous jobs verts dont gitleaks, Trivy, govulncheck des six modules Go et `ci-ok`. **AC8 complet** : la PR #98 est rouge et sa fusion refusée, et `main` est verte avec les mêmes portes.
 

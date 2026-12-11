@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E2 Plateforme AWS |
-| Statut | En cours : AC1, AC3 à AC8, AC10, AC11 verts ; AC2 à remesurer, AC9 rouge (4 images tierces, exceptions en attente) au 2026-12-09 |
+| Statut | Livrée : AC1 à AC11 prouvés sur AWS (AC2 et AC9 en session AWS 3 du 2026-12-11) |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 2, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme — **première US d'infrastructure** : X17 et X20 y sont des AC bloquants (D14) |
 | Estimation | 8 points |
@@ -183,3 +183,18 @@ Preuves : [controle-20261209T1507Z.txt](../docs/mesures/US-004/controle-20261209
 Session : 125 min allumée, ≈ 0,79 $ ; cumul du projet ≈ 1,12 $.
 
 Reste : AC2 (mesure propre au prochain `up`), AC9 (décision sur les deux CVE, puis contrôle vert).
+
+### Session AWS 3 du 2026-12-11 (session `20261211T1309Z`)
+
+Preuves : [up-2026-12-11.txt](../docs/mesures/US-004/up-2026-12-11.txt), [controle-20261211T1309Z.txt](../docs/mesures/US-004/controle-20261211T1309Z.txt), [tls-20261211T1309Z.txt](../docs/mesures/US-004/tls-20261211T1309Z.txt), [sessions.csv](../docs/mesures/sessions.csv).
+
+| AC | Résultat |
+|---|---|
+| AC2 | HTTPS 200 en **24 min 42 s** après le début de `up.sh` (cible 45 min, X4) ; phases horodatées : `apply` 808 s, nœuds prêts 890 s, observabilité 994 s, application (Flux) 1 481 s, premier HTTPS 200 1 482 s. Mesure retenue |
+| AC7 | Redirection 301, TLS 1.0 et 1.1 refusés, 1.2 accepté, certificat valide, HSTS, y compris sur la 404 fixe |
+| AC8 | X17 vert ; XE4 : 32 chemins interdits refusés |
+| AC9 | Contrôle rouge à 13:43:42Z sur la seule analyse d'images tierces (fluent-bit, helm-controller, source-controller, prometheus-operator, rabbitmq, kube-state-metrics), puis encore rouge à 14:31:04Z ([sessions.csv](../docs/mesures/sessions.csv)). Exceptions limitées par image, échéance 2026-12-23 : [PR #97](https://github.com/QVL-Collector/collector/pull/97) (glibc, busybox et failles Flux), [PR #101](https://github.com/QVL-Collector/collector/pull/101) (prometheus-operator), [PR #106](https://github.com/QVL-Collector/collector/pull/106) (k6, kube-state-metrics). Contrôle rejoué à 14:41:22Z : **VERT** (aucune occurrence de secret, montages conformes, aucune vulnérabilité critique ou élevée corrigeable sur les 19 images, Trivy `config` sans constat, AMI recommandée 1.35.11-20261204) |
+| AC10 | Sur contrôle rouge, ouverture de l'ALB refusée par `up.sh` (« contrôle ROUGE : ouverture de l'ALB refusée (AC10) », 13:43:42Z) ; ALB resté restreint au poste |
+| AC11 | Contrôle rejoué par `up.sh` à la fin de l'allumage |
+
+Tous les AC sont prouvés. L'extinction de cette session (`down.sh` ou destruction programmée) est relevée avec US-005.

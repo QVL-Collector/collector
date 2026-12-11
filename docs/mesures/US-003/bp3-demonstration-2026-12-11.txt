@@ -82,3 +82,20 @@ standard Go (net/http, toolchain go1.26.11) dans cinq modules.
       les portes de la démonstration (gitleaks, Trivy) sont vertes sur main, mais ci-ok de main est rouge
       à cause d'avis govulncheck sur la bibliothèque standard Go publiés après le 10/12 (sans lien avec
       la branche de démonstration). À rejouer la partie "main verte" après la montée de la toolchain Go.
+
+5. Complément du 2026-12-11 : main de nouveau verte
+---------------------------------------------------
+Cause du rouge de main : toolchain go1.26.11 (net/http). Correctif : toolchain go1.26.12,
+PR https://github.com/QVL-Collector/collector/pull/104 (fusionnée le 2026-12-11T14:25:18Z).
+
+  45a1ebd (push, 14:25Z) https://github.com/QVL-Collector/collector/actions/runs/48802157751  success
+      Changements, Secrets (gitleaks), Configuration et dépendances (Trivy), Analyse statique (Semgrep),
+      Front (web), Front (Playwright), Workflows et scripts, Go (infra/identite, libs/platform,
+      services/controle, services/interactions, services/place-de-marche, services/transactions),
+      Compteurs de sécurité (I6), ci-ok, Publication : success
+
+Verdict AC8 mis à jour
+  - CI rouge sur la PR de démonstration ................................................. ATTEINT
+  - Fusion refusée ...................................................................... ATTEINT
+  - main verte (run 48802157751, après la PR #104) ...................................... ATTEINT
+  AC8 complet.
