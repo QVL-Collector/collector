@@ -46,8 +46,8 @@ Preuve : [exigences-securite.md](../docs/securite/exigences-securite.md) § 4.12
 
 ### Q24. « Où est votre plan de remédiation sur le parc du SI ? »
 
-**Point faible du dossier à reconnaître.** La méthode, l'échelle de risque, le format du plan et les entrées sont prêts : écarts hors POC (§ 6.4), registre de l'audit J6. Le plan lui-même, qui doit couvrir aussi le site vitrine WordPress, la messagerie et la bureautique, les postes et le wifi partagé de l'incubateur, est `[à produire avant la soutenance]`.
-Preuve : [exigences-securite.md](../docs/securite/exigences-securite.md) § 1.3, § 7.3 ; [contexte-et-grille.md](../docs/00-cadrage/contexte-et-grille.md) § 6, point 1.
+**Dans `plan-remediation-si.md`, avec la même échelle V × I que l'analyse de menaces.** Inventaire des actifs du sujet (Microsoft 365, Exchange, Power BI, Adobe, portables Windows et Mac, wifi partagé, site WordPress, nom de domaine), 16 risques dont 4 critiques, tous liés à la prise d'un compte. D'où la priorité : authentification multifacteur partout, comptes d'administration séparés, mise à jour du WordPress, à 30 jours et pour moins de 500 € ; puis gestion des postes, sauvegardes, RGPD et réaction aux incidents avant l'ouverture. À reconnaître : l'état actuel du parc n'est pas décrit par le sujet, il est supposé et étiqueté comme hypothèse ; la première action est de le vérifier.
+Preuve : [plan-remediation-si.md](../docs/securite/plan-remediation-si.md) § 1 à § 5 ; [exigences-securite.md](../docs/securite/exigences-securite.md) § 1.3, § 7.3 ; [contexte-et-grille.md](../docs/00-cadrage/contexte-et-grille.md) § 6, point 1.
 
 ### Q25. « Un dépôt public pour une application qui porte des transactions ? »
 

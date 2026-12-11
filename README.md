@@ -83,7 +83,8 @@ Les documents marqués « à venir » sont prévus mais pas encore rédigés.
 | [docs/architecture/schemas/](docs/architecture/schemas/) | Schémas (sources et exports) | À venir |
 | [docs/processus/](docs/processus/) | `qualite-indicateurs.md`, `devsecops.md`, `cicd.md`, `tests.md`, `competences-formation.md` | À venir |
 | [docs/securite/exigences-securite.md](docs/securite/exigences-securite.md) | Analyse de menaces (validée, révisée pour l'option B) et exigences de sécurité V1 | Disponible |
-| [docs/securite/](docs/securite/) | `audit-v1.md`, `plan-remediation.md` | À venir |
+| [docs/securite/plan-remediation-si.md](docs/securite/plan-remediation-si.md) | Plan de remédiation priorisé du parc du SI (existant et application) | Disponible |
+| [docs/securite/](docs/securite/) | `audit-v1.md` | À venir |
 | `docs/exploitation.md` | Services, ports, variables (noms seulement), démarrer/arrêter, démo | À venir |
 
 ### Expérimentations, mesures, audits
