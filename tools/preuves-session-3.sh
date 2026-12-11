@@ -383,11 +383,11 @@ SCRIPT
 }
 
 preuve_base() {
-  local job sortie
+  local sortie
   job="preuve-base-$(date -u +%H%M%S)"
   mkdir -p "$TRAVAIL"
   script_base "$TRAVAIL/preuve-base.sh"
-  trap "retirer_job place-de-marche '$job'" EXIT
+  trap 'retirer_job place-de-marche "$job"' EXIT
   printf 'Job %s (namespace place-de-marche, client psql, Secrets base-migration et base-execution du service)\n\n' "$job"
   job_psql place-de-marche "$job" place-de-marche-migration "$TRAVAIL/preuve-base.sh" 180 MIG=base-migration EXE=base-execution
   kc -n place-de-marche wait --for=condition=complete "job/$job" --timeout=4m >/dev/null || {
@@ -869,7 +869,7 @@ releve_interactions() {
 }
 
 preuve_interactions_keda() {
-  local job seuil t0 t_seuil=0 t_deux=0 t_leve=0 t_retour=0 voulus prets file initial limite
+  local seuil t0 t_seuil=0 t_deux=0 t_leve=0 t_retour=0 voulus prets file initial limite
   job="preuve-verrou-$(date -u +%H%M%S)"
   seuil="$(kc -n interactions get scaledobject interactions -o jsonpath='{.spec.triggers[0].metadata.value}')"
   initial="$(releve_interactions)"
@@ -878,7 +878,7 @@ preuve_interactions_keda() {
   printf 'Ralentissement du consommateur : la table notification est verrouillée en écriture %s s (Job %s, rôle de migration), Interactions reste à 1 consommateur prêt mais n'"'"'acquitte plus, les décisions de la vague s'"'"'accumulent\n\n' "$VERROU_S" "$job"
   mkdir -p "$TRAVAIL"
   script_verrou "$TRAVAIL/preuve-verrou.sh"
-  trap "retirer_job interactions '$job'" EXIT
+  trap 'retirer_job interactions "$job"' EXIT
   job_psql interactions "$job" interactions-migration "$TRAVAIL/preuve-verrou.sh" $((VERROU_S + 120)) MIG=base-migration
   t0="$(maintenant)"
   printf 'heure\tvoulus\tprêts\tfile (vue par le HPA de KEDA)\n'

@@ -216,7 +216,7 @@ if [ "$MODE" = creer ]; then
   exit 0
 fi
 {
-  printf '# US-008 AC3 et AC6, US-022 AC6 — comptes de démonstration et preuves d’identité par l’API\n'
+  printf "# US-008 AC3 et AC6, US-022 AC6 — comptes de démonstration et preuves d'identité par l'API\n"
   printf 'Début %s ; contexte %s ; dépôt %s\n\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$CONTEXTE" "$(git -C "$DEPOT" rev-parse --short HEAD)"
   preuves
   echo
