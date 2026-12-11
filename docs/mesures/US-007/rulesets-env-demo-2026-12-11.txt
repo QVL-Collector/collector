@@ -1,0 +1,11 @@
+# US-007 / US-002 — Réglages GitHub relevés après pose des rulesets d'env/demo
+Relevé du 2026-12-11T14:30:21Z, tools/github/configurer-depot.sh --relever
+
+
+== Relevé des réglages de QVL-Collector/collector (2026-12-11T14:30:21Z)
+{"allow_auto_merge":true,"default_branch":"main","delete_branch_on_merge":true,"push_protection":"enabled","secret_scanning":"enabled","visibility":"public"}
+{"default_workflow_permissions":"read","can_approve_pull_request_reviews":false}{"enabled":true,"allowed_actions":"selected","selected_actions_url":"https://api.github.com/repositories/1434516424/actions/permissions/selected-actions","sha_pinning_required":true}{"github_owned_allowed":true,"patterns_allowed":["golangci/golangci-lint-action@*"],"verified_allowed":false}{"approval_policy":"all_external_contributors"}{"dependabot_alerts":"enabled"}
+{"enabled":true,"paused":false}{"bypass_actors":[],"conditions":{"ref_name":{"exclude":[],"include":["~DEFAULT_BRANCH"]}},"enforcement":"active","name":"protection-main","rules":[{"type":"deletion"},{"type":"non_fast_forward"},{"parameters":{"allowed_merge_methods":["merge","squash","rebase"],"dismiss_stale_reviews_on_push":false,"dismissal_restriction":{"allowed_actors":[],"enabled":false},"require_code_owner_review":false,"require_extra_approval_for_unattributed_changes":true,"require_last_push_approval":false,"required_approving_review_count":0,"required_review_thread_resolution":false,"required_reviewers":[]},"type":"pull_request"},{"parameters":{"do_not_enforce_on_create":false,"required_status_checks":[{"context":"ci-ok","integration_id":15368}],"strict_required_status_checks_policy":false},"type":"required_status_checks"}]}
+{"bypass_actors":[{"actor_id":null,"actor_type":"DeployKey","bypass_mode":"always"}],"conditions":{"ref_name":{"exclude":[],"include":["refs/heads/env/demo"]}},"enforcement":"active","name":"ecriture-env-demo","rules":[{"type":"creation"},{"type":"update"}]}
+{"bypass_actors":[],"conditions":{"ref_name":{"exclude":[],"include":["refs/heads/env/demo"]}},"enforcement":"active","name":"protection-env-demo","rules":[{"type":"deletion"},{"type":"non_fast_forward"}]}
+{"deployment_branch_policy":{"custom_branch_policies":true,"protected_branches":false},"name":"publication"}

@@ -383,7 +383,7 @@ SCRIPT
 }
 
 preuve_base() {
-  local job sortie
+  local sortie
   job="preuve-base-$(date -u +%H%M%S)"
   mkdir -p "$TRAVAIL"
   script_base "$TRAVAIL/preuve-base.sh"
@@ -667,7 +667,7 @@ preuve_incident() {
   printf '%s : Contrôle arrêté (%s)\n' "$(heure)" "$(kc -n controle get deployment controle -o jsonpath='{.spec.replicas} réplica voulu, {.status.readyReplicas} prêt')"
   reponse="$(curl -s --max-time 15 -w '\n%{http_code}' -K "$TRAVAIL/vendeur.conf" -H "X-Correlation-Id: $correlation" \
     -H 'Content-Type: application/json' -X POST "$URL_MARCHE/marche/v1/vendeur/articles" \
-    --data '{"titre":"Incident de contrôle US-014","description":"Article de preuve de la session AWS 3, état correct.","categorieId":"figurines","prix":{"montantCentimes":2500,"devise":"EUR"},"fraisDePort":{"montantCentimes":500,"devise":"EUR"}}')"
+    --data '{"titre":"Incident de controle US-014","description":"Article de preuve de la session AWS 3, etat correct.","categorieId":"figurines","prix":{"montantCentimes":2500,"devise":"EUR"},"fraisDePort":{"montantCentimes":500,"devise":"EUR"}}')"
   code="${reponse##*$'\n'}"
   [ "$code" = 201 ] || echec "brouillon refusé ($code)"
   article="$(printf '%s' "${reponse%$'\n'*}" | jq -r '.id')"
@@ -869,7 +869,7 @@ releve_interactions() {
 }
 
 preuve_interactions_keda() {
-  local job seuil t0 t_seuil=0 t_deux=0 t_leve=0 t_retour=0 voulus prets file initial limite
+  local seuil t0 t_seuil=0 t_deux=0 t_leve=0 t_retour=0 voulus prets file initial limite
   job="preuve-verrou-$(date -u +%H%M%S)"
   seuil="$(kc -n interactions get scaledobject interactions -o jsonpath='{.spec.triggers[0].metadata.value}')"
   initial="$(releve_interactions)"

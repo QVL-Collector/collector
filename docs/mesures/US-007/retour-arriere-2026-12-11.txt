@@ -1,0 +1,48 @@
+# US-007 — Retour arrière automatique de Flux sur une version en échec (AC5)
+Début 2026-12-11T14:16:03Z ; contexte collector ; dépôt 7847fbd ; commande preuves-session-3.sh flux-retour
+
+Version saine : révision 7, Contrôle sur ghcr.io/qvl-collector/controle@sha256:179aad109e979ade13eb038ba32a490d11b046ebc28153537c1a2b1c8b55278e
+Version en échec : Contrôle sur ghcr.io/qvl-collector/controle@sha256:58d8095e78fb7d638e0176e60411010aa544446c543d2e7fc9d9f4c8dd0cfcbc (empreinte absente du registre), délai Helm 3m
+
+Historique avant :
+3	2026-12-11T13:47:05	superseded	Upgrade complete
+4	2026-12-11T13:49:16	superseded	Upgrade complete
+5	2026-12-11T13:50:09	superseded	Upgrade complete
+6	2026-12-11T14:00:45	superseded	Upgrade complete
+7	2026-12-11T14:11:13	deployed	Upgrade complete
+
+14:16:21Z : nouvelle version publiée dans la HelmRelease (Flux réconcilie)
+14:16:56Z : Deployment controle passé sur l'image en échec (+39 s)
+14:19:55Z : mise à niveau en échec (+218 s)
+14:19:55Z : retour arrière déployé (+218 s) : Rollback to 7
+
+Historique après :
+5	2026-12-11T13:50:09	superseded	Upgrade complete
+6	2026-12-11T14:00:45	superseded	Upgrade complete
+7	2026-12-11T14:11:13	superseded	Upgrade complete
+8	2026-12-11T14:16:22	failed	Upgrade "application" failed: timeout waiting for: [Deployment/controle/controle status: 'InProgress']
+9	2026-12-11T14:19:49	deployed	Rollback to 7
+
+Conditions de la HelmRelease :
+Stalled=True RetriesExceeded : Failed to upgrade after 1 attempt(s)
+Ready=False RollbackSucceeded : Helm rollback to previous release collector/application.v7 with chart collector-application@0.1.1+7847fbdc07d2.1 succeeded
+Released=False UpgradeFailed : Helm upgrade failed for release collector/application with chart collector-application@0.1.1+7847fbdc07d2.1: timeout waiting for: [Deployment/controle/controle status: 'InProgress']
+Remediated=True RollbackSucceeded : Helm rollback to previous release collector/application.v7 with chart collector-application@0.1.1+7847fbdc07d2.1 succeeded
+
+Contrôle après le retour arrière : ghcr.io/qvl-collector/controle@sha256:179aad109e979ade13eb038ba32a490d11b046ebc28153537c1a2b1c8b55278e 1/1 prêt(s)
+
+ok  US-007-AC5-echec                   version en échec à la réconciliation après 218 s (Deployment modifié : oui)
+ok  US-007-AC5-retour                  retour arrière automatique par Flux 218 s après la publication, 0 s après l'échec
+ok  US-007-AC5-version-saine           Contrôle revenu sur l'image précédente, disponible
+
+== Restauration de la HelmRelease (délai 10m, valeur d'essai retirée)
+ok  US-007-AC5-restauration            spec de la HelmRelease identique à l'origine, release prête
+5	2026-12-11T13:50:09	superseded	Upgrade complete
+6	2026-12-11T14:00:45	superseded	Upgrade complete
+7	2026-12-11T14:11:13	superseded	Upgrade complete
+8	2026-12-11T14:16:22	failed	Upgrade "application" failed: timeout waiting for: [Deployment/controle/controle status: 'InProgress']
+9	2026-12-11T14:19:49	deployed	Rollback to 7
+
+Tous les contrôles sont verts.
+
+Fin 2026-12-11T14:20:17Z ; verdict ok (code 0)

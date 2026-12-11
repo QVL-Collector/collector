@@ -1,0 +1,93 @@
+# US-033 — Tir d'étalonnage et comparaison au tir à quatre services (AC1)
+Début 2026-12-11T14:20:33Z ; contexte collector ; dépôt 7847fbd ; commande preuves-session-3.sh etalonnage
+
+Tir d'étalonnage : demo.sh --contexte collector --source cluster --perte aucune --sans-vague --sans-amorcage
+
+NAME                           STATUS   ROLES    AGE   VERSION                INTERNAL-IP    EXTERNAL-IP   OS-IMAGE                        KERNEL-VERSION                     CONTAINER-RUNTIME
+ip-<ip-privee>.ec2.internal   Ready    <none>   58m   v1.35.11-eks-8ea3626   <ip>   <none>        Amazon Linux 2023.12.20261204   6.12.116-143.222.amzn2023.x86_64   containerd://2.3.7+unknown
+ip-<ip-privee>.ec2.internal   Ready    <none>   58m   v1.35.11-eks-8ea3626   <ip>   <none>        Amazon Linux 2023.12.20261204   6.12.116-143.222.amzn2023.x86_64   containerd://2.3.7+unknown
+ip-<ip-privee>.ec2.internal   Ready    <none>   58m   v1.35.11-eks-8ea3626   <ip>   <none>        Amazon Linux 2023.12.20261204   6.12.116-143.222.amzn2023.x86_64   containerd://2.3.7+unknown
+[14:20:48] marche 2/2 pods (cpu 3%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:21:06] marche 2/2 pods (cpu 3%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:21:14Z] tir de consultation lancé dans le cluster (Job tir-catalogue-142054), tableau de bord k6 : http://<ip>:5665
+[14:21:32] marche 2/2 pods (cpu 3%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:21:49] marche 2/2 pods (cpu 8%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:22:08] marche 2/2 pods (cpu 13%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:22:27] marche 2/2 pods (cpu 23%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:22:39] marche 2/2 pods (cpu 23%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:22:56] marche 2/2 pods (cpu 23%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:23:14] marche 2/2 pods (cpu 25%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:23:35] marche 3/3 pods (cpu 95%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:23:52] marche 4/4 pods (cpu 125%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:24:10] marche 4/4 pods (cpu 144%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:24:22] marche 4/4 pods (cpu 71%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:24:34] marche 4/4 pods (cpu 71%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:24:52] marche 4/4 pods (cpu 76%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:25:11] marche 4/4 pods (cpu 76%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:25:30] marche 4/4 pods (cpu 76%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:25:48] marche 5/5 pods (cpu 86%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:26:06] marche 5/5 pods (cpu 81%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:26:21] marche 5/5 pods (cpu 65%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:26:33] marche 5/5 pods (cpu 65%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:26:46] marche 5/5 pods (cpu 66%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:26:58] marche 5/5 pods (cpu 65%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:27:15] marche 5/5 pods (cpu 65%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:27:33] marche 5/5 pods (cpu 65%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:27:51] marche 5/5 pods (cpu 65%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:28:08] marche 5/5 pods (cpu 63%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:28:27] marche 5/5 pods (cpu 41%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+scenario consultation : 89791 requetes, 203.1 req/s
+p95 9 ms, mediane 3 ms
+erreurs 0.00 %, controles 100.00 %
+seuil http_req_failed{scenario:consultation} rate<0.01 : respecte
+seuil http_req_duration{scenario:consultation} p(95)<500 : respecte
+seuil checks{scenario:consultation} rate>=0.99 : respecte
+[14:28:39Z] tir de consultation terminé, code de sortie k6 0 (seuils respectés)
+[14:28:40] marche 5/5 pods (cpu 15%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:28:41Z] attente du retour au repos (Place de marché 2 réplicas, Contrôle et Interactions 1), 10 min au plus
+[14:28:52] marche 5/5 pods (cpu 10%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:29:04] marche 3/3 pods (cpu 7%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:29:17] marche 2/2 pods (cpu 2%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:29:22Z] repos atteint 41 s après la fin du tir
+# Tir du 2026-12-11T1420Z (profil aws, source cluster, perte aucune, vague non)
+
+Débits : nominal 30 req/s, pic 300 req/s ; paliers 20s, 1m, 1m, 4m, 30s, 30s ; vague 30/s pendant 2m.
+
+- 14:21:14Z : tir de consultation lancé dans le cluster (Job tir-catalogue-142054), tableau de bord k6 : http://<ip>:5665
+- 14:28:39Z : tir de consultation terminé, code de sortie k6 0 (seuils respectés)
+- 14:28:41Z : attente du retour au repos (Place de marché 2 réplicas, Contrôle et Interactions 1), 10 min au plus
+- 14:29:22Z : repos atteint 41 s après la fin du tir
+
+## Bilan
+
+| Mesure | Valeur | Attendu |
+|---|---|---|
+| Place de marché au repos | 2 réplicas | 2 (AWS) |
+| CPU ≥ cible du HPA (70 %) → nouveau pod prêt | 0 s | ≤ 90 s (US-016 AC2) |
+| Place de marché au plus | 5 réplicas | ≤ 6 (US-016 AC2) |
+| Retour à 2 réplicas après le tir | 44 s | ≤ 10 min (US-016 AC3) |
+| Contrôle : seuil KEDA franchi → 2 consommateurs prêts | non observé | ≤ 60 s (US-026 AC1) |
+| Contrôle au plus | 1 consommateurs | ≤ 3 (US-026 AC1) |
+| Contrôle de retour à 1 | non observé | après refroidissement (US-026 AC2) |
+| Interactions : seuil KEDA franchi → 2 consommateurs prêts | non observé | ≤ 60 s (US-033 AC2) |
+| Interactions au plus | 1 consommateurs | ≤ 2 |
+| Nœuds prêts au plus | 3 | ≤ 4 |
+| Pods non planifiables au plus | 0 | 0 hors drain |
+
+Résumé k6 de la consultation : `catalogue-resume.json` ; rapport HTML : `catalogue-rapport.html`.
+[14:29:25Z] mesures archivées dans docs/mesures/charge/2026-12-11T1420Z-aws
+
+== Comparaison (mêmes seuils : p95 < 500 ms, erreurs < 1 %, contrôles ≥ 99 %)
+| Tir | Source | Requêtes | Débit moyen (req/s) | p95 (ms) | Médiane (ms) | Erreurs | Contrôles réussis |
+|---|---|---|---|---|---|---|---|
+| 2026-12-11T1420Z-aws | cluster | 89791 | 203.108 | 9.13 | 2.765 | 0 % | 100 % |
+| 2026-12-09T1632Z-aws | cluster | 89808 | 203.131 | 7.42 | 2.98 | 0 % | 100 % |
+
+Étalonnage : docs/mesures/charge/2026-12-11T1420Z-aws ; tir principal à quatre services : docs/mesures/charge/2026-12-09T1632Z-aws
+
+ok  US-033-AC1-etalonnage              tir d'étalonnage, code de sortie 0, seuils d'US-016 respectés
+ok  US-033-AC1-quatre-services         tir à quatre services (vague, perte d'un pod) aux mêmes seuils : code 0 ; écarts reportés au relevé d'indicateurs
+
+Tous les contrôles sont verts.
+
+Fin 2026-12-11T14:29:40Z ; verdict ok (code 0)

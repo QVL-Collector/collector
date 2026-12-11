@@ -40,3 +40,21 @@ horodatage_utc;session;script;etape;duree_s;commentaire
 2026-12-09T16:19:12Z;20261209T1507Z;controle;verdict;655;rouge
 2026-12-09T17:08:12Z;20261209T1507Z;down;destroy;699;fin du destroy (statut 0)
 2026-12-09T17:09:47Z;20261209T1507Z;down;inventaire;794;X5 : 14 min (cible 20), destroy 0, inventaire 0
+2026-12-11T13:10:01Z;20261211T1309Z;up;controles;77;identité, fenêtre, budget, persistant, inventaire
+2026-12-11T13:23:29Z;20261211T1309Z;up;apply:aws_lb_listener.https;155;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:29Z;20261211T1309Z;up;apply:aws_nat_gateway.unique;157;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:29Z;20261211T1309Z;up;apply:aws_db_instance.principale;424;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:29Z;20261211T1309Z;up;apply:aws_eks_cluster.principal;651;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:29Z;20261211T1309Z;up;apply:aws_eks_addon.avant_noeuds["kube-proxy"];660;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:29Z;20261211T1309Z;up;apply:aws_eks_addon.avant_noeuds["vpc-cni"];660;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:29Z;20261211T1309Z;up;apply:aws_eks_node_group.principal;748;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:30Z;20261211T1309Z;up;apply:aws_eks_addon.apres_noeuds["coredns"];763;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:30Z;20261211T1309Z;up;apply:aws_eks_addon.apres_noeuds["metrics-server"];783;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:30Z;20261211T1309Z;up;apply;808;apply terminé
+2026-12-11T13:23:34Z;20261211T1309Z;up;noeuds-ready;890;kubeconfig et nœuds Ready
+2026-12-11T13:25:18Z;20261211T1309Z;up;observabilite;994;Prometheus, Grafana, Fluent Bit vers CloudWatch Logs
+2026-12-11T13:33:25Z;20261211T1309Z;up;application;1481;application installée (Flux)
+2026-12-11T13:33:26Z;20261211T1309Z;up;https-200;1482;premier HTTPS 200 en 25 min (cible 45, alerte 60)
+2026-12-11T13:43:42Z;20261211T1309Z;controle;verdict;610;rouge
+2026-12-11T14:31:04Z;20261211T1309Z;controle;verdict;597;rouge
+2026-12-11T14:41:23Z;20261211T1309Z;controle;verdict;444;vert

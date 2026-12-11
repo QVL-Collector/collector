@@ -1,0 +1,151 @@
+# US-016 — Tir k6 depuis le poste à travers l'ALB (AC1)
+Début 2026-12-11T14:13:03Z ; contexte collector ; dépôt 7847fbd ; commande preuves-session-3.sh tir-poste
+
+NAME                           STATUS   ROLES    AGE   VERSION                INTERNAL-IP    EXTERNAL-IP   OS-IMAGE                        KERNEL-VERSION                     CONTAINER-RUNTIME
+ip-<ip-privee>.ec2.internal   Ready    <none>   38m   v1.35.11-eks-8ea3626   <ip>   <none>        Amazon Linux 2023.12.20261204   6.12.116-143.222.amzn2023.x86_64   containerd://2.3.7+unknown
+ip-<ip-privee>.ec2.internal   Ready    <none>   38m   v1.35.11-eks-8ea3626   <ip>   <none>        Amazon Linux 2023.12.20261204   6.12.116-143.222.amzn2023.x86_64   containerd://2.3.7+unknown
+ip-<ip-privee>.ec2.internal   Ready    <none>   38m   v1.35.11-eks-8ea3626   <ip>   <none>        Amazon Linux 2023.12.20261204   6.12.116-143.222.amzn2023.x86_64   containerd://2.3.7+unknown
+[14:01:18Z] limite de débit du tir posée pour l'adresse du poste (D13 voie b), Place de marché redéployée
+[14:01:19Z] catalogue déjà garni (200 articles publiés), amorçage sauté
+[14:01:25Z] tir de consultation lancé depuis le poste, tableau de bord k6 : http://<ip>:5665
+[14:01:26] marche 2/2 pods (cpu %) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:01:38] marche 2/2 pods (cpu %) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:01:50] marche 2/2 pods (cpu %) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:02:05] marche 2/2 pods (cpu 6%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:02:22] marche 2/2 pods (cpu 17%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:02:41] marche 2/2 pods (cpu 24%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:02:59] marche 2/2 pods (cpu 22%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:03:18] marche 2/2 pods (cpu 22%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:03:32] marche 2/2 pods (cpu 44%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:03:47] marche 3/3 pods (cpu 81%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:04:03] marche 3/3 pods (cpu 99%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:04:17] marche 4/4 pods (cpu 135%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:04:31] marche 4/4 pods (cpu 103%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:04:47] marche 5/5 pods (cpu 79%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:05:03] marche 5/5 pods (cpu 77%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:05:22] marche 5/5 pods (cpu 63%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:05:36] marche 5/5 pods (cpu 61%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:05:56] marche 5/5 pods (cpu 66%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:06:12] marche 5/5 pods (cpu 63%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:06:28] marche 5/5 pods (cpu 64%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:06:49] marche 5/5 pods (cpu 65%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:06:57Z] 20 vendeurs de test prêts, jetons d'accès (5 min) dans jetons.json ; retrait : --retirer
+[14:06:59Z] vague de soumissions : 30 soumissions/s pendant 2m, un vendeur par utilisateur virtuel (20)
+[14:07:07] marche 5/5 pods (cpu 64%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:07:11Z] perte d'un pod : place-de-marche-5f67b94768-dzgs9 supprimé de force (5 pods prêts)
+[14:07:17Z] perte d'un pod : retour à 5 pods prêts en 9 s (X10 : 60 s au plus)
+[14:07:26] marche 5/5 pods (cpu 64%) | front 2 | controle 1/2 (file 10) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:07:46] marche 5/5 pods (cpu 92%) | front 2 | controle 2/2 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:08:06] marche 6/6 pods (cpu 91%) | front 2 | controle 2/2 (file 0) | interactions 2/2 (file 0) | noeuds 3 | non planifiés 0
+[14:08:24] marche 6/6 pods (cpu 89%) | front 2 | controle 1/1 (file 2) | interactions 2/2 (file 0) | noeuds 3 | non planifiés 0
+[14:08:44] marche 6/6 pods (cpu 68%) | front 2 | controle 2/2 (file 7) | interactions 2/2 (file 0) | noeuds 3 | non planifiés 0
+scenario consultation : 89707 requetes, 203.6 req/s
+p95 101 ms, mediane 91 ms
+erreurs 0.00 %, controles 100.00 %
+seuil http_req_duration{scenario:consultation} p(95)<500 : respecte
+seuil http_req_failed{scenario:consultation} rate<0.01 : respecte
+seuil checks{scenario:consultation} rate>=0.99 : respecte
+[14:08:52Z] tir de consultation terminé, code de sortie k6 0 (seuils respectés)
+[14:09:01Z] vague de soumissions terminée, code de sortie k6 0
+[14:09:09Z] attente du retour au repos (Place de marché 2 réplicas, Contrôle et Interactions 1), 10 min au plus
+[14:09:04] marche 6/6 pods (cpu 41%) | front 2 | controle 2/2 (file 0) | interactions 2/2 (file 766) | noeuds 3 | non planifiés 0
+[14:09:29] marche 6/6 pods (cpu 35%) | front 2 | controle 2/2 (file 0) | interactions 2/2 (file 1180) | noeuds 3 | non planifiés 0
+[14:09:46] marche 4/4 pods (cpu 4%) | front 2 | controle 1/1 (file 0) | interactions 2/2 (file 1180) | noeuds 3 | non planifiés 0
+[14:09:58] marche 3/3 pods (cpu 2%) | front 2 | controle 1/1 (file 0) | interactions 2/2 (file 1180) | noeuds 3 | non planifiés 0
+[14:10:10] marche 3/3 pods (cpu 2%) | front 2 | controle 1/1 (file 0) | interactions 2/2 (file 1180) | noeuds 3 | non planifiés 0
+[14:10:22] marche 3/3 pods (cpu 2%) | front 2 | controle 1/1 (file 0) | interactions 2/2 (file 0) | noeuds 3 | non planifiés 0
+[14:10:33] marche 2/2 pods (cpu 2%) | front 2 | controle 1/1 (file 0) | interactions 2/2 (file 0) | noeuds 3 | non planifiés 0
+[14:10:45] marche 2/2 pods (cpu 3%) | front 2 | controle 1/1 (file 0) | interactions 2/2 (file 0) | noeuds 3 | non planifiés 0
+[14:10:56] marche 2/2 pods (cpu 3%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:11:06Z] repos atteint 120 s après la fin du tir
+[14:11:08] marche 2/2 pods (cpu 3%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:11:20] marche 2/2 pods (cpu 3%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:11:32] marche 2/2 pods (cpu 2%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:11:44] marche 2/2 pods (cpu 3%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:11:51Z] limite de débit du tir retirée (tirAdresse vide), Place de marché redéployée avec la limite nominale
+[14:11:55] marche 2/2 pods (cpu 3%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:12:02Z] 1 vendeurs de test prêts, jetons d'accès (5 min) dans sonde.json ; retrait : --retirer
+[14:12:07] marche 2/2 pods (cpu 3%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:12:19] marche 2/2 pods (cpu %) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:12:32] marche 2/2 pods (cpu 2%) | front 2 | controle 1/1 (file 0) | interactions 1/1 (file 0) | noeuds 3 | non planifiés 0
+[14:12:36Z] US-027 AC5 : test de limitation rejoué après le tir, 429 à la requête 40 (limite nominale rétablie)
+# Tir du 2026-12-11T1400Z (profil aws, source poste, perte pod, vague oui)
+
+Débits : nominal 30 req/s, pic 300 req/s ; paliers 20s, 1m, 1m, 4m, 30s, 30s ; vague 30/s pendant 2m.
+
+- 14:01:25Z : tir de consultation lancé depuis le poste, tableau de bord k6 : http://<ip>:5665
+- 14:06:59Z : vague de soumissions : 30 soumissions/s pendant 2m, un vendeur par utilisateur virtuel (20)
+- 14:07:11Z : perte d'un pod : place-de-marche-5f67b94768-dzgs9 supprimé de force (5 pods prêts)
+- 14:07:17Z : perte d'un pod : retour à 5 pods prêts en 9 s (X10 : 60 s au plus)
+- 14:08:52Z : tir de consultation terminé, code de sortie k6 0 (seuils respectés)
+- 14:09:01Z : vague de soumissions terminée, code de sortie k6 0
+- 14:09:11Z : attente du retour au repos (Place de marché 2 réplicas, Contrôle et Interactions 1), 10 min au plus
+- 14:11:06Z : repos atteint 120 s après la fin du tir
+
+## Bilan
+
+| Mesure | Valeur | Attendu |
+|---|---|---|
+| Place de marché au repos | 2 réplicas | 2 (AWS) |
+| CPU ≥ cible du HPA (70 %) → nouveau pod prêt | 0 s | ≤ 90 s (US-016 AC2) |
+| Place de marché au plus | 6 réplicas | ≤ 6 (US-016 AC2) |
+| Retour à 2 réplicas après le tir | 103 s | ≤ 10 min (US-016 AC3) |
+| Contrôle : seuil KEDA franchi → 2 consommateurs prêts | 20 s (47 s après le début de la vague) | ≤ 60 s (US-026 AC1) |
+| Contrôle au plus | 2 consommateurs | ≤ 3 (US-026 AC1) |
+| Contrôle de retour à 1 | 56 s après la fin du tir | après refroidissement (US-026 AC2) |
+| Interactions : seuil KEDA franchi → 2 consommateurs prêts | 0 s (67 s après le début de la vague) | ≤ 60 s (US-033 AC2) |
+| Interactions au plus | 2 consommateurs | ≤ 2 |
+| Nœuds prêts au plus | 3 | ≤ 4 |
+| Pods non planifiables au plus | 0 | 0 hors drain |
+
+Résumé k6 de la consultation : `catalogue-resume.json` ; rapport HTML : `catalogue-rapport.html`.
+- 14:11:51Z : limite de débit du tir retirée (tirAdresse vide), Place de marché redéployée avec la limite nominale
+- 14:12:36Z : US-027 AC5 : test de limitation rejoué après le tir, 429 à la requête 40 (limite nominale rétablie)
+[14:12:37Z] mesures archivées dans docs/mesures/charge/2026-12-11T1400Z-aws
+
+== docs/mesures/charge/2026-12-11T1400Z-aws/evenements.md
+# Tir du 2026-12-11T1400Z (profil aws, source poste, perte pod, vague oui)
+
+Débits : nominal 30 req/s, pic 300 req/s ; paliers 20s, 1m, 1m, 4m, 30s, 30s ; vague 30/s pendant 2m.
+
+- 14:01:25Z : tir de consultation lancé depuis le poste, tableau de bord k6 : http://<ip>:5665
+- 14:06:59Z : vague de soumissions : 30 soumissions/s pendant 2m, un vendeur par utilisateur virtuel (20)
+- 14:07:11Z : perte d'un pod : place-de-marche-5f67b94768-dzgs9 supprimé de force (5 pods prêts)
+- 14:07:17Z : perte d'un pod : retour à 5 pods prêts en 9 s (X10 : 60 s au plus)
+- 14:08:52Z : tir de consultation terminé, code de sortie k6 0 (seuils respectés)
+- 14:09:01Z : vague de soumissions terminée, code de sortie k6 0
+- 14:09:11Z : attente du retour au repos (Place de marché 2 réplicas, Contrôle et Interactions 1), 10 min au plus
+- 14:11:06Z : repos atteint 120 s après la fin du tir
+
+## Bilan
+
+| Mesure | Valeur | Attendu |
+|---|---|---|
+| Place de marché au repos | 2 réplicas | 2 (AWS) |
+| CPU ≥ cible du HPA (70 %) → nouveau pod prêt | 0 s | ≤ 90 s (US-016 AC2) |
+| Place de marché au plus | 6 réplicas | ≤ 6 (US-016 AC2) |
+| Retour à 2 réplicas après le tir | 103 s | ≤ 10 min (US-016 AC3) |
+| Contrôle : seuil KEDA franchi → 2 consommateurs prêts | 20 s (47 s après le début de la vague) | ≤ 60 s (US-026 AC1) |
+| Contrôle au plus | 2 consommateurs | ≤ 3 (US-026 AC1) |
+| Contrôle de retour à 1 | 56 s après la fin du tir | après refroidissement (US-026 AC2) |
+| Interactions : seuil KEDA franchi → 2 consommateurs prêts | 0 s (67 s après le début de la vague) | ≤ 60 s (US-033 AC2) |
+| Interactions au plus | 2 consommateurs | ≤ 2 |
+| Nœuds prêts au plus | 3 | ≤ 4 |
+| Pods non planifiables au plus | 0 | 0 hors drain |
+
+Résumé k6 de la consultation : `catalogue-resume.json` ; rapport HTML : `catalogue-rapport.html`.
+- 14:11:51Z : limite de débit du tir retirée (tirAdresse vide), Place de marché redéployée avec la limite nominale
+- 14:12:36Z : US-027 AC5 : test de limitation rejoué après le tir, 429 à la requête 40 (limite nominale rétablie)
+
+| Tir | Source | Requêtes | Débit moyen (req/s) | p95 (ms) | Médiane (ms) | Erreurs | Contrôles réussis |
+|---|---|---|---|---|---|---|---|
+| 2026-12-11T1400Z-aws | poste | 89707 | 203.641 | 101.289 | 91.484 | 0 % | 100 % |
+
+code de sortie de demo.sh : 0
+
+ok  US-016-AC1                         k6 lancé depuis le poste à travers l'ALB (https://collector.qvl-project.com) : code de sortie 0, seuils respectés
+ok  US-027-AC5                         429 obtenu après le retrait de la limite de tir
+
+Tous les contrôles sont verts.
+
+Fin 2026-12-11T14:13:03Z ; verdict ok (code 0)

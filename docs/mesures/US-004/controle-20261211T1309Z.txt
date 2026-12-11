@@ -1,0 +1,65 @@
+Contrôle après déploiement, session 20261211T1309Z, 2026-12-11T14:41:22Z
+
+[ok] TLS redirection-80 : 301 vers https
+[ok] TLS tls1 : refus
+[ok] TLS tls1_1 : refus
+[ok] TLS tls1_2 : accepte
+[ok] TLS certificat : chaîne valide, expiration à plus de 30 jours
+[ok] TLS hsts : max-age=31536000; includeSubDomains
+[ok] TLS hsts-404 : présent sur la réponse fixe 404
+[ok] X17 adresses-publiques : 2 de l'ALB, 1 de la NAT, aucune autre
+[ok] X17 balayage-alb : <ip> : seuls 443 et 80 (301) répondent
+[ok] X17 balayage-alb : <ip> : seuls 443 et 80 (301) répondent
+[ok] X17 balayage-nat : <ip> : aucun port ouvert
+[ok] X17 api-plage : publicAccessCidrs limité au /32 du poste, point privé actif (MS1)
+[ok] X17 rds-privee : PubliclyAccessible false
+[ok] X17 noeuds-prives : aucune instance avec adresse publique
+[ok] X17 hors-plage : api-eks : delai depuis une adresse AWS hors plage
+[ok] X17 hors-plage : rds : delai depuis une adresse AWS hors plage
+[ok] X17 hors-plage : alb-443-<ip> : delai depuis une adresse AWS hors plage
+[ok] X17 hors-plage : alb-80-<ip> : delai depuis une adresse AWS hors plage
+[ok] X17 hors-plage : alb-443-<ip> : delai depuis une adresse AWS hors plage
+[ok] X17 hors-plage : alb-80-<ip> : delai depuis une adresse AWS hors plage
+[ok] X17 hors-plage : nat-22-<ip> : delai depuis une adresse AWS hors plage
+[ok] X17 load-balancers : un seul : collector
+[ok] X17 services-lb : aucun Service LoadBalancer
+[ok] X17 nodeports : seuls les NodePorts de la liste Terraform sont publiés (30080 30083 30081 30082 30084 , MS5)
+[ok] X17 ecouteurs : 80 et 443
+[ok] X17 ecouteur-80 : redirection 301 seule
+[ok] X17 ecouteur-443 : TLS 1.2 minimum, 404 par défaut
+[ok] X17 regles-alb : seules les règles de l'IaC (liste blanche)
+[ok] X17 groupe-alb : 80 et 443 depuis le poste seul (ME5)
+[ok] XE4 liste-blanche : 32 chemins interdits : 404 hors front ; page statique, 400 ou 404 sur le front
+[ok] X17 sortie-sans-imds : toute sortie exclut l'IMDS dans chaque namespace applicatif (union des politiques)
+[info] X20 valeurs : 1 valeur(s) de secret de session cherchée(s), jamais affichées
+[ok] X20 etat-ephemere : aucune occurrence
+[ok] X20 releases-helm : aucune occurrence
+[ok] X20 objets-cluster : aucune occurrence
+[ok] X20 journaux-poste : aucune occurrence
+[ok] X20 journaux-ci : aucune occurrence
+[ok] X20 cles-sensibles-etat : aucune clé password, secret_string, private_key renseignée (MI4)
+[ok] X20 montages : chaque pod ne monte que ses Secrets (infra/k8s/secrets-autorises.txt)
+[ok] X20 droits-keda : opérateur KEDA : Secrets lisibles dans keda seul (auth can-i get secrets)
+[ok] X20 analyse-image : cr.fluentbit.io/fluent/fluent-bit:5.2.1@sha256:8db4e4fc1009fd6dabac7e6a3366ad006ca0c3a140ea938db79044d52964943d : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : docker.io/grafana/grafana:13.4.0-distroless-slim@sha256:0f5bd28fe40d19592a66e501317e5b542e8d73a93edb69f78e84127ffd991fcc : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : ghcr.io/fluxcd/helm-controller:v1.7.2@sha256:cc944eff709767f9a4d22de6b52dfa330f<compte>ed7787320b056b84f8 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : ghcr.io/fluxcd/source-controller:v1.10.2@sha256:1405a9e460833df9aff920664243c0df271f42be05e0bf38db31d2b7e9ebbaab : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : ghcr.io/kedacore/keda-admission-webhooks:2.21.1@sha256:5f4b0b0f7831b9f53738be85e99449a1747a5effa970305fe602455ab0f4fcd3 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : ghcr.io/kedacore/keda-metrics-apiserver:2.21.1@sha256:747e376b3e80dc4f72bf4f7043f47cc4cdb56f34b1aed9531789f474996e1c84 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : ghcr.io/kedacore/keda:2.21.1@sha256:d09d92c0a310e3057a3c54df387b99abf2bf31352218dbe1adcb00e807886488 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : ghcr.io/qvl-collector/controle@sha256:179aad109e979ade13eb038ba32a490d11b046ebc28153537c1a2b1c8b55278e : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : ghcr.io/qvl-collector/front@sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : ghcr.io/qvl-collector/interactions@sha256:18992fb4b76d43f5a75d1aa016abaa53e28f90cbdfc68965fb962146d5a41404 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : ghcr.io/qvl-collector/keycloak@sha256:2ce746fc46318e6dd1f5876a67b0b28ec058a0594f9536de830c61881b1eea08 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : ghcr.io/qvl-collector/place-de-marche@sha256:e58079e20679d942bb43ee4a1eb0dd102605e957f79c1d792e310c1b431aba45 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : ghcr.io/qvl-collector/transactions@sha256:020714118cf1a9e5d1559fda316c866e47b7066e90dd5cfc9516526df9d74831 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2@sha256:cc74ddedad4ab1c49446971f6d51302ad4303d8660a2018af925c7f62c114304 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : quay.io/prometheus-operator/prometheus-operator:v0.95.2@sha256:7986c2afa118c9dea07d01c5e1a29555824582e92f6ee8607591d1a7178acf29 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : quay.io/prometheus/prometheus:v3.17.0-rc.0-distroless@sha256:1994924cbc1520c16283d2485383abacfe04b1a08b76b465919bfd74bd79e7ce : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : rabbitmq:4.3.8-management@sha256:188a8aa3939d71770319697fc2cdd47f1e5e8f1ad450c7cab802c498ccd01afc : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : registry.k8s.io/autoscaling/cluster-autoscaler:v1.35.3@sha256:d45370bcadf7ae5e7a52281ccd79f7c0a72d0cf983b036bdc4f1afb2c34eebe3 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-image : registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0@sha256:42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+[ok] X20 analyse-iac : Trivy config infra : aucun constat critique ou élevé
+[ok] X20 ami : AMI des nœuds 1.35.11-20261204, la recommandée (MS9)
+
+Verdict : VERT

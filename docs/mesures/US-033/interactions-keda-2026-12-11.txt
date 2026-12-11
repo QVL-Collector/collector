@@ -1,0 +1,38 @@
+# US-033 — Mise à l'échelle KEDA d'Interactions pendant une vague de décisions (AC2)
+Début 2026-12-11T14:07:42Z ; contexte collector ; dépôt 7847fbd ; commande preuves-session-3.sh tir-poste
+
+Seuil KEDA de la file interactions.publication-decidee : 2 message(s) par consommateur
+Avant : 2 consommateur(s) voulu(s), 2 prêt(s), file 0
+Ralentissement du consommateur : la table notification est verrouillée en écriture 90 s (Job preuve-verrou-140742, rôle de migration), Interactions reste à 1 consommateur prêt mais n'acquitte plus, les décisions de la vague s'accumulent
+
+heure	voulus	prêts	file (vue par le HPA de KEDA)
+14:08:15Z	2	2	0
+14:08:28Z	2	2	0
+14:08:45Z	2	2	311
+14:08:59Z	2	2	766
+14:09:13Z	2	2	1180
+14:09:24Z	2	2	1180
+14:09:37Z	2	2	1180
+14:09:49Z	2	2	1180
+14:09:56Z	2	2	1180
+14:09:58Z	verrou levé, Job preuve-verrou-140742 terminé
+14:10:04Z	2	2	1180
+14:10:09Z	2	2	0
+14:10:14Z	2	2	0
+14:10:20Z	2	2	0
+14:10:25Z	2	2	0
+14:10:31Z	2	2	0
+14:10:36Z	2	2	0
+14:10:41Z	2	2	0
+14:10:46Z	2	2	0
+14:10:51Z	2	2	0
+14:10:57Z	1	1	0
+
+ko  US-033-AC2-depart                  départ à 2 consommateur(s) prêt(s)
+ok  US-033-AC2-montee                  file au-dessus du seuil KEDA (2) à +40 s, second consommateur prêt -31 s plus tard (≤ 60 s)
+ok  US-033-AC2-retour                  retour à 1 consommateur, file vidée, 59 s après la levée du verrou
+
+1 contrôle(s) rouge(s).
+tools/preuves-session-3.sh: line 1: job: unbound variable
+
+Fin 2026-12-11T14:10:57Z ; verdict ko (code 1)
