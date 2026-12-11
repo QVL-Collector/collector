@@ -174,3 +174,22 @@ CVE-2026-84445 exp:2026-12-23
 # validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
 # creee: 2026-12-07
 GHSA-hrxh-6v49-42gf exp:2026-12-23
+
+# composant: infra/observabilite/tiers/journaux.yaml (image Fluent Bit 5.2.1, libc6 2.41-12+deb13u5) et infra/canal (image rabbitmq 4.3.8-management, libc6/libc-bin 2.39-0ubuntu8.12)
+# images: cr.fluentbit.io/fluent/fluent-bit rabbitmq
+# justification: correctif glibc publié par Debian (deb13u6) et Ubuntu (0ubuntu8.13) mais aucune image Fluent Bit ni RabbitMQ reconstruite au 2026-12-11 ; Fluent Bit 5.2.1 est la dernière version ; RabbitMQ 4.4.1 garde la faille (libc 2.43-2ubuntu2.7) et la variante alpine l'échange contre CVE-2026-140044 et des failles OpenSSL (analyse Trivy 0.76.1 du 2026-12-09)
+# mesure: Fluent Bit sans entrée réseau, système de fichiers racine en lecture seule, présent seulement en session ; RabbitMQ joignable sur 5672 par trois namespaces et sur 15672 par KEDA seul, sans IMDS ; politiques réseau en refus par défaut ; images remontées dès qu'une version reconstruite sort (vérifié à chaque contrôle après déploiement)
+# validation: Martin, 2026-12-11 (décision déléguée) ; avis favorable de l'audit de sécurité J6 du 2026-12-09
+# creee: 2026-12-11
+CVE-2026-136270 exp:2026-12-23
+
+# composant: tools/lib.sh FLUX_IMAGES (ghcr.io/fluxcd/helm-controller v1.7.2 et source-controller v1.10.2 : busybox 1.37.0-r31, libssl3/libcrypto3, golang.org/x/net v0.61.0 dans helm-controller)
+# images: ghcr.io/fluxcd/helm-controller ghcr.io/fluxcd/source-controller
+# justification: helm-controller v1.7.2 et source-controller v1.10.2 sont les dernières versions publiées au 2026-12-11 et ne sont pas reconstruites sur busybox 1.37.0-r32 ni sur les paquets OpenSSL corrigés ; les contrôleurs n'exécutent pas busybox ; ces failles étaient jusqu'ici masquées par les exceptions d'autres images (SEC-J6-01)
+# mesure: contrôleurs sans entrée réseau hors métriques internes, sans IMDS, droits limités au namespace collector sans références inter-namespaces, compte de service par défaut deployeur, cluster-admin retiré ; Flux présent seulement en session, repli --sans-flux disponible ; montée de version dès qu'une version reconstruite sort
+# validation: Martin, 2026-12-11 (décision déléguée) ; avis favorable de l'audit de sécurité J6 du 2026-12-09
+# creee: 2026-12-11
+CVE-2026-140044 exp:2026-12-23
+CVE-2026-107494 exp:2026-12-23
+CVE-2026-124709 exp:2026-12-23
+CVE-2026-78661 exp:2026-12-23
