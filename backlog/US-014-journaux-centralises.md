@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | En cours : AC1, AC2, AC5, AC6 prouvés sur AWS le 2026-12-09 ; AC3 et AC4 à prouver dans CloudWatch |
+| Statut | Livrée : AC1, AC2, AC5, AC6 prouvés sur AWS le 2026-12-09, AC3 et AC4 dans CloudWatch le 2026-12-11 |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme (ordre de coupe S1 n° 2 : glisse en tête du sprint 2) |
 | Estimation | 3 points |
@@ -57,6 +57,15 @@ Session AWS 2 du 2026-12-09 : `controle-observabilite.sh --valeurs aws` tout ver
 
 Analyse Trivy du contrôle après déploiement : `fluent-bit` 5.2.1 rouge pour CVE-2026-136270 et CVE-2026-140044 (exceptions en attente de Martin, voir [US-004](US-004-environnement-aws-https.md)).
 
+Session AWS 3 du 2026-12-11 : [incident-correlation-2026-12-11T135648Z.txt](../docs/mesures/US-014-015/incident-correlation-2026-12-11T135648Z.txt). Premier passage ([incident-correlation-2026-12-11.txt](../docs/mesures/US-014-015/incident-correlation-2026-12-11.txt)) interrompu par un brouillon refusé (400) ; second passage vert avec un corps de requête en ASCII.
+
+| AC | Résultat sur AWS |
+|---|---|
+| AC3 | Contrôle arrêté (KEDA en pause à 0 réplica) ; article soumis pendant l'arrêt (202), resté `en_controle` 150 s ; reprise après 165 s d'arrêt, article `refuse`. CloudWatch Logs Insights sur `/collector/app` et `/collector/audit`, par l'identifiant de corrélation `bfdc0d0c-…` : 8 événements de la Place de marché, du Contrôle et d'Interactions ; cause identifiée : `controle.demande_relancee` (« contrôle sans résultat après le délai, demande réémise ») pendant l'arrêt, résultat seulement après la reprise |
+| AC4 | Événement d'audit horodaté `controle.resultat_applique` dans `/collector/audit` : article, révision, issue `refuse` ; origine `place-de-marche/<pod>` lue dans les métadonnées Kubernetes |
+
+Contrôle après déploiement du 2026-12-11 : `fluent-bit` 5.2.1 vert après les exceptions de la [PR #97](https://github.com/QVL-Collector/collector/pull/97) (voir [US-004](US-004-environnement-aws-https.md)). Tous les AC sont prouvés.
+
 ## Sécurité
 
 | Exigence | Comment l'US la sert | AC |
@@ -97,7 +106,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 
 | Étape | Lien / date |
 |---|---|
-| Rapport de test | |
-| Rapport de revue de code | |
+| Rapport de test | [US-014-rapport-tests.md](../docs/rapports/tests/US-014-rapport-tests.md) |
+| Rapport de revue de code | [US-014-revue-code.md](../docs/rapports/revues/US-014-revue-code.md), [US-014-015-devops-revue-code.md](../docs/rapports/revues/US-014-015-devops-revue-code.md) |
 | Validation Martin | AAAA-MM-JJ |
 | Livraison (PR / merge) | |

@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E3 Mise en vente contrôlée |
-| Statut | Livrée partiellement, AC AWS à prouver (AC3, AC6 à AC9 : realm, infra) |
+| Statut | Livrée partiellement : AC3, AC6, AC7 et AC9 prouvés sur AWS le 2026-12-11 ; reste AC8 (contrôle du realm en CI) |
 | Sprint | 1 (J4) |
 | Engagement | Ferme |
 | Estimation | 5 points |
@@ -88,3 +88,17 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Rapport de revue de code | [US-008-revue-code.md](../docs/rapports/revues/US-008-revue-code.md) |
 | Validation Martin | 2026-10-26 |
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/15 |
+
+### Session AWS 3 du 2026-12-11
+
+Preuves : [identite-api-2026-12-11.txt](../docs/mesures/US-008/identite-api-2026-12-11.txt) (script [comptes-demo.sh](../tools/comptes-demo.sh)), Playwright sur le site déployé [playwright-20261211T135229Z](../docs/mesures/US-020/playwright-20261211T135229Z/liste.txt) (21 tests verts), [controle-20261211T1309Z.txt](../docs/mesures/US-004/controle-20261211T1309Z.txt).
+
+| AC | Résultat |
+|---|---|
+| AC3 | Realm `collector` : `demo-vendeur-a`, `demo-vendeur-b` (rôle `vendeur`), `demo-acheteur` (`acheteur`), `demo-admin` (`admin`) actifs ; mots de passe générés pour la session, absents du dépôt et jamais affichés |
+| AC6 | Par l'API : premier usage du jeton de rafraîchissement 200 avec nouveau jeton ; rejeu du même jeton 400 `invalid_grant` (« Maximum allowed refresh token reuse exceeded ») |
+| AC7 | Playwright : document de découverte 200 ; `/admin/`, `/realms/master/`, `/realms/collector/account` en 404. Balayage de l'ALB (X17) : seuls 443 et 80 répondent |
+| AC9 | Playwright : CSP stricte et en-têtes de sécurité présents sur `/`, `/articles/inconnu` et `/config.json` derrière l'ALB ; `config.json` jamais mis en cache |
+| AC1, AC5 | Rejoués sur le site déployé : redirection vers la page de connexion du realm `collector` par un flux code avec PKCE `S256` |
+
+Reste : AC8, contrôle du JSON du realm en CI (URI de redirection et origines exactes, flux implicite et « mot de passe » inactifs, `Full scope allowed` inactif, aucun secret en clair) : aucune preuve consignée.

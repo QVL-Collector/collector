@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E1 Chaîne de livraison |
-| Statut | En cours : AC3, AC4 (chemin passant) et AC9 prouvés sur EKS le 2026-12-09 ; AC5 à jouer |
+| Statut | En cours : AC3, AC9 prouvés sur EKS le 2026-12-09 ; AC4 (refus d'une empreinte non signée) et AC5 (retour arrière) prouvés le 2026-12-11 ; AC1, AC2, AC6 à AC8 sans preuve consignée dans cette fiche |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 2, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme (ordre de coupe S1 n° 1 : repli sur le déploiement depuis le poste, signature conservée) |
 | Estimation | 5 points |
@@ -97,3 +97,15 @@ Preuve : [flux-eks-2026-12-09.txt](../docs/mesures/US-007/flux-eks-2026-12-09.tx
 Correctifs trouvés pendant la session : valeurs de la release sans saut de ligne final ([PR #71](https://github.com/QVL-Collector/collector/pull/71)), `spec.ignore` qui écartait `deploy/demo/empreintes.yaml` ([PR #74](https://github.com/QVL-Collector/collector/pull/74)). Contrôle après déploiement : `helm-controller` v1.7.2 et `source-controller` v1.10.2 rouges à l'analyse Trivy (CVE-2026-136270, CVE-2026-140044, voir [US-004](US-004-environnement-aws-https.md)).
 
 Reste : AC5 (retour arrière sur une version en échec), cas négatif d'AC4 sur EKS.
+
+### Session AWS 3 du 2026-12-11
+
+Preuves : [refus-non-signee-2026-12-11.txt](../docs/mesures/US-007/refus-non-signee-2026-12-11.txt), [retour-arriere-2026-12-11.txt](../docs/mesures/US-007/retour-arriere-2026-12-11.txt), [rulesets-env-demo-2026-12-11.txt](../docs/mesures/US-007/rulesets-env-demo-2026-12-11.txt).
+
+| AC | Résultat |
+|---|---|
+| AC4 | Cas négatif : `env/demo` modifié pour Interactions avec une empreinte forgée (index de signatures cosign présent dans GHCR, jamais signé). `cosign verify` : « no signatures found » ; `up-flux.sh` : « AC4 : déploiement refusé, au moins une image n'est pas signée par le workflow de main » (code 1) ; les cinq autres images restent vérifiées ; application inchangée sur le cluster après le refus |
+| AC5 | Version en échec publiée dans la `HelmRelease` (Contrôle sur une empreinte absente du registre, délai Helm 3 min) : mise à niveau en échec 218 s après la publication, retour arrière automatique par Flux au même instant (`Rollback to 7`, `RollbackSucceeded`) ; Contrôle revenu sur l'image précédente, disponible ; spec de la `HelmRelease` restaurée à l'identique |
+| AC8 (relevé) | Rulesets posés sur `env/demo` : `protection-env-demo` (suppression et poussée forcée interdites) et `ecriture-env-demo` (création et mise à jour réservées à la clé de déploiement) ; environnement `publication` limité par politique de branche ; permissions par défaut des workflows en lecture |
+
+Reste : consigner les preuves d'AC1, AC2, AC6 à AC8 (publication sur `main`, chemin `--sans-flux` sur k3d, tirage sans jeton, relecture des secrets de la CI).

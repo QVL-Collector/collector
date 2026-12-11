@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E3 Mise en vente contrôlée |
-| Statut | Livrée partiellement : AC5 prouvé sur AWS le 2026-12-09 ; AC3 à prouver |
+| Statut | Livrée : AC5 prouvé sur AWS le 2026-12-09, AC3 le 2026-12-11 |
 | Sprint | 1 (J4) |
 | Engagement | Ferme |
 | Estimation | 3 points |
@@ -85,3 +85,14 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 |---|---|
 | AC5 | Liste publique à vide depuis le poste à travers l'ALB : 200 en 0,28 à 0,30 s sur 5 appels (< 500 ms) ([liste-vide-2026-12-09.txt](../docs/mesures/US-010/liste-vide-2026-12-09.txt)) |
 | AC3 | **Non prouvé** : double amorçage du jeu de démonstration sans doublon à jouer au prochain `up` |
+
+### Session AWS 3 du 2026-12-11
+
+Preuves : [amorcage-double-2026-12-11.txt](../docs/mesures/US-010/amorcage-double-2026-12-11.txt), Playwright sur le site déployé [playwright-20261211T135229Z](../docs/mesures/US-020/playwright-20261211T135229Z/liste.txt).
+
+| AC | Résultat |
+|---|---|
+| AC3 | Amorçage joué deux fois de suite : 200 articles publiés après le premier passage ; second passage « catalogue déjà garni, amorçage sauté » ; même jeu (200 articles, 200 identifiants distincts, empreinte des identifiants `45057f13949af8c1` identique), 0 titre en double après chaque passage |
+| AC1, AC2, AC6 | Rejoués par Playwright sur le site déployé : catalogue sans compte (titre, prix, catégorie) sans violation axe sérieuse ; article non publié en 404 par l'API publique |
+
+Tous les AC sont prouvés.

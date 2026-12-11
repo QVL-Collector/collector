@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | En cours : AC2 à AC6 prouvés sur EKS le 2026-12-09 ; AC1 à rejouer depuis le poste, AC7 à relire |
+| Statut | En cours : AC2 à AC6 prouvés sur EKS le 2026-12-09, AC1 depuis le poste le 2026-12-11 ; reste la relecture d'AC7 à tracer |
 | Sprint | 2 (J5), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 5 points |
@@ -85,6 +85,18 @@ Tir `2026-12-09T1632Z-aws` ([evenements.md](../docs/mesures/charge/2026-12-09T16
 | AC5 | `demo.sh` : suivi des pods, nœuds, CPU et files, paliers enchaînés, bilan |
 | AC6 | Rapport HTML k6, résumés JSON, `suivi.csv`, `evenements.md` et 12 CSV Prometheus archivés |
 | AC7 | Adresses masquées (`<ip>`) dans les archives ; relecture MT7 de Martin à tracer |
+
+## Session AWS 3 du 2026-12-11
+
+Tir `2026-12-11T1400Z-aws` depuis le poste à travers l'ALB ([evenements.md](../docs/mesures/charge/2026-12-11T1400Z-aws/evenements.md), [tir-poste-2026-12-11.txt](../docs/mesures/US-016/tir-poste-2026-12-11.txt)), avec vague de soumissions et perte d'un pod.
+
+| AC | Résultat sur EKS |
+|---|---|
+| AC1 | k6 lancé depuis le poste sur `https://collector.qvl-project.com`, code de sortie 0, seuils respectés : 89 707 requêtes, 203,6 req/s en moyenne, p95 101,3 ms, médiane 91,5 ms, 0 % d'erreurs, contrôles 100 % |
+| AC2 | Nouveau pod prêt au relevé où la CPU dépasse la cible (0 s, ≤ 90 s) ; 6 réplicas au plus |
+| AC3 | Retour à 2 réplicas 103 s après le tir (≤ 10 min) |
+| AC6 | Rapport HTML k6, résumés JSON, `suivi.csv`, `evenements.md` et 12 CSV Prometheus archivés |
+| AC7 | Adresses du poste et IP privées des exports Prometheus masquées dans les archives ([PR #107](https://github.com/QVL-Collector/collector/pull/107)) ; relecture MT7 de Martin à tracer |
 
 ## Definition of Done
 

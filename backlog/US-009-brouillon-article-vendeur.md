@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E3 Mise en vente contrôlée |
-| Statut | Livrée côté back et front ; AC5 et AC10 (DevOps) à faire |
+| Statut | Livrée côté back et front ; AC10 prouvé sur AWS le 2026-12-11 ; reste AC5 (validation et publication de l'OpenAPI en CI) |
 | Sprint | 1 (J4) |
 | Engagement | Ferme |
 | Estimation | 5 points |
@@ -85,3 +85,13 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Rapport de revue de code | [US-009-revue-code.md](../docs/rapports/revues/US-009-revue-code.md) |
 | Validation Martin | 2026-10-26 |
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/14 |
+
+### Session AWS 3 du 2026-12-11
+
+Preuve : [roles-base-2026-12-11T135347Z.txt](../docs/mesures/US-009/roles-base-2026-12-11T135347Z.txt). Premier passage ([roles-base-2026-12-11.txt](../docs/mesures/US-009/roles-base-2026-12-11.txt)) rouge sur des données conformes : la preuve comparait `f`/`t` à des booléens rendus en `false`/`true`, corrigé par [PR #103](https://github.com/QVL-Collector/collector/pull/103). Le second passage a tous ses contrôles verts ; son code de sortie 1 vient du nettoyage du script après les contrôles (`job: unbound variable`), `trap` corrigé par [PR #107](https://github.com/QVL-Collector/collector/pull/107).
+
+| AC | Résultat |
+|---|---|
+| AC10 | Base `marche` : `marche_migration` propriétaire, `marche_execution` distinct, ni superutilisateur, ni `CREATEDB`, ni `CREATEROLE` ; `CREATE TABLE` refusé au rôle d'exécution (« permission denied for schema public ») ; connexion sans TLS refusée par RDS (`no pg_hba.conf entry ... no encryption`) ; connexion `verify-full` chiffrée en TLSv1.3 ; aucun Job ni Secret `amorcage-base` restant dans le cluster |
+
+Reste : AC5 (OpenAPI `/v1` validée et publiée par la CI), sans preuve consignée.
