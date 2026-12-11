@@ -397,12 +397,12 @@ preuve_base() {
   sortie="$(kc -n place-de-marche logs "job/$job")"
   printf '%s\n\n' "$sortie"
   if grep -qx 'role marche_execution f f f t' <<<"$sortie" && grep -qx 'role marche_migration f f f t' <<<"$sortie" &&
-    grep -qx 'proprietaire-base marche_migration' <<<"$sortie" && grep -qx 'execution-membre-de-migration f' <<<"$sortie"; then
+    grep -qx 'proprietaire-base marche_migration' <<<"$sortie" && grep -Eqx 'execution-membre-de-migration (f|false)' <<<"$sortie"; then
     resultat ok US-009-AC10-roles "marche_migration propriétaire de la base, marche_execution distinct, ni superutilisateur, ni CREATEDB, ni CREATEROLE"
   else
     resultat ko US-009-AC10-roles "rôles de la base marche inattendus"
   fi
-  if grep -qx 'create-public-execution f' <<<"$sortie" && ! grep -qx 'code-creation 0' <<<"$sortie" &&
+  if grep -Eqx 'create-public-execution (f|false)' <<<"$sortie" && ! grep -qx 'code-creation 0' <<<"$sortie" &&
     grep -qi 'permission denied' <<<"$sortie"; then
     resultat ok US-009-AC10-creation "CREATE TABLE refusé au rôle d'exécution (permission denied for schema public)"
   else
@@ -416,8 +416,8 @@ preuve_base() {
     resultat ko US-009-AC10-sans-tls "connexion sans TLS non refusée"
   fi
   if [ "$(profil)" = aws ]; then
-    if grep -q '^tls t ' <<<"$sortie" && grep -qx 'code-tls 0' <<<"$sortie"; then
-      resultat ok US-009-AC10-tls "connexion du rôle d'exécution chiffrée ($(sed -n 's/^tls t //p' <<<"$sortie"))"
+    if grep -Eq '^tls (t|true) ' <<<"$sortie" && grep -qx 'code-tls 0' <<<"$sortie"; then
+      resultat ok US-009-AC10-tls "connexion du rôle d'exécution chiffrée ($(sed -En 's/^tls (t|true) //p' <<<"$sortie"))"
     else
       resultat ko US-009-AC10-tls "connexion TLS du rôle d'exécution en échec"
     fi
