@@ -1,0 +1,72 @@
+{
+  "sprint": 3,
+  "date": "2026-12-11",
+  "fenetre": { "debut": "2026-11-13", "fin": "2026-12-10" },
+  "run_reference": { "id": 48380497112, "commit": "7847fbd", "conclusion": "success", "duree_min": 14.5 },
+  "tir": "docs/mesures/charge/2026-12-09T1632Z-aws",
+  "I1": { "etat": "non_mesure" },
+  "I2": {
+    "etat": "mesure",
+    "source_tir": "cluster",
+    "p95_consultation_ms": 7.42,
+    "mediane_consultation_ms": 2.98,
+    "requetes_consultation": 89808,
+    "debit_moyen_req_s": 203.131,
+    "delai_hpa_pod_pret_s": 21,
+    "delai_noeud_supplementaire_s": 59
+  },
+  "I3": {
+    "etat": "partiel",
+    "taux_erreur_pct": 0,
+    "remplacement_pod_s": 9,
+    "perdus": null,
+    "ecartes": 0
+  },
+  "I4": {
+    "etat": "mesure_sans_porte",
+    "go_pct": {
+      "libs/platform": 59.2,
+      "services/controle": 69.5,
+      "services/interactions": 74.6,
+      "services/place-de-marche": 86.1,
+      "services/transactions": 62.9,
+      "infra/identite": null
+    },
+    "web_pct": { "lignes": 87.25, "instructions": 87.23, "fonctions": 88.88, "branches": 76.54 }
+  },
+  "I5": { "etat": "partiel", "nouvelles_fonctions_sup_15_go": 0, "global": null, "duplication_pct": null },
+  "I6": {
+    "etat": "mesure",
+    "bloquants": 0,
+    "go_atteignables": 0,
+    "go_non_atteignables": 4,
+    "secrets": 0,
+    "semgrep": 0,
+    "trivy_config_mauvaises_configurations": { "MEDIUM": 34, "LOW": 185 },
+    "dependabot_ouvertes": 0,
+    "exceptions": { "actives": 29, "echues": 0, "renouvelees": 0, "age_max_jours": 19 }
+  },
+  "I7": {
+    "etat": "mesure",
+    "pr_fusionnees": 46,
+    "delai_pr_fusion_mediane_h": 0.22,
+    "premier_passage_vert": { "verts": 33, "total": 46 },
+    "main": { "termines": 46, "verts": 21, "echecs": 12, "annules": 13 },
+    "reussite_main_pct": 45.7,
+    "reussite_main_hors_annulations_pct": 63.6,
+    "delai_pr_main_vert_mediane_h": 0.43,
+    "duree_mediane_main_min": 11.9,
+    "duree_max_main_min": 23.1,
+    "relances": { "pr": 3, "main": 1 }
+  },
+  "I7_sprints_1_2_a_posteriori": {
+    "pr_fusionnees": 26,
+    "delai_pr_fusion_mediane_h": 0.34,
+    "premier_passage_vert": { "verts": 20, "total": 26 },
+    "main": { "termines": 26, "verts": 22, "echecs": 3, "annules": 1 },
+    "reussite_main_pct": 84.6,
+    "delai_pr_main_vert_mediane_h": 0.56,
+    "duree_mediane_main_min": 3.3,
+    "relances": { "pr": 0, "main": 0 }
+  }
+}
