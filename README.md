@@ -122,4 +122,4 @@ Les documents marqués « à venir » sont prévus mais pas encore rédigés.
 
 | Emplacement | Contenu | État |
 |---|---|---|
-| [presentation/](presentation/) | `plan-soutenance.md`, `demo-script.md`, `faq-architecture.md`, `faq-securite.md` | À venir |
+| [presentation/](presentation/) | [plan-soutenance.md](presentation/plan-soutenance.md), [demo-script.md](presentation/demo-script.md), [faq-architecture.md](presentation/faq-architecture.md), [faq-securite.md](presentation/faq-securite.md) | Disponible |

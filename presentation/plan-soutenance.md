@@ -1,6 +1,6 @@
 # Support de soutenance — Collector.shop, POC
 
-Plan diapo par diapo de la présentation individuelle. Démonstration : [demo.md](demo.md). Questions du jury : [questions-jury.md](questions-jury.md).
+Plan diapo par diapo de la présentation individuelle. Démonstration : [demo-script.md](demo-script.md). Questions du jury : [faq-architecture.md](faq-architecture.md) et [faq-securite.md](faq-securite.md).
 
 | Champ | Valeur |
 |---|---|
@@ -175,7 +175,7 @@ Source : [D09](../docs/decisions/D09-observabilite.md) ; [architecture-technique
 - Côté serveur : HPA de la Place de marché, KEDA du Contrôle sous la vague de soumissions, perte forcée d'un pod.
 
 Visuel : deux fenêtres côte à côte, tableau de bord k6 et Grafana ; navigateur.
-Source : scénario minuté et plan B dans [demo.md](demo.md).
+Source : scénario minuté et plan B dans [demo-script.md](demo-script.md).
 
 ## 14. Charge et résilience : les chiffres
 

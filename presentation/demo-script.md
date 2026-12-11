@@ -1,6 +1,6 @@
 # Démonstration de soutenance — scénario minuté et plan B
 
-Diapo 13 du [support](support.md). Durée : **6 min**, puis la fin du tir pendant la diapo 14 (45 s).
+Diapo 13 du [plan de soutenance](plan-soutenance.md). Durée : **6 min**, puis la fin du tir pendant la diapo 14 (45 s).
 Critères visés : C3 (fonctionnalité métier), C5 (environnement managé, disponibilité, montée en charge), C10 (démonstration préparée).
 La consigne exige un **test de charge en soutenance** (M16) et autorise une **vidéo de secours** ([contexte-et-grille.md](../docs/00-cadrage/contexte-et-grille.md) § 3.3, § 3.4).
 
