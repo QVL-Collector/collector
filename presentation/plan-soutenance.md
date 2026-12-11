@@ -120,10 +120,10 @@ Source : [exigences-securite.md](../docs/securite/exigences-securite.md) Synthè
 - Remédiés depuis : exceptions Trivy limitées à leur image (SEC-J6-01, PR #81), politique de mot de passe, session de 8 h et URI locales retirées du realm (SEC-J6-03, SEC-J6-04, PR #84), bases du front épinglées par empreinte (SEC-J6-05, PR #85), Grafana monté et une exception retirée (PR #92).
 - Restent ouverts : validation Sécurité des exceptions non contrôlée par l'outil (SEC-J6-02), preuve CloudWatch des URL présignées (SEC-J6-06, `[session 3]`), masquage trop large dans une preuve (SEC-J6-07).
 - Règle de priorisation : V × I, Must avant Should ; le premier risque critique (paiement) est hors POC et devient la première action du plan.
-- Plan de remédiation du parc du SI (site vitrine, messagerie, postes, wifi) : `[à produire — voir Limites]`.
+- Plan de remédiation du parc du SI : 16 risques sur l'existant (4 critiques, tous liés à un compte : boîte Microsoft 365, administrateur Microsoft 365, WordPress, poste de développement) ; 12 actions à 30 jours pour moins de 500 €, l'authentification multifacteur partout en tête ; puis gestion des postes, RGPD et réaction aux incidents avant l'ouverture de la V1.
 
 Visuel : registre SEC-J6-01 à 07 avec statut (ouvert / corrigé, PR).
-Source : [audit-securite-2026-12-09.md](../docs/audits/audit-securite-2026-12-09.md) § 1, § 6 ; historique git (#81, #84, #85, #92) ; [exigences-securite.md](../docs/securite/exigences-securite.md) § 6.4, § 7.3.
+Source : [audit-securite-2026-12-09.md](../docs/audits/audit-securite-2026-12-09.md) § 1, § 6 ; historique git (#81, #84, #85, #92) ; [exigences-securite.md](../docs/securite/exigences-securite.md) § 6.4, § 7.3 ; [plan-remediation-si.md](../docs/securite/plan-remediation-si.md) § 2, § 3.
 
 ## 9. CI/CD et chaîne d'approvisionnement
 
@@ -239,7 +239,7 @@ Source : [competences-formation.md](../docs/processus/competences-formation.md) 
 - Écarts POC → V1 bornés et documentés : trafic interne en clair dans le VPC, jetons en mémoire (BFF en V1), points uniques de défaillance (RDS Single-AZ, NAT, Keycloak, RabbitMQ), broker sans volume, sauvegardes non démontrées, pas de préproduction.
 - Signature des images vérifiée par `up.sh`, pas encore par une admission dans le cluster ; événements Keycloak absents du groupe d'audit.
 - Frontières de modules tenues par revue, pas par un contrôle automatique ; banc d'intégration multi-services logé dans la Place de marché (tests à `-timeout 25m`).
-- Restes du dossier : plan de remédiation du parc du SI, analyse de la dette J6, relevé des indicateurs du sprint 3, exceptions Trivy de deux images tierces en attente de décision (US-004 AC9).
+- Restes du dossier : analyse de la dette J6, relevé des indicateurs du sprint 3, exceptions Trivy de deux images tierces en attente de décision (US-004 AC9).
 
 Visuel : tableau écart → cible V1 → décision.
 Source : [architecture-technique.md](../docs/architecture/architecture-technique.md) § 9.8 ; [audit d'architecture](../docs/audits/audit-architecture-2026-12-09.md) § 2, § 4 ; [sprint-3.md](../backlog/sprints/sprint-3.md) (décision ouverte sur les exceptions).

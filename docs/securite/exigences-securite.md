@@ -46,7 +46,7 @@ Martin l'a validé le 2026-10-09 comme **référence de sécurité du projet** (
 
 - **Inclus** : les fonctionnalités V1 du contexte (catalogue, comptes, espaces acheteur et vendeur, boutiques, annonces et photos, contrôle de mise en ligne, chat, notifications et emails, paiement par carte et commission, notes, recommandations, back-office et modération, intégration de la détection de fraude), ainsi que la chaîne de livraison et l'hébergement. La publicité ciblée chez les partenaires est reportée en V2 (D01). Elle reste analysée pour préparer son activation.
 - **Architecture retenue** (D02, option B ; [architecture technique](../architecture/architecture-technique.md) v0.2, POC option P2) : quatre services, chacun propriétaire de ses données, dans une zone applicative privée. Place de marché : annonces et catalogue, disponibilité de l'article, comptes et profils, notation, recommandations, alertes de fraude. Transactions : commandes, paiement, commission, séquestre, reversements. Interactions : notifications, messagerie et sa modération. Contrôle de publication : règles sans état, adaptateur de l'outil de fraude. Les échanges entre services (canal avec diffusion, appel synchrone de réservation) entrent dans l'analyse (FC11, §4.11). Aucune technologie n'est choisie.
-- **Exclu** : le SI bureautique de l'entreprise, sauf comme vecteur d'attaque des comptes privilégiés. Les évolutions futures (enchères, streaming, bot avant-vente) seront analysées lors de leur cadrage.
+- **Exclu** : le SI bureautique de l'entreprise, sauf comme vecteur d'attaque des comptes privilégiés. Il est traité dans le [plan de remédiation du parc du SI](plan-remediation-si.md). Les évolutions futures (enchères, streaming, bot avant-vente) seront analysées lors de leur cadrage.
 - **V1 et POC** : les exigences visent la V1 mise en production. Le POC (mise en vente d'un article avec contrôle automatisé de publication, « A enrichie », D01 ; quatre services déployés selon l'option P2 du complément D02, dont Interactions et Transactions réduits) n'en couvre qu'une partie (§6). Les exigences non couvertes seront des constats de l'audit V1, puis des entrées du plan de remédiation (§7).
 
 ### 1.2 Méthode
@@ -782,6 +782,8 @@ Le premier risque critique, **M-PAY-02**, n'est donc pas couvert par le POC. Il 
 |---|---|---|---|---|---|---|---|---|---|---|
 
 6. **Revérification** : une action n'est close qu'une fois la preuve de clôture produite et vérifiée par la fonction Sécurité.
+
+Plan produit : [plan-remediation-si.md](plan-remediation-si.md). Il applique cette méthode au parc du SI existant (Microsoft 365, postes, wifi de l'incubateur, site vitrine, nom de domaine) et reprend la priorisation des écarts de l'application.
 
 ## 8. Hypothèses, limites, révision
 
