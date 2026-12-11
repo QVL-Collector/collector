@@ -194,9 +194,9 @@ CVE-2026-107494 exp:2026-12-23
 CVE-2026-124709 exp:2026-12-23
 CVE-2026-78661 exp:2026-12-23
 
-# composant: infra/observabilite/tiers/supervision.yaml (image prometheus-operator v0.95.2, github.com/klauspost/compress v1.20.1)
-# images: quay.io/prometheus-operator/prometheus-operator
-# justification: correctif publié dans klauspost/compress 1.20.2 mais v0.95.2 est la dernière version de prometheus-operator au 2026-12-11 et n'est pas reconstruite ; faille apparue depuis la session AWS 2
+# composant: infra/observabilite/tiers/supervision.yaml (image prometheus-operator v0.95.2) et tools/lib.sh FLUX_IMAGES (source-controller v1.10.2), github.com/klauspost/compress v1.20.1
+# images: quay.io/prometheus-operator/prometheus-operator ghcr.io/fluxcd/source-controller
+# justification: correctif publié dans klauspost/compress 1.20.2 mais prometheus-operator v0.95.2 et source-controller v1.10.2 sont les dernières versions au 2026-12-11 et n'est pas reconstruite ; faille apparue depuis la session AWS 2
 # mesure: opérateur limité au namespace de sa release, sans webhook d'admission, sans entrée réseau exposée hors cluster, présent seulement en session ; image remontée dès qu'une version reconstruite sort (vérifié à chaque contrôle après déploiement)
 # validation: Martin, 2026-12-11 (décision déléguée)
 # creee: 2026-12-11
