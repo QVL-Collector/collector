@@ -59,6 +59,43 @@
     "duree_max_main_min": 23.1,
     "relances": { "pr": 3, "main": 1 }
   },
+  "session_aws_3": {
+    "date": "2026-12-11",
+    "session": "20261211T1309Z",
+    "tir_poste": {
+      "dossier": "docs/mesures/charge/2026-12-11T1400Z-aws",
+      "source_tir": "poste",
+      "requetes_consultation": 89707,
+      "debit_moyen_req_s": 203.641,
+      "p95_consultation_ms": 101.289,
+      "p90_consultation_ms": 97.961,
+      "mediane_consultation_ms": 91.484,
+      "taux_erreur_pct": 0,
+      "vague": { "requetes": 7198, "p95_ms": 107.88, "taux_erreur_pct": 0 },
+      "delai_hpa_pod_pret_s": 0,
+      "repliques_max_place_de_marche": 6,
+      "retour_repos_place_de_marche_s": 103,
+      "keda_controle_pret_s": 20,
+      "keda_interactions_pret_s": 0,
+      "keda_interactions_reserve": "mesure dédiée commencée avec 2 consommateurs prêts : délai seuil → prêt non isolé",
+      "remplacement_pod_s": 9,
+      "ecartes": 0,
+      "perdus": null
+    },
+    "etalonnage": {
+      "dossier": "docs/mesures/charge/2026-12-11T1420Z-aws",
+      "source_tir": "cluster",
+      "requetes_consultation": 89791,
+      "debit_moyen_req_s": 203.108,
+      "p95_consultation_ms": 9.13,
+      "mediane_consultation_ms": 2.765,
+      "taux_erreur_pct": 0,
+      "comparaison": { "tir": "docs/mesures/charge/2026-12-09T1632Z-aws", "p95_consultation_ms": 7.42 }
+    },
+    "reservations": { "commandes": 1, "chevauchements": 0 },
+    "https_200_s": 1482,
+    "down_min": null
+  },
   "I7_sprints_1_2_a_posteriori": {
     "pr_fusionnees": 26,
     "delai_pr_fusion_mediane_h": 0.34,
