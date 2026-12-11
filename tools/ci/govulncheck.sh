@@ -17,7 +17,7 @@ GOFLAGS='' go install "golang.org/x/vuln/cmd/govulncheck@$VERSION"
 GOVULNCHECK="$(go env GOPATH)/bin/govulncheck"
 
 "$GOVULNCHECK" -format json ./... > "$RAPPORTS/govulncheck-$NOM.json"
-"$GOVULNCHECK" -format sarif ./... > "$RAPPORTS/govulncheck-$NOM.sarif"
+"$GOVULNCHECK" -format sarif ./... | jq '.runs[].results[] |= (if has("stacks") then .stacks |= unique else . end)' > "$RAPPORTS/govulncheck-$NOM.sarif"
 
 jq -s --arg outil "govulncheck-$NOM" '
   [.[] | .finding // empty] as $f
