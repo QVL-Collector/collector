@@ -61,7 +61,7 @@ case "$PROFIL" in k3d | aws) ;; *) usage ;; esac
 case "$PERTE" in pod | noeud | aucune) ;; *) usage ;; esac
 case "$SOURCE" in cluster | poste) ;; *) usage ;; esac
 
-K6_IMAGE="grafana/k6:2.2.0@sha256:9bd01d6941fca969cb61bb57d2da5ee9b385fe2aa8881df3798c196564d6ace6"
+K6_IMAGE="grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276"
 POSTGRES_IMAGE="postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db"
 PAUSE_IMAGE="registry.k8s.io/pause:3.10.1@sha256:278fb9dbcca9518083ad1e11276933a2e96f23de604a3a08cc3c80002767d24c"
 DOSSIER_CHARGE="$DEPOT/tests/charge"
