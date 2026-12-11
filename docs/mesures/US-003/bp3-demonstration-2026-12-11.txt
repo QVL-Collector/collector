@@ -1,0 +1,84 @@
+Démonstration BP3 — US-003 AC8 (ES-05, ES-06) — 2026-12-11
+================================================================
+
+Critère : Given une branche de démonstration contenant une dépendance vulnérable connue et un secret fictif,
+When sa PR est ouverte, Then la CI est rouge et la fusion refusée, alors que main reste verte.
+
+1. Branche de démonstration
+---------------------------
+Branche      : demo/bp3-porte-bloquante (depuis origin/main 7f3a180), supprimée après la démonstration
+Commit       : 667466d0e99ca0210feb4e538855439e4c565fd4
+Contenu fautif volontaire :
+  - web/package.json et web/package-lock.json : lodash 4.17.20 en dépendance directe
+    (dont CVE-2021-23337, élevée, corrigée en 4.17.21 ; Trivy compte 2 élevées corrigeables)
+  - sandbox/demo-bp3/config-fictive.env : une clé fictive tirée au hasard, rattachée à aucun service réel
+    (règle gitleaks par défaut generic-api-key ; valeur jamais recopiée ici)
+Poussée      : acceptée par GitHub, aucune protection de poussée déclenchée (aucun format de jeton de fournisseur).
+
+2. PR de démonstration
+----------------------
+PR           : https://github.com/QVL-Collector/collector/pull/98 (brouillon, sans fusion automatique)
+Titre        : test(bp3): démontrer le blocage de la fusion par les portes de sécurité
+Exécution CI : https://github.com/QVL-Collector/collector/actions/runs/48790878222 (pull_request, BASE 7f3a180, TETE 667466d)
+
+Jobs et conclusions :
+  Changements                                      success
+  Secrets (gitleaks)                               FAILURE  https://github.com/QVL-Collector/collector/actions/runs/48790878222/job/150003308205
+      gitleaks (diff de la PR) : 1 commit analysé, "leaks found: 1" ; compteurs {secrets: 1, bloquants: 1}
+      ::error:: gitleaks (diff de la PR) : secret détecté ; appliquer la procédure de fuite (PILOTAGE § 7)
+      valeur masquée par --redact : 0 occurrence de la valeur fictive dans les journaux du run
+  Configuration et dépendances (Trivy)             FAILURE  https://github.com/QVL-Collector/collector/actions/runs/48790878222/job/150003391531
+      Trivy fs (verrou npm du front) : {HIGH: 2, vulnerabilites_bloquantes: 2, bloquants: 2}
+      ::error:: Trivy (fs, web) : 2 constat(s) bloquant(s) ; détail dans l'onglet sécurité du dépôt
+  Analyse statique (Semgrep)                       success
+  Front (web)                                      success
+  Front (parcours et accessibilité, Playwright)    success
+  Go (modules)                                     skipped (aucun module Go modifié)
+  Workflows et scripts                             skipped (aucun outillage modifié)
+  Compteurs de sécurité (I6)                       success
+  ci-ok                                            FAILURE  https://github.com/QVL-Collector/collector/actions/runs/48790878222/job/150005928967
+      agrégat : changements success, outillage skipped, secrets failure, sast success, config failure,
+                go skipped, web success, e2e success
+      ::error:: au moins un job requis est en échec ou annulé
+  Publication                                      skipped (pull_request)
+  Analyses de code GitHub : gitleaks pass, Semgrep OSS pass, Trivy neutre (SARIF publiés)
+
+État de fusion (2026-12-11T13:43Z) :
+  gh pr view 98 --json mergeStateStatus,mergeable -> {"mergeStateStatus":"BLOCKED","mergeable":"MERGEABLE"}
+  Règle de branche main : vérification requise "ci-ok" (ensemble de règles) ; ci-ok = FAILURE -> fusion refusée.
+  (MERGEABLE = aucun conflit git ; BLOCKED = la vérification requise échoue.)
+
+Clôture : gh pr close 98 --delete-branch
+  gh pr view 98 --json state,mergedAt,closedAt -> {"closedAt":"2026-12-11T13:47:03Z","mergedAt":null,"state":"CLOSED"}
+  PR fermée non fusionnée ; branche distante demo/bp3-porte-bloquante supprimée (git ls-remote vide).
+  Le commit reste lisible par refs/pull/98/head (comportement GitHub) : la valeur y est fictive, rien à révoquer.
+
+3. État de main au même moment
+------------------------------
+Les deux portes exercées par la démonstration restent vertes sur main : gitleaks (historique complet de HEAD,
+la branche de démonstration n'est pas lue) et Trivy config/fs. En revanche ci-ok de main est ROUGE pour une
+cause indépendante de la démonstration : govulncheck signale des vulnérabilités atteignables de la bibliothèque
+standard Go (net/http, toolchain go1.26.11) dans cinq modules.
+
+  c3800ce (push, 13:16Z) https://github.com/QVL-Collector/collector/actions/runs/48790452466  failure
+  7f3a180 (push, 13:18Z) https://github.com/QVL-Collector/collector/actions/runs/48790762063  cancelled (remplacé)
+  d493002 (push, 13:19Z) https://github.com/QVL-Collector/collector/actions/runs/48790880338  cancelled (remplacé)
+  fc6236a (push, 13:23Z) https://github.com/QVL-Collector/collector/actions/runs/48791489241  failure
+      Secrets (gitleaks) success ; Configuration et dépendances (Trivy) success ; Semgrep success ;
+      Front (web) success ; Playwright success ; Workflows et scripts success ; Go (infra/identite) success ;
+      Go (libs/platform, services/controle, services/interactions, services/place-de-marche,
+          services/transactions) failure à l'étape govulncheck (et à la publication de son SARIF, jugé invalide) ;
+      ci-ok failure
+  bcda00f (push, 13:31Z) https://github.com/QVL-Collector/collector/actions/runs/48792828540  en cours, mêmes
+      échecs govulncheck déjà constatés (gitleaks, Trivy, Semgrep, front verts)
+  Dernière exécution verte de main : 7847fbd (schedule, 2026-12-10T20:58Z)
+      https://github.com/QVL-Collector/collector/actions/runs/48646003800  success
+
+4. Verdict AC8
+--------------
+  - CI rouge sur la PR de démonstration (gitleaks et Trivy fs, ci-ok rouge) ............ ATTEINT
+  - Fusion refusée (mergeStateStatus BLOCKED, vérification requise ci-ok en échec) ........ ATTEINT
+  - main verte au même moment ............................................................ NON ATTEINT
+      les portes de la démonstration (gitleaks, Trivy) sont vertes sur main, mais ci-ok de main est rouge
+      à cause d'avis govulncheck sur la bibliothèque standard Go publiés après le 10/12 (sans lien avec
+      la branche de démonstration). À rejouer la partie "main verte" après la montée de la toolchain Go.

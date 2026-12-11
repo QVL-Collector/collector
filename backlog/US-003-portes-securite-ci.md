@@ -78,7 +78,7 @@ Cochée le 2026-12-07 : revue a posteriori au J6, sur les preuves du Suivi ci-de
 
 | Étape | Lien / date |
 |---|---|
-| Rapport de test | |
+| Rapport de test | AC8 : [bp3-demonstration-2026-12-11.txt](../docs/mesures/US-003/bp3-demonstration-2026-12-11.txt) |
 | Rapport de revue de code | [US-003-revue-code.md](../docs/rapports/revues/US-003-revue-code.md) |
 | Validation Martin | 2026-10-26 |
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/2 |
@@ -98,5 +98,13 @@ Prouvé sur le poste, sur une copie du dépôt et des cas d'essai jetables (rien
 | AC5 | Image d'essai `alpine:3.18.0` : 9 critiques ou élevées corrigeables, rouge | Exécution sur l'image d'un service |
 | AC6 | Exceptions complètes à 20 jours : porte verte ; mêmes exceptions échues : contrôle rouge et Trivy rouge ; champ manquant ou échéance > 30 jours : rouge | Démonstration en PR (exception valide puis échue) |
 | AC7 | Compteurs JSON produits par chaque porte ; SARIF générés | SARIF visibles dans l'onglet sécurité ; résumé et artefact `i6` du job `securite` |
-| AC8 | Composants prouvés un par un ci-dessus | Branche BP3 (dépendance vulnérable et secret fictif) : PR rouge et non fusionnable, `main` verte |
+| AC8 | Composants prouvés un par un ci-dessus | Fait le 2026-12-11 sur GitHub, voir ci-dessous ; reste `main` verte |
+
+### Démonstration BP3 sur GitHub (AC8, 2026-12-11)
+
+Preuve archivée : [bp3-demonstration-2026-12-11.txt](../docs/mesures/US-003/bp3-demonstration-2026-12-11.txt).
+
+- PR brouillon [#98](https://github.com/QVL-Collector/collector/pull/98) (lodash 4.17.20 et clé fictive `generic-api-key`) : `Secrets (gitleaks)` rouge (1 secret, valeur masquée), `Configuration et dépendances (Trivy)` rouge (Trivy fs : 2 élevées corrigeables), `ci-ok` rouge ; `mergeStateStatus` BLOCKED. Fermée sans fusion, branche supprimée.
+- `main` au même moment : gitleaks et Trivy verts, la branche de démonstration ne la rougit pas ; mais `ci-ok` rouge pour une cause indépendante (govulncheck : vulnérabilités atteignables de `net/http`, toolchain go1.26.11, cinq modules). Dernière exécution verte : 2026-12-10 (planifiée).
+- Verdict : CI rouge et fusion refusée atteints ; « `main` verte » à rejouer après la montée de la toolchain Go.
 
