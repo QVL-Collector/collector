@@ -201,3 +201,19 @@ CVE-2026-78661 exp:2026-12-23
 # validation: Martin, 2026-12-11 (décision déléguée)
 # creee: 2026-12-11
 CVE-2026-116591 exp:2026-12-23
+
+# composant: infra/observabilite/tiers/supervision.yaml (image kube-state-metrics v2.20.0, google.golang.org/grpc v1.79.3)
+# images: registry.k8s.io/kube-state-metrics/kube-state-metrics
+# justification: corrigée dans grpc 1.82.1 mais v2.20.0 est la dernière version stable de kube-state-metrics au 2026-12-11 (v2.21.0 en pré-version seulement) ; même faille déjà acceptée pour cluster-autoscaler, désormais visible ici depuis la limitation des exceptions par image (SEC-J6-01)
+# mesure: aucune entrée réseau hors métriques internes lues par Prometheus, aucun serveur xDS ni RBAC xDS utilisé, lecture seule de l'API Kubernetes, présent seulement en session ; image remontée dès qu'une version stable reconstruite sort
+# validation: Martin, 2026-12-11 (décision déléguée)
+# creee: 2026-12-11
+GHSA-hrxh-6v49-42gf exp:2026-12-23
+
+# composant: tools/demo.sh K6_IMAGE (image grafana/k6 v2.4.0, musl 1.2.6-r2)
+# images: grafana/k6
+# justification: correctif musl 1.2.6-r3 publié par Alpine mais v2.4.0, la dernière version de k6 au 2026-12-11, n'est pas reconstruite ; outil de tir de charge, pas un composant de l'application
+# mesure: Job éphémère lancé seulement pendant un tir de charge puis supprimé, sans compte de service privilégié ni Secret applicatif, cible limitée à l'adresse du site ; image remontée dès qu'une version reconstruite sort
+# validation: Martin, 2026-12-11 (décision déléguée)
+# creee: 2026-12-11
+CVE-2026-107891 exp:2026-12-23
