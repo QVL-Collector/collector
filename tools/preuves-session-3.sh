@@ -387,7 +387,7 @@ preuve_base() {
   job="preuve-base-$(date -u +%H%M%S)"
   mkdir -p "$TRAVAIL"
   script_base "$TRAVAIL/preuve-base.sh"
-  trap 'retirer_job place-de-marche "$job"' EXIT
+  trap "retirer_job place-de-marche '$job'" EXIT
   printf 'Job %s (namespace place-de-marche, client psql, Secrets base-migration et base-execution du service)\n\n' "$job"
   job_psql place-de-marche "$job" place-de-marche-migration "$TRAVAIL/preuve-base.sh" 180 MIG=base-migration EXE=base-execution
   kc -n place-de-marche wait --for=condition=complete "job/$job" --timeout=4m >/dev/null || {
@@ -667,7 +667,7 @@ preuve_incident() {
   printf '%s : Contrôle arrêté (%s)\n' "$(heure)" "$(kc -n controle get deployment controle -o jsonpath='{.spec.replicas} réplica voulu, {.status.readyReplicas} prêt')"
   reponse="$(curl -s --max-time 15 -w '\n%{http_code}' -K "$TRAVAIL/vendeur.conf" -H "X-Correlation-Id: $correlation" \
     -H 'Content-Type: application/json' -X POST "$URL_MARCHE/marche/v1/vendeur/articles" \
-    --data '{"titre":"Incident de contrôle US-014","description":"Article de preuve de la session AWS 3, état correct.","categorieId":"figurines","prix":{"montantCentimes":2500,"devise":"EUR"},"fraisDePort":{"montantCentimes":500,"devise":"EUR"}}')"
+    --data '{"titre":"Incident de controle US-014","description":"Article de preuve de la session AWS 3, etat correct.","categorieId":"figurines","prix":{"montantCentimes":2500,"devise":"EUR"},"fraisDePort":{"montantCentimes":500,"devise":"EUR"}}')"
   code="${reponse##*$'\n'}"
   [ "$code" = 201 ] || echec "brouillon refusé ($code)"
   article="$(printf '%s' "${reponse%$'\n'*}" | jq -r '.id')"
@@ -878,7 +878,7 @@ preuve_interactions_keda() {
   printf 'Ralentissement du consommateur : la table notification est verrouillée en écriture %s s (Job %s, rôle de migration), Interactions reste à 1 consommateur prêt mais n'"'"'acquitte plus, les décisions de la vague s'"'"'accumulent\n\n' "$VERROU_S" "$job"
   mkdir -p "$TRAVAIL"
   script_verrou "$TRAVAIL/preuve-verrou.sh"
-  trap 'retirer_job interactions "$job"' EXIT
+  trap "retirer_job interactions '$job'" EXIT
   job_psql interactions "$job" interactions-migration "$TRAVAIL/preuve-verrou.sh" $((VERROU_S + 120)) MIG=base-migration
   t0="$(maintenant)"
   printf 'heure\tvoulus\tprêts\tfile (vue par le HPA de KEDA)\n'

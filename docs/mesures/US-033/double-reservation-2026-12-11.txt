@@ -1,0 +1,12 @@
+# US-033 — Aucune double réservation en base après le tir (AC3)
+Début 2026-12-11T14:13:04Z ; contexte collector ; dépôt 7847fbd ; commande preuves-session-3.sh tir-poste
+
+Requête (rôle de migration de transactions, Job éphémère) : commandes d'un même article dont les fenêtres de réservation se chevauchent
+
+[14:13:26Z] US-033 AC3 : 1 commande(s) en base, aucun article réservé deux fois (fenêtres de réservation qui se chevauchent : 0)
+
+ok  US-033-AC3                         1 commande(s) en base, aucune double réservation
+
+Tous les contrôles sont verts.
+
+Fin 2026-12-11T14:13:27Z ; verdict ok (code 0)

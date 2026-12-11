@@ -1,0 +1,18 @@
+# US-033 — Réservation pendant le tir de charge (AC3)
+Début 2026-12-11T14:07:00Z ; contexte collector ; dépôt 7847fbd ; commande preuves-session-3.sh tir-poste
+
+[14:07:35Z] 2 vendeurs de test prêts, jetons d'accès (5 min) dans acheteurs.json ; retrait : --retirer
+14:07:37Z : article eb2a5464-ab32-457a-b018-26db9d051a4f, deux acheteurs de test, pendant le tir
+acheteur 1 : 201 (commande 39ba6da5-8b9d-4de0-96f4-5638042b3f50)
+acheteur 2, même article : 409
+acheteur 1, nouvel essai : 200 (commande 39ba6da5-8b9d-4de0-96f4-5638042b3f50)
+fiche publique : reserve=true
+
+ok  US-033-AC3-reservation             réservation et commande créées pendant le tir
+ok  US-033-AC3-second-acheteur         second acheteur refusé (409, article indisponible)
+ok  US-033-AC3-rejeu                   nouvel essai du même acheteur : même commande (200)
+ok  US-033-AC3-fiche                   article affiché réservé
+
+Tous les contrôles sont verts.
+
+Fin 2026-12-11T14:07:40Z ; verdict ok (code 0)

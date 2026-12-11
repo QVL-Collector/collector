@@ -1,0 +1,11 @@
+# US-014-015 — Incident provoqué retrouvé par son identifiant de corrélation (US-014 AC3, AC4)
+Début 2026-12-11T13:54:56Z ; contexte collector ; dépôt 7847fbd ; commande preuves-session-3.sh incident
+
+Identifiant de corrélation de l'incident : a3ade022-def9-4269-8eb7-a877d081173e
+[13:55:37Z] 1 vendeurs de test prêts, jetons d'accès (5 min) dans vendeur.json ; retrait : --retirer
+
+13:55:38Z : incident provoqué, Contrôle arrêté (KEDA en pause à 0 réplica)
+13:55:52Z : Contrôle arrêté (0 réplica voulu,  prêt)
+[13:56:04Z] ERREUR : brouillon refusé (400)
+
+Fin 2026-12-11T13:56:20Z ; verdict ko (code 1)

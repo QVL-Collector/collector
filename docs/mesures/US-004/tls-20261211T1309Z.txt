@@ -1,0 +1,48 @@
+Rapport TLS de collector.qvl-project.com, session 20261211T1309Z, 2026-12-11T14:34:01Z
+
+HTTP : 301 -> https://collector.qvl-project.com:443/controle?x=1
+
+tls1 :
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1
+    Protocol  : TLSv1
+    Cipher    : 0000
+
+tls1_1 :
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.1
+    Protocol  : TLSv1.1
+    Cipher    : 0000
+
+tls1_2 :
+New, TLSv1.2, Cipher is ECDHE-RSA-AES128-GCM-SHA256
+Protocol: TLSv1.2
+    Protocol  : TLSv1.2
+    Cipher    : ECDHE-RSA-AES128-GCM-SHA256
+
+Certificat :
+subject=CN=collector.qvl-project.com
+issuer=C=US, O=Amazon, CN=Amazon RSA 2048 M01
+notAfter=May 11 23:59:59 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:collector.qvl-project.com, DNS:*.collector.qvl-project.com
+
+En-têtes de https://collector.qvl-project.com/ :
+HTTP/1.1 200 OK
+Date: Fri, 11 Dec 2026 14:34:08 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 486
+Connection: keep-alive
+Server: nginx
+Last-Modified: Wed, 09 Dec 2026 18:31:27 GMT
+ETag: "6b199e7f-1e6"
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://collector-photos-9b53143001.s3.us-east-1.amazonaws.com; font-src 'self'; connect-src 'self' https://auth.collector.qvl-project.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Cache-Control: no-cache
+Accept-Ranges: bytes
+Strict-Transport-Security: max-age=31536000; includeSubDomains

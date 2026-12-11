@@ -1,0 +1,34 @@
+# US-009 — Rôles de la base, refus côté base, TLS exigé, amorçage nettoyé (AC10)
+Début 2026-12-11T13:52:31Z ; contexte collector ; dépôt 7847fbd ; commande preuves-session-3.sh base
+
+Job preuve-base-135231 (namespace place-de-marche, client psql, Secrets base-migration et base-execution du service)
+
+== Rôles de la base marche, lus par le rôle de migration
+role marche_execution f f f t
+role marche_migration f f f t
+proprietaire-base marche_migration
+create-public-execution false
+execution-membre-de-migration false
+== CREATE TABLE par le rôle d'exécution (transaction annulée)
+ERROR:  permission denied for schema public
+LINE 1: CREATE TABLE preuve_us009_ac10 (id integer);
+                     ^
+code-creation 3
+== Connexion sans TLS (sslmode=disable), rôle d'exécution
+psql: error: connection to server at "<hote-rds>" (<ip-privee>), port 5432 failed: FATAL:  no pg_hba.conf entry for host "<ip-privee>", user "marche_execution", database "marche", no encryption
+code-sans-tls 2
+== Connexion avec TLS vérifié (sslmode=verify-full), rôle d'exécution
+tls true TLSv1.3
+code-tls 0
+
+ko  US-009-AC10-roles                  rôles de la base marche inattendus
+ko  US-009-AC10-creation               le rôle d'exécution a pu créer une table, ou refus d'un autre motif
+ok  US-009-AC10-sans-tls               connexion sans TLS refusée par RDS
+ko  US-009-AC10-tls                    connexion TLS du rôle d'exécution en échec
+
+== Job et Secret maître de l'amorçage après up
+ok  US-009-AC10-nettoyage              aucun Job amorcage-base ni Secret amorcage-base (mot de passe maître) dans le cluster
+
+3 contrôle(s) rouge(s).
+
+Fin 2026-12-11T13:53:21Z ; verdict ko (code 1)

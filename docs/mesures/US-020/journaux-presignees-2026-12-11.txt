@@ -1,0 +1,24 @@
+# US-020 — Aucune URL présignée dans les journaux, CSP limitée au bucket (AC8)
+Début 2026-12-11T14:13:35Z ; contexte collector ; dépôt 7847fbd ; commande preuves-session-3.sh presignees
+
+Fenêtre de recherche : depuis 2026-12-11T13:08:44Z (début de l'allumage de la session)
+
+== Politique de sécurité du contenu servie par le front
+img-src 'self' blob: https://collector-photos-9b53143001.s3.us-east-1.amazonaws.com
+ok  US-020-AC8-csp                     img-src limité au bucket des photos (hôte exact) et à l'origine du site
+
+== URL présignées générées pendant la fenêtre (fiches publiques avec photo)
+10 URL présignée(s) servie(s) par l'API sur 10 fiche(s) (non reproduites ici)
+ok  US-020-AC8-generees                URL présignées réellement émises dans la fenêtre : la recherche n'est pas vide par construction
+
+Attente de 90 s : acheminement Fluent Bit → CloudWatch
+
+== Occurrences dans les journaux du 13:08:44Z au 14:15:10Z
+groupe;événements de la fenêtre;X-Amz-Signature;X-Amz-Credential;X-Amz-Security-Token;insensible à la casse
+/collector/app;112984;0;0;0;0
+/collector/audit;3800;0;0;0;0
+ok  US-020-AC8-journaux                aucune URL présignée dans 116743 événements journalisés de la fenêtre
+
+Tous les contrôles sont verts.
+
+Fin 2026-12-11T14:15:58Z ; verdict ok (code 0)

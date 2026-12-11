@@ -1,0 +1,26 @@
+# US-008 AC3 et AC6, US-022 AC6 — comptes de démonstration et preuves d’identité par l’API
+Début 2026-12-11T14:46:36Z ; contexte collector ; dépôt 7847fbd
+
+== US-008 AC3 : comptes du realm collector (mots de passe générés pour la session, jamais affichés)
+demo-acheteur	actif	-
+demo-admin	actif	CONFIGURE_TOTP
+demo-vendeur-a	actif	-
+demo-vendeur-b	actif	-
+demo-vendeur-a roles=default-roles-collector,vendeur
+demo-vendeur-b roles=default-roles-collector,vendeur
+demo-acheteur roles=acheteur,default-roles-collector
+demo-admin roles=admin,default-roles-collector
+ok   US-008-AC3                         vendeur A, vendeur B, acheteur et admin présents avec leur rôle ; mot de passe absent du dépôt
+
+== US-022 AC6 : connexion par le flux code + PKCE du client collector-web
+demo-admin, après le mot de passe : etape-suivante HTTP 302 id="kc-page-title",id="kc-totp-settings-form",id="totp",kc-totp-secret-qr-code,kc-totp-settings,kc-totp-supported-apps,name="totp"
+ok   US-022-AC6-admin                   second facteur (OTP) exigé de l'admin après le mot de passe, aucun code d'autorisation
+demo-vendeur-a, après le mot de passe : code-autorisation obtenu
+ok   US-022-AC6-vendeur                 aucun second facteur pour le vendeur : code d'autorisation dès le mot de passe
+
+== US-008 AC6 : rotation du jeton de rafraîchissement (jetons jamais affichés)
+premier usage du jeton de rafraîchissement : HTTP 200, nouveau jeton émis : oui
+rejeu du même jeton : HTTP 400, erreur invalid_grant (Maximum allowed refresh token reuse exceeded)
+ok   US-008-AC6                         jeton de rafraîchissement déjà utilisé refusé au rejeu (invalid_grant, rotation)
+
+Tous les contrôles sont verts.

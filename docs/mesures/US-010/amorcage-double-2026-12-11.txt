@@ -1,0 +1,30 @@
+# US-010 — Amorçage du jeu de démonstration rejoué sans doublon (AC3)
+Début 2026-12-11T13:44:00Z ; contexte collector ; dépôt 7847fbd ; commande preuves-session-3.sh amorcage
+
+avant :                total annoncé 0 ; articles lus 0 ; identifiants distincts 0 ; titres distincts 0 ; empreinte des identifiants e3b0c44298fc1c14
+
+== Amorçage du jeu de démonstration, passage 1 (13:44:01Z)
+[13:44:42Z] limite de débit du tir posée pour l'adresse du poste (D13 voie b), Place de marché redéployée
+[13:46:54Z] 20 vendeurs de test prêts, jetons d'accès (5 min) dans jetons.json ; retrait : --retirer
+[13:46:54Z] amorçage : 200 articles soumis par 20 vendeurs de test
+[13:47:00Z] catalogue garni : 200 articles publiés
+[13:47:48Z] limite de débit du tir retirée (tirAdresse vide), Place de marché redéployée avec la limite nominale
+[13:48:02Z] 1 vendeurs de test prêts, jetons d'accès (5 min) dans sonde.json ; retrait : --retirer
+[13:48:14Z] US-027 AC5 : test de limitation rejoué après le tir, 429 à la requête 31 (limite nominale rétablie)
+après le passage 1 :  total annoncé 200 ; articles lus 200 ; identifiants distincts 200 ; titres distincts 200 ; empreinte des identifiants 45057f13949af8c1
+
+== Amorçage du jeu de démonstration, passage 2 (13:49:10Z)
+[13:49:57Z] limite de débit du tir posée pour l'adresse du poste (D13 voie b), Place de marché redéployée
+[13:49:58Z] catalogue déjà garni (200 articles publiés), amorçage sauté
+[13:50:51Z] limite de débit du tir retirée (tirAdresse vide), Place de marché redéployée avec la limite nominale
+[13:51:18Z] 1 vendeurs de test prêts, jetons d'accès (5 min) dans sonde.json ; retrait : --retirer
+[13:51:30Z] US-027 AC5 : test de limitation rejoué après le tir, 429 à la requête 31 (limite nominale rétablie)
+après le passage 2 :  total annoncé 200 ; articles lus 200 ; identifiants distincts 200 ; titres distincts 200 ; empreinte des identifiants 45057f13949af8c1
+
+ok  US-010-AC3-amorce                  200 articles publiés après le premier passage
+ok  US-010-AC3-meme-jeu                second passage : même jeu (200 articles, empreinte 45057f13949af8c1), aucun identifiant en double
+ok  US-010-AC3-sans-doublon            titres en double : 0 après le passage 1, 0 après le passage 2
+
+Tous les contrôles sont verts.
+
+Fin 2026-12-11T13:52:15Z ; verdict ok (code 0)

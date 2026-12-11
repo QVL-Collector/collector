@@ -1,0 +1,253 @@
+# US-004 — Allumage chronométré, HTTPS 200 en 45 min au plus (AC2)
+Début 2026-12-11T13:08:28Z ; contexte aucun ; dépôt 7847fbd ; commande preuves-session-3.sh up
+
+Début du up : 2026-12-11T13:08:28Z
+[13:08:28Z] G5 : cumul estimé 1.12 $, seuil d'arrêt 35.00 $ (70 % de 50 $)
+[13:08:34Z] identité : rôle voclabs, compte masqué, région us-east-1, profil collector-lab
+[13:08:34Z] fin de session du lab à 18:06, reste 237 min
+[13:08:44Z] couche persistante présente : zone et certificat ISSUED
+[13:08:44Z] état vide : G2, inventaire strict avant allumage (AC4)
+[13:08:49Z] identité : rôle voclabs, compte masqué, région us-east-1, profil collector-lab
+État du 2026-12-11T13:08:49Z (région us-east-1)
+
+Couche persistante
+  route53:zone                 présente
+  acm:certificat               ISSUED
+  s3:bucket-photos             présent, accès public bloqué
+  logs:/collector/app          rétention 7 jours
+  logs:/collector/audit        rétention 30 jours
+
+[13:09:07Z] identité : rôle voclabs, compte masqué, région us-east-1, profil collector-lab
+Inventaire du 2026-12-11T13:09:07Z (région us-east-1)
+Inventaire vide hors couche persistante.
+[13:09:58Z] session 20261211T1309Z, adresse du poste relevée (non consignée)
+[13:09:59Z] purge du bucket des photos (D07)
+[13:10:02Z] lancement de terraform apply (ALB restreint au poste, ME5)
+data.aws_partition.courante: Refresh complete after 0s [id=aws]
+data.aws_caller_identity.courante: Refresh complete after 1s [id=<compte>]
+data.aws_kms_alias.secrets_eks: Refresh complete after 1s [id=arn:aws:kms:us-east-1:<compte>:alias/collector-secrets-eks]
+data.aws_ssm_parameter.ami_eks: Refresh complete after 1s [id=/aws/service/eks/optimized-ami/1.35/amazon-linux-2023/x86_64/standard/recommended/image_id]
+data.aws_ssm_parameter.version_ami_eks: Refresh complete after 1s [id=/aws/service/eks/optimized-ami/1.35/amazon-linux-2023/x86_64/standard/recommended/release_version]
+data.aws_route53_zone.collector: Refresh complete after 1s [id=Z09494721JNIE0RFRPOI0]
+data.aws_acm_certificate.collector: Refresh complete after 1s [id=arn:aws:acm:us-east-1:<compte>:certificate/860e18f3-c86b-49ea-8f84-66afb1a4c0ad]
+Plan: 65 to add, 0 to change, 0 to destroy.
+aws_db_parameter_group.postgres: Creation complete after 2s [id=collector]
+aws_eip.nat: Creation complete after 3s [id=eipalloc-0edd8613218c174dd]
+aws_vpc.principal: Creation complete after 3s [id=vpc-0a015b603723a55dd]
+aws_internet_gateway.principal: Creation complete after 1s [id=igw-0e4aed19effe0b64c]
+aws_subnet.prive[1]: Creation complete after 1s [id=subnet-03dd8d9a1befd64c9]
+aws_subnet.prive[0]: Creation complete after 1s [id=subnet-0d9830ae1f2f8f983]
+aws_subnet.public[1]: Creation complete after 1s [id=subnet-00620ac56c03b1c5c]
+aws_subnet.public[0]: Creation complete after 1s [id=subnet-0452a8ce630fec939]
+aws_lb_target_group.front: Creation complete after 2s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:targetgroup/collector-front/ea964995abc61ad1]
+aws_lb_target_group.application["transactions"]: Creation complete after 2s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:targetgroup/collector-transactions/43fe7b3ac06bb93a]
+aws_lb_target_group.application["interactions"]: Creation complete after 2s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:targetgroup/collector-interactions/9ad33e6c015a0d71]
+aws_lb_target_group.application["keycloak"]: Creation complete after 2s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:targetgroup/collector-keycloak/45ddaccd891a0419]
+aws_default_security_group.defaut: Creation complete after 3s [id=sg-0a3439e2e78ddaf53]
+aws_security_group.rds: Creation complete after 3s [id=sg-0ded62b55a834c5ac]
+aws_security_group.alb: Creation complete after 3s [id=sg-08cde11c4707aef20]
+aws_route_table.public: Creation complete after 2s [id=rtb-0c407e51438b9801a]
+aws_lb_target_group.application["place-de-marche"]: Creation complete after 2s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:targetgroup/collector-placedemarch/bfa29ce81967a865]
+aws_vpc_security_group_egress_rule.alb_application["keycloak"]: Creation complete after 0s [id=sgr-09e65e8cddd03046b]
+aws_vpc_security_group_egress_rule.alb_cibles: Creation complete after 0s [id=sgr-0d4d7612d14b662b5]
+aws_vpc_security_group_ingress_rule.alb["443"]: Creation complete after 0s [id=sgr-0710f8d0e07e013f9]
+aws_vpc_security_group_ingress_rule.alb["80"]: Creation complete after 0s [id=sgr-0289c88eca770bc68]
+aws_launch_template.noeuds: Creation complete after 7s [id=lt-001ac49509fe6149b]
+aws_vpc_security_group_egress_rule.alb_application["interactions"]: Creation complete after 1s [id=sgr-0a8351df81ce05dac]
+aws_vpc_security_group_egress_rule.alb_application["transactions"]: Creation complete after 1s [id=sgr-00669de2172820b8c]
+aws_db_subnet_group.prive: Creation complete after 1s [id=collector]
+aws_route_table_association.public[1]: Creation complete after 1s [id=rtbassoc-0711a015ffaac0af6]
+aws_vpc_security_group_egress_rule.alb_application["place-de-marche"]: Creation complete after 1s [id=sgr-08605f1c52ea5f0b2]
+aws_route_table_association.public[0]: Creation complete after 1s [id=rtbassoc-096cbb67037a5c700]
+aws_lb.public: Creation complete after 2m23s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:loadbalancer/app/collector/0cfef37487d6c3a3]
+aws_lb_listener.http: Creation complete after 1s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:listener/app/collector/0cfef37487d6c3a3/44fad7dcfbfa7433]
+aws_lb_listener.https: Creation complete after 1s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:listener/app/collector/0cfef37487d6c3a3/7dba384fa819c2df]
+aws_lb_listener_rule.interne_refus[0]: Creation complete after 0s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:listener-rule/app/collector/0cfef37487d6c3a3/7dba384fa819c2df/2005ce06d88ace2f]
+aws_lb_listener_rule.front: Creation complete after 0s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:listener-rule/app/collector/0cfef37487d6c3a3/7dba384fa819c2df/b5e863a0b6b9b324]
+aws_lb_listener_rule.application["interactions"]: Creation complete after 0s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:listener-rule/app/collector/0cfef37487d6c3a3/7dba384fa819c2df/f08b84c306a0f8f5]
+aws_lb_listener_rule.application["transactions"]: Creation complete after 0s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:listener-rule/app/collector/0cfef37487d6c3a3/7dba384fa819c2df/2f2645783b125fd8]
+aws_lb_listener_rule.auth_refus[0]: Creation complete after 1s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:listener-rule/app/collector/0cfef37487d6c3a3/7dba384fa819c2df/5876c49a4d20a249]
+aws_lb_listener_rule.application["keycloak"]: Creation complete after 1s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:listener-rule/app/collector/0cfef37487d6c3a3/7dba384fa819c2df/c77dd8d5edcbd9c7]
+aws_lb_listener_rule.application["place-de-marche"]: Creation complete after 1s [id=arn:aws:elasticloadbalancing:us-east-1:<compte>:listener-rule/app/collector/0cfef37487d6c3a3/7dba384fa819c2df/282c51edb30406be]
+aws_nat_gateway.unique: Creation complete after 2m26s [id=nat-0f89235f2329444d7]
+aws_route_table.prive: Creation complete after 1s [id=rtb-0217ce8ff3bc7731f]
+aws_route_table_association.prive[1]: Creation complete after 1s [id=rtbassoc-0224d19e9ba0fcd28]
+aws_route_table_association.prive[0]: Creation complete after 1s [id=rtbassoc-0f3d1eef8eb2849ab]
+aws_vpc_endpoint.s3: Creation complete after 8s [id=vpce-01164d2a146db6ad3]
+aws_route53_record.alb[""]: Creation complete after 46s [id=Z09494721JNIE0RFRPOI0_collector.qvl-project.com_A]
+aws_route53_record.alb["auth."]: Creation complete after 46s [id=Z09494721JNIE0RFRPOI0_auth.collector.qvl-project.com_A]
+aws_db_instance.principale: Creation complete after 6m51s [id=db-ISZK64SDAPOFXBHO7Y2CQGHGCQ]
+aws_eks_cluster.principal: Creation complete after 10m41s [id=collector]
+aws_vpc_security_group_ingress_rule.noeuds_nodeport: Creation complete after 1s [id=sgr-0fb39b594538bce80]
+aws_vpc_security_group_ingress_rule.rds_noeuds: Creation complete after 1s [id=sgr-08c44a57bd4e0c301]
+aws_vpc_security_group_ingress_rule.noeuds_application["keycloak"]: Creation complete after 1s [id=sgr-05ffd3eb023974729]
+aws_vpc_security_group_ingress_rule.noeuds_application["transactions"]: Creation complete after 1s [id=sgr-073bb5b4d4da04ee5]
+aws_vpc_security_group_ingress_rule.noeuds_application["interactions"]: Creation complete after 1s [id=sgr-0d9187529e0ff1763]
+aws_vpc_security_group_ingress_rule.noeuds_application["place-de-marche"]: Creation complete after 1s [id=sgr-05c0e7e4043002416]
+aws_eks_addon.avant_noeuds["kube-proxy"]: Creation complete after 8s [id=collector:kube-proxy]
+aws_eks_addon.avant_noeuds["vpc-cni"]: Creation complete after 8s [id=collector:vpc-cni]
+aws_eks_node_group.principal: Creation complete after 1m28s [id=collector:collector-noeuds]
+aws_autoscaling_group_tag.autodecouverte["k8s.io/cluster-autoscaler/collector"]: Creation complete after 1s [id=eks-collector-noeuds-eed132a1-d4cc-b6b7-80d1-30f7b89d1860,k8s.io/cluster-autoscaler/collector]
+aws_autoscaling_group_tag.autodecouverte["k8s.io/cluster-autoscaler/enabled"]: Creation complete after 1s [id=eks-collector-noeuds-eed132a1-d4cc-b6b7-80d1-30f7b89d1860,k8s.io/cluster-autoscaler/enabled]
+aws_autoscaling_attachment.noeuds: Creation complete after 1s [id=eks-collector-noeuds-eed132a1-d4cc-b6b7-80d1-30f7b89d1860-<compte><compte>01]
+aws_autoscaling_attachment.application["place-de-marche"]: Creation complete after 1s [id=eks-collector-noeuds-eed132a1-d4cc-b6b7-80d1-30f7b89d1860-<compte><compte>03]
+aws_autoscaling_attachment.application["keycloak"]: Creation complete after 1s [id=eks-collector-noeuds-eed132a1-d4cc-b6b7-80d1-30f7b89d1860-<compte><compte>04]
+aws_autoscaling_attachment.application["interactions"]: Creation complete after 1s [id=eks-collector-noeuds-eed132a1-d4cc-b6b7-80d1-30f7b89d1860-<compte><compte>02]
+aws_autoscaling_attachment.application["transactions"]: Creation complete after 1s [id=eks-collector-noeuds-eed132a1-d4cc-b6b7-80d1-30f7b89d1860-<compte><compte>05]
+aws_eks_addon.apres_noeuds["coredns"]: Creation complete after 15s [id=collector:coredns]
+aws_eks_addon.apres_noeuds["metrics-server"]: Creation complete after 36s [id=collector:metrics-server]
+Apply complete! Resources: 65 added, 0 changed, 0 destroyed.
+[13:23:05Z] G1 : armement de la destruction programmée (T-30, T-10)
+[13:23:14Z] planification collector-t30-node-group armée à 17:36 (eks:deleteNodegroup)
+[13:23:17Z] planification collector-t30-rds armée à 17:36 (rds:deleteDBInstance)
+[13:23:19Z] planification collector-t30-alb armée à 17:36 (elasticloadbalancingv2:deleteLoadBalancer)
+[13:23:21Z] planification collector-t30-nat armée à 17:36 (ec2:deleteNatGateway)
+[13:23:23Z] planification collector-t10-cluster-eks armée à 17:56 (eks:deleteCluster)
+[13:23:25Z] planification collector-t10-eip armée à 17:56 (ec2:releaseAddress)
+[13:23:25Z] G1 : 6 planification(s) armée(s) sur 6 attendue(s) d'après l'état (6 cibles facturables au plus : node group, RDS, ALB, NAT, cluster, adresse)
+#< CLIXML
+<Objs Version="<ip>" xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N="SourceId">1</I64><PR N="Record"><AV>Pr�paration des modules � la premi�re utilisation.</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj><Obj S="progress" RefId="1"><TNRef RefId="0" /><MS><I64 N="SourceId">2</I64><PR N="Record"><AV>New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand QQBkAGQALQBUAHkAcABlACAALQBBAHMAcwBlAG0AYgBsAHkATgBhAG0AZQAgAFAAcgBlAHMAZQBuAHQAYQB0AGkAbwBuAEYAcgBhAG0AZQB3AG8AcgBrADsAIABbAFMAeQBzAHQAZQBtAC4AVwBpAG4AZABvAHcAcwAuAE0AZQBzAHMAYQBnAGUAQgBvAHgAXQA6ADoAUwBoAG8AdwAoACcAQwBvAGwAbABlAGMAdABvAHIAIAA6ACAAbABhAG4AYwBlAHIAIABiAGEAcwBoACAAdABvAG8AbABzAC8AZABvAHcAbgAuAHMAaAAgAG0AYQBpAG4AdABlAG4AYQBuAHQALgAgAEQAZQBzAHQAcgB1AGMAdABpAG8AbgAgAHAAcgBvAGcAcgBhAG0AbQDpAGUAIADgACAAMQA3ADoAMwA2ACwAIABmAGkAbgAgAGQAdQAgAGwAYQBiACAA4AAgADEAOAA6ADAANgAgADoAIABkAG8AdwBuAC4AcwBoACAAZABvAGkAdAAgAGYAaQBuAGkAcgAgAGEAdgBhAG4AdAAgAKsAIABFAG4AZAAgAEwAYQBiACAAuwAuACcALAAgACcAQwBvAGwAbABlAGMAdABvAHIAJwAsACAAJwBPAEsAJwAsACAAJwBXAGEAcgBuAGkAbgBnACcALAAgACcATwBLACcALAAgACcAUwBlAHIAdgBpAGMAZQBOAG8AdABpAGYAaQBjAGEAdABpAG8AbgAnACkAIAB8ACAATwB1AHQALQBOAHUAbABsAA=='</AV><AI>1350372364</AI><Nil /><PI>-1</PI><PC>100</PC><T>Completed</T><SR>0</SR><SD>1/1 termin�</SD></PR></MS></Obj><Obj S="progress" RefId="2"><TNRef RefId="0" /><MS><I64 N="SourceId">3</I64><PR N="Record"><AV>New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries</AV><AI>1310323502</AI><Nil /><PI>-1</PI><PC>100</PC><T>Completed</T><SR>0</SR><SD>1/1 termin�</SD></PR></MS></Obj><Obj S="progress" RefId="3"><TNRef RefId="0" /><MS><I64 N="SourceId">4</I64><PR N="Record"><AV>Register-ScheduledTask -TaskName 'Collector-rappel-fin-lab' -Action $action -Trigger $declencheur -Settings $reglages -Force | Out-Null</AV><AI>1683484187</AI><Nil /><PI>-1</PI><PC>100</PC><T>Completed</T><SR>0</SR><SD>1/1 termin�</SD></PR></MS></Obj></Objs>[13:23:29Z] G7 : rappel programmé sur le poste à 17:21 (45 min avant la fin du lab)
+[13:23:34Z] observabilité : up-observabilite.sh (D09, US-014, US-015)
+[13:23:37Z] groupes de journaux présents avec rétention : /collector/app=7 /collector/audit=30 
+[13:23:42Z] namespaces observabilite (restricted) et journaux (exception hostPath), refus par défaut et flux autorisés posés
+[13:23:46Z] mot de passe administrateur de Grafana tiré pour cette session (Secret grafana-admin, hors valeurs Helm)
+[13:23:50Z] 3 tableaux de bord posés (ConfigMap tableaux-collector, montée en fichiers dans Grafana)
+[13:25:02Z] Prometheus, Grafana, kube-state-metrics et opérateur prêts (kube-prometheus-stack 94.5.0)
+I1211 14:25:08.043050    3324 warnings.go:107] "Warning: would violate PodSecurity \"baseline:latest\": hostPath volumes (volumes \"conteneurs\", \"pods\")"
+[13:25:14Z] Fluent Bit prêt sur chaque nœud, sortie CloudWatch Logs /collector/app et /collector/audit
+[13:25:18Z] relevés (services, canal) et règles d'alerte posés
+[13:25:18Z] observabilité prête en 2 min ; Grafana : kubectl --context collector -n observabilite port-forward svc/supervision-grafana 3000:80, utilisateur admin, mot de passe dans le Secret grafana-admin
+[13:25:18Z] application : up-flux.sh (US-007)
+[13:25:19Z] env/demo 578bfaa6c029, chart et empreintes de main 7847fbdc07d2
+[13:25:25Z] signature vérifiée : ghcr.io/qvl-collector/place-de-marche@sha256:e58079e20679d942bb43ee4a1eb0dd102605e957f79c1d792e310c1b431aba45
+[13:25:30Z] signature vérifiée : ghcr.io/qvl-collector/controle@sha256:179aad109e979ade13eb038ba32a490d11b046ebc28153537c1a2b1c8b55278e
+[13:25:35Z] signature vérifiée : ghcr.io/qvl-collector/interactions@sha256:18992fb4b76d43f5a75d1aa016abaa53e28f90cbdfc68965fb962146d5a41404
+[13:25:40Z] signature vérifiée : ghcr.io/qvl-collector/transactions@sha256:020714118cf1a9e5d1559fda316c866e47b7066e90dd5cfc9516526df9d74831
+[13:25:47Z] signature vérifiée : ghcr.io/qvl-collector/front@sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585
+[13:25:53Z] signature vérifiée : ghcr.io/qvl-collector/keycloak@sha256:2ce746fc46318e6dd1f5876a67b0b28ec058a0594f9536de830c61881b1eea08
+[13:25:54Z] NodePorts lus dans Terraform : front.nodePort=30080 identite.nodePort=30081 placeDeMarche.nodePort=30082 interactions.nodePort=30083 transactions.nodePort=30084
+[13:25:56Z] bucket des photos : collector-photos-9b53143001
+Warning: resource serviceaccounts/default is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+Warning: resource serviceaccounts/default is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+Warning: resource serviceaccounts/default is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+Warning: resource serviceaccounts/default is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+Warning: resource serviceaccounts/default is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+Warning: resource serviceaccounts/default is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+Warning: resource serviceaccounts/default is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+Warning: resource configmaps/collector-nodeports-autorises is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+[13:26:22Z] namespaces applicatifs (PSS restricted, quotas, plafonds), refus par défaut, DNS et admission posés
+[13:27:10Z] KEDA 2.21.1 installé : secrets lus dans keda seul (ni get générique ni liste hors keda), entrée et sortie filtrées, authentification canal-supervision
+[13:27:24Z] Cluster Autoscaler installé (chart 9.61.0) : node group collector découvert par ses étiquettes, identité LabRole du nœud par l'IMDS
+[13:28:34Z] bases, rôles de migration et d'exécution amorcés ; Secret maître supprimé (MD2)
+[13:29:06] Identifiants generes pour : marche controle interactions keda admin-canal (dans .genere/, ignore par git et par Helm)
+[13:29:24] Secrets poses : canal/rabbitmq-interne, canal-amqp par service, keda/canal-supervision
+[13:29:24Z] Secrets posés, chacun dans le seul namespace de son service (repris s'ils existaient)
+[13:29:45Z] Flux installé dans collector : deux contrôleurs, droits du seul namespace, usurpation du seul deployeur, sortie sans IMDS (MP4)
+[13:29:53Z] sources épinglées (env/demo 578bfaa6c029, main 7847fbdc07d2) ; attente de la réconciliation
+[13:33:07Z] fumée : front disponible
+[13:33:11Z] fumée : place-de-marche disponible
+[13:33:13Z] fumée : controle disponible
+[13:33:16Z] fumée : interactions disponible
+[13:33:18Z] fumée : transactions disponible
+[13:33:20Z] fumée : keycloak disponible
+[13:33:25Z] fumée : catalogue des catégories 200
+[13:33:25Z] application déployée en 9 min (Flux)
+[13:33:26Z] attente du premier HTTPS 200 sur https://collector.qvl-project.com/ (30 min au plus)
+[13:33:26Z] X4 : HTTPS 200 en 25 min (cible 45, alerte 60)
+[13:33:27Z] contrôle après déploiement : TLS, X17, XE4, X20 (AC7 à AC9, AC11)
+[13:33:31Z] identité : rôle voclabs, compte masqué, région us-east-1, profil collector-lab
+[13:33:34Z] contrôle après déploiement de la session 20261211T1309Z (ALB ouvert : )
+TLS (AC7)
+  [ok  ] TLS   redirection-80               301 vers https
+  [ok  ] TLS   tls1                         refus
+  [ok  ] TLS   tls1_1                       refus
+  [ok  ] TLS   tls1_2                       accepte
+  [ok  ] TLS   certificat                   chaîne valide, expiration à plus de 30 jours
+  [ok  ] TLS   hsts                         max-age=31536000; includeSubDomains
+  [ok  ] TLS   hsts-404                     présent sur la réponse fixe 404
+X17 exposition (AC8)
+  [ok  ] X17   adresses-publiques           2 de l'ALB, 1 de la NAT, aucune autre
+  [ok  ] X17   balayage-alb                 <ip> : seuls 443 et 80 (301) répondent
+  [ok  ] X17   balayage-alb                 <ip> : seuls 443 et 80 (301) répondent
+  [ok  ] X17   balayage-nat                 <ip> : aucun port ouvert
+  [ok  ] X17   api-plage                    publicAccessCidrs limité au /32 du poste, point privé actif (MS1)
+  [ok  ] X17   rds-privee                   PubliclyAccessible false
+  [ok  ] X17   noeuds-prives                aucune instance avec adresse publique
+  [ok  ] X17   hors-plage                   api-eks : delai depuis une adresse AWS hors plage
+  [ok  ] X17   hors-plage                   rds : delai depuis une adresse AWS hors plage
+  [ok  ] X17   hors-plage                   alb-443-<ip> : delai depuis une adresse AWS hors plage
+  [ok  ] X17   hors-plage                   alb-80-<ip> : delai depuis une adresse AWS hors plage
+  [ok  ] X17   hors-plage                   alb-443-<ip> : delai depuis une adresse AWS hors plage
+  [ok  ] X17   hors-plage                   alb-80-<ip> : delai depuis une adresse AWS hors plage
+  [ok  ] X17   hors-plage                   nat-22-<ip> : delai depuis une adresse AWS hors plage
+  [ok  ] X17   load-balancers               un seul : collector
+  [ok  ] X17   services-lb                  aucun Service LoadBalancer
+  [ok  ] X17   nodeports                    seuls les NodePorts de la liste Terraform sont publiés (30080 30083 30081 30082 30084 , MS5)
+  [ok  ] X17   ecouteurs                    80 et 443
+  [ok  ] X17   ecouteur-80                  redirection 301 seule
+  [ok  ] X17   ecouteur-443                 TLS 1.2 minimum, 404 par défaut
+  [ok  ] X17   regles-alb                   seules les règles de l'IaC (liste blanche)
+  [ok  ] X17   groupe-alb                   80 et 443 depuis le poste seul (ME5)
+  [ok  ] XE4   liste-blanche                32 chemins interdits : 404 hors front ; page statique, 400 ou 404 sur le front
+  [ok  ] X17   sortie-sans-imds             toute sortie exclut l'IMDS dans chaque namespace applicatif (union des politiques)
+X20 secrets et analyses (AC9)
+  [info] X20   valeurs                      1 valeur(s) de secret de session cherchée(s), jamais affichées
+  [ok  ] X20   etat-ephemere                aucune occurrence
+  [ok  ] X20   releases-helm                aucune occurrence
+  [ok  ] X20   objets-cluster               aucune occurrence
+  [ok  ] X20   journaux-poste               aucune occurrence
+  [ok  ] X20   journaux-ci                  aucune occurrence
+  [ok  ] X20   cles-sensibles-etat          aucune clé password, secret_string, private_key renseignée (MI4)
+  [ok  ] X20   montages                     chaque pod ne monte que ses Secrets (infra/k8s/secrets-autorises.txt)
+  [ok  ] X20   droits-keda                  opérateur KEDA : Secrets lisibles dans keda seul (auth can-i get secrets)
+  [ko  ] X20   analyse-image                cr.fluentbit.io/fluent/fluent-bit:5.2.1@sha256:8db4e4fc1009fd6dabac7e6a3366ad006ca0c3a140ea938db79044d52964943d : constat bloquant (rapports/i6-trivy-controle-image-1.json)
+  [ok  ] X20   analyse-image                docker.io/grafana/grafana:13.4.0-distroless-slim@sha256:0f5bd28fe40d19592a66e501317e5b542e8d73a93edb69f78e84127ffd991fcc : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+  [ko  ] X20   analyse-image                ghcr.io/fluxcd/helm-controller:v1.7.2@sha256:cc944eff709767f9a4d22de6b52dfa330f<compte>ed7787320b056b84f8 : constat bloquant (rapports/i6-trivy-controle-image-3.json)
+  [ko  ] X20   analyse-image                ghcr.io/fluxcd/source-controller:v1.10.2@sha256:1405a9e460833df9aff920664243c0df271f42be05e0bf38db31d2b7e9ebbaab : constat bloquant (rapports/i6-trivy-controle-image-4.json)
+  [ok  ] X20   analyse-image                ghcr.io/kedacore/keda-admission-webhooks:2.21.1@sha256:5f4b0b0f7831b9f53738be85e99449a1747a5effa970305fe602455ab0f4fcd3 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+  [ok  ] X20   analyse-image                ghcr.io/kedacore/keda-metrics-apiserver:2.21.1@sha256:747e376b3e80dc4f72bf4f7043f47cc4cdb56f34b1aed9531789f474996e1c84 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+  [ok  ] X20   analyse-image                ghcr.io/kedacore/keda:2.21.1@sha256:d09d92c0a310e3057a3c54df387b99abf2bf31352218dbe1adcb00e807886488 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+  [ok  ] X20   analyse-image                ghcr.io/qvl-collector/controle@sha256:179aad109e979ade13eb038ba32a490d11b046ebc28153537c1a2b1c8b55278e : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+  [ok  ] X20   analyse-image                ghcr.io/qvl-collector/front@sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+  [ok  ] X20   analyse-image                ghcr.io/qvl-collector/interactions@sha256:18992fb4b76d43f5a75d1aa016abaa53e28f90cbdfc68965fb962146d5a41404 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+  [ok  ] X20   analyse-image                ghcr.io/qvl-collector/keycloak@sha256:2ce746fc46318e6dd1f5876a67b0b28ec058a0594f9536de830c61881b1eea08 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+  [ok  ] X20   analyse-image                ghcr.io/qvl-collector/place-de-marche@sha256:e58079e20679d942bb43ee4a1eb0dd102605e957f79c1d792e310c1b431aba45 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+  [ok  ] X20   analyse-image                ghcr.io/qvl-collector/transactions@sha256:020714118cf1a9e5d1559fda316c866e47b7066e90dd5cfc9516526df9d74831 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+  [ok  ] X20   analyse-image                quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2@sha256:cc74ddedad4ab1c49446971f6d51302ad4303d8660a2018af925c7f62c114304 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+  [ko  ] X20   analyse-image                quay.io/prometheus-operator/prometheus-operator:v0.95.2@sha256:7986c2afa118c9dea07d01c5e1a29555824582e92f6ee8607591d1a7178acf29 : constat bloquant (rapports/i6-trivy-controle-image-15.json)
+  [ok  ] X20   analyse-image                quay.io/prometheus/prometheus:v3.17.0-rc.0-distroless@sha256:1994924cbc1520c16283d2485383abacfe04b1a08b76b465919bfd74bd79e7ce : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+  [ko  ] X20   analyse-image                rabbitmq:4.3.8-management@sha256:188a8aa3939d71770319697fc2cdd47f1e5e8f1ad450c7cab802c498ccd01afc : constat bloquant (rapports/i6-trivy-controle-image-17.json)
+  [ok  ] X20   analyse-image                registry.k8s.io/autoscaling/cluster-autoscaler:v1.35.3@sha256:d45370bcadf7ae5e7a52281ccd79f7c0a72d0cf983b036bdc4f1afb2c34eebe3 : aucune vulnérabilité critique ou élevée corrigeable, aucun secret
+  [ko  ] X20   analyse-image                registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0@sha256:42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b : constat bloquant (rapports/i6-trivy-controle-image-19.json)
+  [ok  ] X20   analyse-iac                  Trivy config infra : aucun constat critique ou élevé
+  [ok  ] X20   ami                          AMI des nœuds 1.35.11-20261204, la recommandée (MS9)
+[13:43:42Z] contrôle ROUGE : ouverture de l'ALB refusée (AC10) ; détail dans docs/mesures/US-004/controle-20261211T1309Z.txt
+[13:43:46Z] session prête ; destruction programmée à 17:36 et 17:56
+[13:43:46Z] RAPPEL : lancer down.sh au plus tard à 17:36 ; il doit finir AVANT « End Lab » (18:06).
+[13:43:46Z] RAPPEL : lab arrêté, LabRole perd ses droits et la destruction programmée échoue (XP00 S8b) : tout ce qui reste allumé est facturé.
+[13:43:46Z] ERREUR : contrôle après déploiement rouge : ALB restreint au poste, ouverture refusée (AC10) ; corriger puis relancer le contrôle
+
+Fin du up : 2026-12-11T13:43:46Z ; code de sortie de up.sh : 1 ; durée totale : 36 min
+
+Phases horodatées de ce up (docs/mesures/sessions.csv) :
+2026-12-11T13:10:01Z;20261211T1309Z;up;controles;77;identité, fenêtre, budget, persistant, inventaire
+2026-12-11T13:23:29Z;20261211T1309Z;up;apply:aws_lb_listener.https;155;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:29Z;20261211T1309Z;up;apply:aws_nat_gateway.unique;157;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:29Z;20261211T1309Z;up;apply:aws_db_instance.principale;424;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:29Z;20261211T1309Z;up;apply:aws_eks_cluster.principal;651;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:29Z;20261211T1309Z;up;apply:aws_eks_addon.avant_noeuds["kube-proxy"];660;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:29Z;20261211T1309Z;up;apply:aws_eks_addon.avant_noeuds["vpc-cni"];660;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:29Z;20261211T1309Z;up;apply:aws_eks_node_group.principal;748;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:30Z;20261211T1309Z;up;apply:aws_eks_addon.apres_noeuds["coredns"];763;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:30Z;20261211T1309Z;up;apply:aws_eks_addon.apres_noeuds["metrics-server"];783;fin de création depuis le lancement de l'apply
+2026-12-11T13:23:30Z;20261211T1309Z;up;apply;808;apply terminé
+2026-12-11T13:23:34Z;20261211T1309Z;up;noeuds-ready;890;kubeconfig et nœuds Ready
+2026-12-11T13:25:18Z;20261211T1309Z;up;observabilite;994;Prometheus, Grafana, Fluent Bit vers CloudWatch Logs
+2026-12-11T13:33:25Z;20261211T1309Z;up;application;1481;application installée (Flux)
+2026-12-11T13:33:26Z;20261211T1309Z;up;https-200;1482;premier HTTPS 200 en 25 min (cible 45, alerte 60)
+ok  US-004-AC2                         HTTPS 200 en 24 min 42 s après le début du up.sh (≤ 45 min, X4) ; lancement de la commande → 200 : 24 min
+Note : code 1 de up.sh après le HTTPS 200 (contrôle après déploiement, AC9) : hors AC2.
+
+Tous les contrôles sont verts.
+
+Fin 2026-12-11T13:43:47Z ; verdict ok (code 0)

@@ -1,0 +1,60 @@
+# US-007 — Empreinte non signée refusée, version saine conservée (AC4, cas négatif)
+Début 2026-12-11T13:52:31Z ; contexte collector ; dépôt 7847fbd ; commande preuves-session-3.sh flux-refus
+
+env/demo au commit 578bfaa6c0298cf3fd3c9ad75aafc2af613c3a15
+Empreinte saine d'Interactions : ghcr.io/qvl-collector/interactions@sha256:18992fb4b76d43f5a75d1aa016abaa53e28f90cbdfc68965fb962146d5a41404
+Empreinte forgée : ghcr.io/qvl-collector/interactions@sha256:1a287a52fb9d2e3d151bde0d18aabc17ef74d036a2862a65771c0fb42764a416
+Nature : index des signatures publié par cosign (sha256-<empreinte>) : artefact présent dans le dépôt GHCR d'Interactions, jamais signé
+
+@@ -2,7 +2,7 @@
+ images:
+   place-de-marche: ghcr.io/qvl-collector/place-de-marche@sha256:e58079e20679d942bb43ee4a1eb0dd102605e957f79c1d792e310c1b431aba45
+   controle: ghcr.io/qvl-collector/controle@sha256:179aad109e979ade13eb038ba32a490d11b046ebc28153537c1a2b1c8b55278e
+-  interactions: ghcr.io/qvl-collector/interactions@sha256:18992fb4b76d43f5a75d1aa016abaa53e28f90cbdfc68965fb962146d5a41404
++  interactions: ghcr.io/qvl-collector/interactions@sha256:1a287a52fb9d2e3d151bde0d18aabc17ef74d036a2862a65771c0fb42764a416
+   transactions: ghcr.io/qvl-collector/transactions@sha256:020714118cf1a9e5d1559fda316c866e47b7066e90dd5cfc9516526df9d74831
+   front: ghcr.io/qvl-collector/front@sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585
+   keycloak: ghcr.io/qvl-collector/keycloak@sha256:2ce746fc46318e6dd1f5876a67b0b28ec058a0594f9536de830c61881b1eea08
+
+== cosign verify sur l'empreinte forgée (identité du workflow de main)
+Error: no signatures found
+error during command execution: no signatures found
+
+
+== Application déployée avant
+controle/controle ghcr.io/qvl-collector/controle@sha256:179aad109e979ade13eb038ba32a490d11b046ebc28153537c1a2b1c8b55278e
+front/front ghcr.io/qvl-collector/front@sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585
+identite/keycloak ghcr.io/qvl-collector/keycloak@sha256:2ce746fc46318e6dd1f5876a67b0b28ec058a0594f9536de830c61881b1eea08
+interactions/interactions ghcr.io/qvl-collector/interactions@sha256:18992fb4b76d43f5a75d1aa016abaa53e28f90cbdfc68965fb962146d5a41404
+place-de-marche/place-de-marche ghcr.io/qvl-collector/place-de-marche@sha256:e58079e20679d942bb43ee4a1eb0dd102605e957f79c1d792e310c1b431aba45
+transactions/transactions ghcr.io/qvl-collector/transactions@sha256:020714118cf1a9e5d1559fda316c866e47b7066e90dd5cfc9516526df9d74831
+application   True   Helm upgrade succeeded for release collector/application.v5 with chart collector-application@0.1.1+7847fbdc07d2.1
+canal         True   Helm install succeeded for release canal/canal.v1 with chart collector-canal@0.1.1+7847fbdc07d2
+
+== up-flux.sh avec le fichier forgé ; contexte fictif k3d-preuve-refus-sans-cluster : la vérification des signatures précède tout accès au cluster, un refus manqué échouerait sans rien déployer
+[13:53:04Z] signature vérifiée : ghcr.io/qvl-collector/place-de-marche@sha256:e58079e20679d942bb43ee4a1eb0dd102605e957f79c1d792e310c1b431aba45
+[13:53:12Z] signature vérifiée : ghcr.io/qvl-collector/controle@sha256:179aad109e979ade13eb038ba32a490d11b046ebc28153537c1a2b1c8b55278e
+[13:53:17Z] signature absente ou d'une autre identité : ghcr.io/qvl-collector/interactions@sha256:1a287a52fb9d2e3d151bde0d18aabc17ef74d036a2862a65771c0fb42764a416
+[13:53:24Z] signature vérifiée : ghcr.io/qvl-collector/transactions@sha256:020714118cf1a9e5d1559fda316c866e47b7066e90dd5cfc9516526df9d74831
+[13:53:30Z] signature vérifiée : ghcr.io/qvl-collector/front@sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585
+[13:53:35Z] signature vérifiée : ghcr.io/qvl-collector/keycloak@sha256:2ce746fc46318e6dd1f5876a67b0b28ec058a0594f9536de830c61881b1eea08
+[13:53:36Z] ERREUR : AC4 : déploiement refusé, au moins une image n'est pas signée par le workflow de main
+code de sortie de up-flux.sh : 1
+
+== Application déployée après
+controle/controle ghcr.io/qvl-collector/controle@sha256:179aad109e979ade13eb038ba32a490d11b046ebc28153537c1a2b1c8b55278e
+front/front ghcr.io/qvl-collector/front@sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585
+identite/keycloak ghcr.io/qvl-collector/keycloak@sha256:2ce746fc46318e6dd1f5876a67b0b28ec058a0594f9536de830c61881b1eea08
+interactions/interactions ghcr.io/qvl-collector/interactions@sha256:18992fb4b76d43f5a75d1aa016abaa53e28f90cbdfc68965fb962146d5a41404
+place-de-marche/place-de-marche ghcr.io/qvl-collector/place-de-marche@sha256:e58079e20679d942bb43ee4a1eb0dd102605e957f79c1d792e310c1b431aba45
+transactions/transactions ghcr.io/qvl-collector/transactions@sha256:020714118cf1a9e5d1559fda316c866e47b7066e90dd5cfc9516526df9d74831
+application   True   Helm upgrade succeeded for release collector/application.v5 with chart collector-application@0.1.1+7847fbdc07d2.1
+canal         True   Helm install succeeded for release canal/canal.v1 with chart collector-canal@0.1.1+7847fbdc07d2
+
+ok  US-007-AC4-refus                   empreinte non signée refusée par la vérification cosign avant tout déploiement
+ok  US-007-AC4-autres                  les autres images d'env/demo restent vérifiées (identité du workflow de main)
+ok  US-007-AC4-version-saine           application inchangée sur collector après le refus
+
+Tous les contrôles sont verts.
+
+Fin 2026-12-11T13:53:53Z ; verdict ok (code 0)
