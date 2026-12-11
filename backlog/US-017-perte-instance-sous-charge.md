@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | En cours : AC1, AC3, AC4 prouvés sur EKS le 2026-12-09 ; AC2 à inscrire au relevé du sprint |
+| Statut | En cours : AC1, AC3, AC4 prouvés sur EKS le 2026-12-09 ; AC2 fait le 2026-12-11 (I3 inscrit dans [indicateurs-sprint-3.md](../docs/mesures/indicateurs-sprint-3.md)) ; passage à « Livrée » à valider par Martin |
 | Sprint | 2 (J5), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 2 points |
@@ -67,7 +67,7 @@ Tir `2026-12-09T1632Z-aws` ([evenements.md](../docs/mesures/charge/2026-12-09T16
 | AC | Résultat sur EKS |
 |---|---|
 | AC1 | Pod de la Place de marché supprimé de force au pic (5 pods prêts) : retour à 5 pods prêts en 9 s (≤ 60 s) ; 0 % d'erreurs sur la fenêtre du tir (89 808 requêtes) |
-| AC2 | I3 = 0,00 % mesuré ; **à inscrire** dans `indicateurs-sprint-3.md` à la clôture |
+| AC2 | I3 = 0,00 % mesuré ; inscrit le 2026-12-11 dans [indicateurs-sprint-3.md](../docs/mesures/indicateurs-sprint-3.md) (événements perdus : non mesurés) |
 | AC3 | Palier « perte d'un pod » de `demo.sh`, reprise affichée |
 | AC4 | 2 réplicas au repos sur AWS, budget d'interruption et répartition par nœud du chart |
 
