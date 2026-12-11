@@ -34,7 +34,7 @@ Le lab dure 4 h au plus ; `down.sh` doit être terminé avant « End Lab » ([to
 1. « Start Lab », noter l'heure de fin du compteur ; identifiants dans le profil `collector-lab`, jamais dans le chat ni le dépôt.
 2. Depuis le réseau qui servira pendant la soutenance (l'ALB, l'API EKS et la limite de débit du tir sont réglés sur l'adresse du poste, D13) :
    `bash tools/up.sh --fin-lab HH:MM`
-   Durée constatée : HTTPS 200 en 16 min, puis contrôle après déploiement ([sessions.csv](../docs/mesures/sessions.csv) ; 25 à 35 min au total selon [session-aws-3.md](../docs/processus/session-aws-3.md)).
+   Durée constatée : HTTPS 200 en 16 min (2026-11-20) et en 24 min 42 s (2026-12-11, application complète), puis contrôle après déploiement ([sessions.csv](../docs/mesures/sessions.csv) ; 25 à 35 min au total selon [session-aws-3.md](../docs/processus/session-aws-3.md)).
 3. Catalogue garni : `bash tools/demo.sh --contexte collector --amorcage-seul` (200 articles par 20 vendeurs de test au tir du 2026-12-09).
 4. `bash tools/status.sh` : session, temps restant, pods et HPA.
 
@@ -74,9 +74,9 @@ T0 = début de la diapo 13 (vers 9:00 de la présentation). Repères du tir tir�
 | 5:15 – 6:00 | Onglet 3, k6 | Taux d'erreurs, p95 | « Le verdict est automatique : le tir échoue si p95 ≥ 500 ms ou erreurs ≥ 1 %. » → diapo 14 |
 | Diapo 14 (≈ 7:30) | Terminal 1 | Code de sortie k6 0, bilan par AC, retour au repos | « Les mesures sont archivées d'office dans `docs/mesures/charge/`. » |
 
-Résultats de ce tir : `[session 3]` pour la répétition, à remplacer par les valeurs du jour si le tir de la soutenance est archivé.
+Résultats du même tir joué depuis le poste en session AWS 3 (2026-12-11, [evenements.md](../docs/mesures/charge/2026-12-11T1400Z-aws/evenements.md)) : 89 707 requêtes, 203,6 req/s en moyenne, p95 101,3 ms, 0 % d'erreurs, code k6 0 ; Place de marché 2 → 6 réplicas, retour à 2 en 103 s ; Contrôle à 2 consommateurs 20 s après le seuil ; Interactions de 1 à 2 consommateurs pendant la vague ; pod perdu remplacé en 9 s. À remplacer par les valeurs du jour si le tir de la soutenance est archivé.
 
-Segment facultatif, seulement en avance de plus de 45 s : connexion admin avec second facteur (OTP), écran « à vérifier ». Preuve OTP admin attendue de la session 3 (US-022 AC6, `[session 3]`) ; ne pas l'improviser si elle n'a pas été répétée.
+Segment facultatif, seulement en avance de plus de 45 s : connexion admin avec second facteur (OTP), écran « à vérifier ». Preuve OTP admin faite par l'API en session 3 (US-022 AC6, [identite-api-2026-12-11.txt](../docs/mesures/US-008/identite-api-2026-12-11.txt)) : à la première connexion, l'admin arrive sur l'écran d'enrôlement TOTP ; le parcours navigateur n'a pas été répété, ne pas l'improviser.
 
 ## 4. Incidents prévus pendant la démonstration
 
@@ -110,14 +110,14 @@ Ne jamais déboguer devant le jury : une tentative, puis le plan B.
 | Charge, chiffres | p95, débit, erreurs de la consultation et de la vague | `docs/mesures/charge/2026-12-09T1632Z-aws/catalogue-resume.json`, `vague-resume.json` |
 | Charge, côté serveur | Réplicas, CPU, files, nœuds, p95 (CSV Prometheus) | `docs/mesures/charge/2026-12-09T1632Z-aws/prometheus/` |
 | Ajout de nœud | Cluster Autoscaler : nœud en 59 s, retour en 251 s | `docs/mesures/charge/2026-12-09T1646Z-aws-autoscaler/evenements.md` |
-| Tir de la session 3 | Tir depuis le poste, KEDA d'Interactions, réservation pendant le tir | `[session 3]` : `docs/mesures/charge/<horodatage>-aws/`, `docs/mesures/US-016/`, `docs/mesures/US-033/` |
-| HTTPS et TLS | Redirection, TLS 1.0 et 1.1 refusés, HSTS | `docs/mesures/US-004/tls-20261209T1507Z.txt` |
-| Allumage et extinction | Phases horodatées, HTTPS 200 en 16 min, extinction « destroy 0, inventaire 0 » | `docs/mesures/sessions.csv` |
+| Tir de la session 3 | Tir depuis le poste, KEDA d'Interactions, réservation pendant le tir | `docs/mesures/charge/2026-12-11T1400Z-aws/` (rapport HTML, `evenements.md`, `prometheus/`), `docs/mesures/US-016/tir-poste-2026-12-11.txt`, `docs/mesures/US-033/` |
+| HTTPS et TLS | Redirection, TLS 1.0 et 1.1 refusés, HSTS | `docs/mesures/US-004/tls-20261209T1507Z.txt`, `tls-20261211T1309Z.txt` |
+| Allumage et extinction | Phases horodatées, HTTPS 200 en 16 min puis en 24 min 42 s (2026-12-11), extinction « destroy 0, inventaire 0 » | `docs/mesures/sessions.csv`, `docs/mesures/US-004/up-2026-12-11.txt` |
 | État en session | Temps restant, coût estimé (0,38 $/h), couche persistante | `docs/mesures/US-004/status-2026-12-09.txt` |
 | Cloisonnement | 163 ok, 0 ko | `docs/mesures/US-006/cloisonnement-eks-2026-12-09.txt` |
-| Livraison signée | Images vérifiées, Flux sans liaison de cluster | `docs/mesures/US-007/flux-eks-2026-12-09.txt` ; refus et retour arrière : `[session 3]` |
+| Livraison signée | Images vérifiées, Flux sans liaison de cluster ; empreinte non signée refusée ; retour arrière automatique | `docs/mesures/US-007/flux-eks-2026-12-09.txt`, `refus-non-signee-2026-12-11.txt`, `retour-arriere-2026-12-11.txt` |
 | Observabilité | Contrôles verts, valeurs piégées masquées, alerte `.ecartes` | `docs/mesures/US-014-015/observabilite-aws-2026-12-09.txt`, `alerte-ecartes-aws-2026-12-09.txt` |
-| Parcours navigateur | Playwright sur le site déployé : catalogue, photo et CSP, FR/EN, axe-core | `[session 3]` : `docs/mesures/US-020/playwright-<horodatage>/rapport-html/` |
+| Parcours navigateur | Playwright sur le site déployé : 21 tests verts (connexion, en-têtes, catalogue, photo et CSP, FR/EN, axe-core) | `docs/mesures/US-020/playwright-20261211T135229Z/rapport-html/index.html` |
 | Parcours métier sans AWS | Rapports de test par AC (refus coordonnées, revalidation, contrôle fermé par défaut, notification) | `docs/rapports/tests/US-018-rapport-tests.md`, `US-021-…`, `US-024-…`, `US-028-…` |
 
 Phrase de transition : « L'environnement AWS n'est pas disponible ; voici la même démonstration enregistrée le `[date]`, et les preuves brutes archivées dans le dépôt. »

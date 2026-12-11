@@ -3,7 +3,7 @@
 15 min d'échange après la présentation. Le jury est composé de spécialistes : réponse courte, terme exact, preuve citée ; reconnaître une limite plutôt que la contourner ([contexte-et-grille.md](../docs/00-cadrage/contexte-et-grille.md) § 3.4).
 Base : [audit d'architecture](../docs/audits/audit-architecture-2026-12-09.md) § 6, repris et complété ; [audit de sécurité](../docs/audits/audit-securite-2026-12-09.md) ; décisions D01 à D14.
 
-Forme de chaque réponse : **réponse en une phrase**, puis l'argument, puis la preuve. `[session 3]` : à compléter avec les résultats du 2026-12-11.
+Forme de chaque réponse : **réponse en une phrase**, puis l'argument, puis la preuve. Résultats de la session AWS 3 du 2026-12-11 reportés.
 
 Questions de sécurité : [faq-securite.md](faq-securite.md). La numérotation Q1 à Q36 est commune aux deux fichiers.
 
@@ -17,7 +17,7 @@ Preuve : [D02](../docs/decisions/D02-decoupage-applicatif.md) ; [INDEX.md](../do
 ### Q2. « Une seule instance RDS : ce n'est pas une base par service. »
 
 **Une base et deux rôles par service, dans une instance, pour le coût.** Chaque service a un rôle de migration et un rôle d'exécution ; un service ne peut pas lire la base d'un autre, et c'est testé dans les deux sens. Une instance par service multiplierait le coût sans changer l'isolation logique démontrée.
-Preuve : [D07](../docs/decisions/D07-donnees.md) ; `reservation_bout_en_bout_test.go` (AC8, cité par l'audit d'architecture § 1) ; refus du `CREATE TABLE` au rôle d'exécution : `[session 3]` (`docs/mesures/US-009/`).
+Preuve : [D07](../docs/decisions/D07-donnees.md) ; `reservation_bout_en_bout_test.go` (AC8, cité par l'audit d'architecture § 1) ; refus du `CREATE TABLE` au rôle d'exécution (« permission denied for schema public ») et connexion sans TLS refusée par RDS : `docs/mesures/US-009/roles-base-2026-12-11T135347Z.txt`.
 
 ### Q3. « Votre appel synchrone couple deux services. »
 
@@ -62,7 +62,7 @@ Preuve : [D05](../docs/decisions/D05-communication-interservice.md) ; [XP02](../
 ### Q11. « Vous parlez d'OpenTelemetry : où sont vos traces ? »
 
 **Il n'y a pas d'export de traces dans le POC.** Le contexte de trace W3C est propagé en HTTP et AMQP et recopié dans les journaux, avec l'identifiant de corrélation ; c'est ce qui permet de suivre un parcours dans CloudWatch. L'export est une cible V1. La documentation a été corrigée en ce sens.
-Preuve : audit d'architecture m1 ; [architecture-technique.md](../docs/architecture/architecture-technique.md) § 9.6 ; parcours de corrélation dans CloudWatch : `[session 3]` (`docs/mesures/US-014-015/`).
+Preuve : audit d'architecture m1 ; [architecture-technique.md](../docs/architecture/architecture-technique.md) § 9.6 ; parcours de corrélation dans CloudWatch, incident du Contrôle arrêté retrouvé par son identifiant (8 événements, cause `controle.demande_relancee`) : `docs/mesures/US-014-015/incident-correlation-2026-12-11T135648Z.txt`.
 
 ### Q12. « Quels sont vos points uniques de défaillance ? »
 
@@ -73,13 +73,13 @@ Preuve : architecture § 9.8 ; `docs/mesures/charge/2026-12-09T1632Z-aws/eveneme
 
 ### Q13. « Un p95 de 7 ms, ce n'est pas réaliste. »
 
-**C'est exact : ce tir était lancé depuis le cluster.** Il mesure la mise à l'échelle (HPA, KEDA, perte de pod), pas la latence vue d'un client. D13 prévoit le tir depuis le poste à travers l'ALB : c'est l'objet de la session 3. Résultat depuis le poste : `[session 3]`.
-Preuve : `docs/mesures/charge/2026-12-09T1632Z-aws/catalogue-resume.json` ; [D13](../docs/decisions/D13-strategie-tests-charge.md) ; [US-016](../backlog/US-016-montee-en-charge-catalogue.md) AC1 ; audit d'architecture § 6.
+**C'est exact : ce tir était lancé depuis le cluster.** Il mesure la mise à l'échelle (HPA, KEDA, perte de pod), pas la latence vue d'un client. D13 prévoit le tir depuis le poste à travers l'ALB : fait en session 3, **p95 101,3 ms, médiane 91,5 ms, 0 % d'erreurs sur 89 707 requêtes**, code k6 0.
+Preuve : `docs/mesures/charge/2026-12-09T1632Z-aws/catalogue-resume.json` ; `docs/mesures/charge/2026-12-11T1400Z-aws/catalogue-resume.json` ; [D13](../docs/decisions/D13-strategie-tests-charge.md) ; [US-016](../backlog/US-016-montee-en-charge-catalogue.md) AC1 ; audit d'architecture § 6.
 
 ### Q14. « Pourquoi ne pas charger la réservation ? »
 
-**Chaque réservation consomme un objet unique : la preuve est un test de concurrence, pas un tir.** Deux réservations simultanées du même article : une seule acceptée, l'autre reçoit 409 ; nouvel essai idempotent ; une seule réservation active par acheteur. Pendant le tir, aucune double réservation n'a été constatée en base.
-Preuve : [US-031](../backlog/US-031-garanties-reservation.md) AC1 à AC3 ; [exigences-securite.md](../docs/securite/exigences-securite.md) § 7.2 ; US-033 AC3 (constat du 2026-12-09, sortie non archivée ; archive `[session 3]`).
+**Chaque réservation consomme un objet unique : la preuve est un test de concurrence, pas un tir.** Deux réservations simultanées du même article : une seule acceptée, l'autre reçoit 409 ; nouvel essai idempotent ; une seule réservation active par acheteur. Pendant le tir du 2026-12-11 : réservation acceptée (201), second acheteur refusé (409), nouvel essai idempotent (200, même commande), puis 0 chevauchement de réservations en base.
+Preuve : [US-031](../backlog/US-031-garanties-reservation.md) AC1 à AC3 ; [exigences-securite.md](../docs/securite/exigences-securite.md) § 7.2 ; US-033 AC3 : `docs/mesures/US-033/reservation-pendant-tir-2026-12-11.txt`, `docs/mesures/US-033/double-reservation-2026-12-11.txt`.
 
 ### Q15. « Comment montrez-vous la montée en charge au niveau infrastructure ? »
 
@@ -88,8 +88,8 @@ Preuve : `docs/mesures/charge/2026-12-09T1632Z-aws/evenements.md` ; `docs/mesure
 
 ### Q16. « KEDA sur Interactions ne s'est pas déclenché ? »
 
-**Non, le 2026-12-09 : la file de décisions n'a pas franchi le seuil KEDA (2) pendant le tir.** Le mécanisme est prouvé sur k3d (2 consommateurs, retour à 1 après vidage). La session 3 provoque le franchissement par un verrou d'écriture de 90 s sur la table `notification`, et mesure le délai jusqu'au second consommateur. Résultat : `[session 3]`.
-Preuve : `evenements.md` du tir (ligne « Interactions : … non observé ») ; [US-033](../backlog/US-033-non-regression-quatre-services.md) AC2 ; [session-aws-3.md](../docs/processus/session-aws-3.md) étape 7.
+**Pas le 2026-12-09 ; oui le 2026-12-11, avec une réserve.** Le 2026-12-09, la file de décisions n'a pas franchi le seuil (2). Le 2026-12-11, pendant la vague du tir depuis le poste, Interactions passe de 1 à 2 consommateurs (relevé de 14:08:06), dès le seuil franchi, 67 s après le début de la vague, puis revient à 1 (14:10:56). Réserve : la mesure dédiée, avec un verrou d'écriture de 90 s sur la table `notification`, a commencé alors qu'Interactions était déjà à 2 consommateurs ; elle montre la file à 1 180 puis le retour à 1 après vidage, mais n'isole pas le délai entre le seuil et le second consommateur.
+Preuve : `docs/mesures/charge/2026-12-11T1400Z-aws/evenements.md` et `suivi.csv` ; `docs/mesures/US-033/interactions-keda-2026-12-11.txt` ; [US-033](../backlog/US-033-non-regression-quatre-services.md) AC2.
 
 ## 3. CI/CD, tests, qualité
 
@@ -101,7 +101,7 @@ Preuve : [tests.md](../docs/processus/tests.md) § 2 ; `docs/rapports/tests/`.
 ### Q28. « Vos indicateurs sont-ils vraiment mesurés ? »
 
 **Partiellement, et la mesure a produit des dettes tracées.** I2 et I3 sont mesurés sur EKS ; I4 ponctuellement ; I6 publié par la CI. Le relevé n'est pas encore automatisé (DT-01), la porte de couverture « pas de baisse » n'est pas active (DT-02), duplication et complexité front ne sont pas outillées (DT-03). Chaque dette a sa source, son impact et sa priorité ; 20 % de chaque sprint lui sont réservés.
-Preuve : [indicateurs-sprint-2.md](../docs/mesures/indicateurs-sprint-2.md) ; [D12](../docs/decisions/D12-indicateurs-qualite.md) ; [BACKLOG.md](../backlog/BACKLOG.md) § 6 ; relevé du sprint 3 : `[à produire]`.
+Preuve : [indicateurs-sprint-2.md](../docs/mesures/indicateurs-sprint-2.md) ; [D12](../docs/decisions/D12-indicateurs-qualite.md) ; [BACKLOG.md](../backlog/BACKLOG.md) § 6 ; [indicateurs-sprint-3.md](../docs/mesures/indicateurs-sprint-3.md) ; [analyse-dette.md](../docs/mesures/analyse-dette.md).
 
 ### Q29. « La CI de la Place de marché tourne avec un délai de 25 min ? »
 
@@ -115,14 +115,14 @@ Preuve : [sprint-3.md](../backlog/sprints/sprint-3.md) « Dette technique » ; `
 
 ### Q31. « Comment une modification arrive-t-elle en production ? »
 
-**Branche par US, PR, `ci-ok` vert, test sur les AC, revue de code, validation du Lead, merge ; puis build unique, Trivy, SBOM, signature, empreintes sur `env/demo`, Flux tire.** La CI ne détient aucun identifiant AWS. Retour arrière : automatique par Helm via Flux sur échec de mise à niveau (`[session 3]`), sinon revert de `env/demo` ou déploiement depuis le poste.
-Preuve : [cicd.md](../docs/processus/cicd.md) § 2 ; [PILOTAGE.md](../docs/PILOTAGE.md) § 3.3 ; [US-007](../backlog/US-007-livraison-images-signees-flux.md) AC5.
+**Branche par US, PR, `ci-ok` vert, test sur les AC, revue de code, validation du Lead, merge ; puis build unique, Trivy, SBOM, signature, empreintes sur `env/demo`, Flux tire.** La CI ne détient aucun identifiant AWS. Retour arrière : automatique par Helm via Flux sur échec de mise à niveau (prouvé sur EKS le 2026-12-11 : échec à 218 s, retour à la révision précédente au même instant), sinon revert de `env/demo` ou déploiement depuis le poste.
+Preuve : [cicd.md](../docs/processus/cicd.md) § 2 ; [PILOTAGE.md](../docs/PILOTAGE.md) § 3.3 ; [US-007](../backlog/US-007-livraison-images-signees-flux.md) AC5 ; `docs/mesures/US-007/retour-arriere-2026-12-11.txt`.
 
 ## 4. Pilotage, coût, compétences
 
 ### Q32. « Combien a coûté l'environnement ? »
 
-**1,12 $ réels pour deux sessions (183 min allumées)**, sur un budget de 50 $ avec arrêt automatique à 70 %. Estimation : ≈ 0,38 $/h avec 3 nœuds. Session 3 : `[session 3]`.
+**1,12 $ réels pour deux sessions (183 min allumées)**, sur un budget de 50 $ avec arrêt automatique à 70 %. Estimation : ≈ 0,38 $/h avec 3 nœuds. Session 3 : coût inscrit dans `couts.csv` à son extinction, non relevé au 2026-12-11.
 Preuve : `docs/mesures/couts.csv` ; `docs/mesures/US-004/status-2026-12-09.txt` ; [D11](../docs/decisions/D11-iac-allumage-cout.md).
 
 ### Q33. « Que se passe-t-il si vous oubliez d'éteindre ? »
@@ -132,7 +132,7 @@ Preuve : [tools/README.md](../tools/README.md) « Destruction programmée (G1) �
 
 ### Q34. « Pourquoi autant d'US encore "en cours" ? »
 
-**Le code est mergé ; ce qui manque, ce sont des preuves sur AWS.** Les verdicts du bac à sable sont arrivés le 2026-11-20 au lieu du 2026-11-02 : 41 points dépendant d'AWS ont été reportés au sprint 3, puis joués en sessions groupées. Statuts après la session 3 : `[session 3]`.
+**Le code est mergé ; ce qui manque, ce sont des preuves sur AWS.** Les verdicts du bac à sable sont arrivés le 2026-11-20 au lieu du 2026-11-02 : 41 points dépendant d'AWS ont été reportés au sprint 3, puis joués en sessions groupées. Après la session 3 du 2026-12-11 : 23 US livrées sur 33, 3 livrées partiellement (US-008 AC8, US-009 AC5, US-030 AC7), 7 en cours dont 4 avec tous leurs AC prouvés en attente de ma validation (US-006, US-015, US-017, US-026).
 Preuve : [sprint-3.md](../backlog/sprints/sprint-3.md) ; [BACKLOG.md](../backlog/BACKLOG.md) § 3 ; [D02](../docs/decisions/D02-decoupage-applicatif.md) « suivi ».
 
 ### Q35. « Pourquoi former l'équipe à Kubernetes plutôt qu'à autre chose ? »
@@ -150,4 +150,5 @@ Preuve : [sprint-3.md](../backlog/sprints/sprint-3.md) ; [indicateurs-sprint-2.m
 - Ne pas citer le p95 de 7 ms comme une latence client.
 - Ne pas parler de traces distribuées exportées, ni de frontières de modules vérifiées en CI.
 - Ne pas dire « Fargate a été comparé par la mesure ».
-- Toujours citer le fichier de preuve ; si la preuve est attendue de la session 3, le dire.
+- Toujours citer le fichier de preuve ; si une preuve manque encore (US-005 AC2 et AC3, US-007 AC1, AC2, AC6 à AC8, US-008 AC8, US-009 AC5, US-030 AC7), le dire.
+- Pour KEDA d'Interactions, dire la réserve sans qu'on la demande.

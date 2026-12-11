@@ -3,7 +3,7 @@
 15 min d'échange après la présentation. Le jury est composé de spécialistes : réponse courte, terme exact, preuve citée ; reconnaître une limite plutôt que la contourner ([contexte-et-grille.md](../docs/00-cadrage/contexte-et-grille.md) § 3.4).
 Base : [audit d'architecture](../docs/audits/audit-architecture-2026-12-09.md) § 6, repris et complété ; [audit de sécurité](../docs/audits/audit-securite-2026-12-09.md) ; décisions D01 à D14.
 
-Forme de chaque réponse : **réponse en une phrase**, puis l'argument, puis la preuve. `[session 3]` : à compléter avec les résultats du 2026-12-11.
+Forme de chaque réponse : **réponse en une phrase**, puis l'argument, puis la preuve. Résultats de la session AWS 3 du 2026-12-11 reportés.
 
 Questions d'architecture, de charge, de CI/CD et de pilotage : [faq-architecture.md](faq-architecture.md). La numérotation Q1 à Q36 est commune aux deux fichiers.
 
@@ -17,7 +17,7 @@ Preuve : architecture § 9.2, § 9.8 ; [XP00](../docs/experimentations/XP00-sond
 ### Q18. « Pourquoi des jetons dans le navigateur, sans BFF ? »
 
 **Risque résiduel accepté pour le POC, borné.** Jetons d'accès de 5 min en mémoire, jamais en stockage ; rotation du jeton de rafraîchissement avec détection de réutilisation ; CSP stricte sur les scripts. Cible V1 : intermédiaire serveur à cookie `HttpOnly`.
-Preuve : [D06](../docs/decisions/D06-authentification-autorisation.md) ; [exigences-securite.md](../docs/securite/exigences-securite.md) § 6.4 ; rejeu du jeton de rafraîchissement refusé : `[session 3]` (US-008 AC6).
+Preuve : [D06](../docs/decisions/D06-authentification-autorisation.md) ; [exigences-securite.md](../docs/securite/exigences-securite.md) § 6.4 ; rejeu du jeton de rafraîchissement refusé, 400 `invalid_grant` (US-008 AC6) : `docs/mesures/US-008/identite-api-2026-12-11.txt`.
 
 ### Q19. « Comment empêchez-vous un vendeur de modifier l'article d'un autre ? »
 
@@ -26,13 +26,13 @@ Preuve : audit de sécurité § 3 « IDOR et BFLA » ; [exigences-securite.md](.
 
 ### Q20. « Vos exceptions Trivy ne masquent-elles pas des vulnérabilités ? »
 
-**C'était le constat SEC-J6-01, corrigé** : chaque exception est désormais limitée aux images qu'elle vise. Chaque bloc porte composant, justification, mesure compensatoire, validation et échéance de 30 jours au plus. Reste ouvert : la validation Sécurité datée n'est pas encore contrôlée par l'outil (SEC-J6-02). Deux CVE d'images tierces sans version corrigée (glibc, busybox) attendent ma décision : tant qu'elles ne sont pas tranchées, le contrôle après déploiement d'US-004 (AC9) reste rouge et l'ALB n'est pas ouvert à Internet.
-Preuve : audit de sécurité SEC-J6-01, SEC-J6-02, § 4, § 5 ; PR #81 ; [sprint-3.md](../backlog/sprints/sprint-3.md) « Décision ouverte ».
+**C'était le constat SEC-J6-01, corrigé** : chaque exception est désormais limitée aux images qu'elle vise. Chaque bloc porte composant, justification, mesure compensatoire, validation et échéance de 30 jours au plus. Les failles des images tierces sans version reconstruite (glibc et busybox de Fluent Bit, RabbitMQ et des contrôleurs Flux, compress de prometheus-operator, musl de k6, grpc de kube-state-metrics) ont été acceptées par décision du 2026-12-11, chacune limitée à son image, jusqu'au 2026-12-23. Tant qu'elles n'étaient pas tranchées, le contrôle après déploiement d'US-004 (AC9) était rouge et l'ouverture de l'ALB refusée ; il est vert depuis. Reste ouvert : la validation Sécurité datée n'est pas encore contrôlée par l'outil (SEC-J6-02) ; l'échéance commune est suivie comme dette (DT-17).
+Preuve : audit de sécurité SEC-J6-01, SEC-J6-02, § 4, § 5 ; PR #81, #97, #101, #106 ; `.trivyignore` ; `docs/mesures/US-004/controle-20261211T1309Z.txt` ; [analyse-dette.md](../docs/mesures/analyse-dette.md) DT-17.
 
 ### Q21. « Vos images sont signées, mais qui vérifie la signature ? »
 
-**`up-flux.sh` vérifie chaque empreinte avec `cosign verify` avant de créer les sources Flux**, avec l'identité du workflow de `main`, puis épingle Flux sur les commits vérifiés : la révision déployée est la révision vérifiée. Écart déclaré : pas de vérification continue par une admission dans le cluster (cible V1). Refus d'une image non signée : constaté hors AWS le 2026-12-09, rejoué en session 3.
-Preuve : audit de sécurité § 3 « Chaîne d'approvisionnement » ; architecture § 9.8 ; `docs/mesures/US-007/flux-eks-2026-12-09.txt` ; `[session 3]` (`docs/mesures/US-007/refus-non-signee-*`).
+**`up-flux.sh` vérifie chaque empreinte avec `cosign verify` avant de créer les sources Flux**, avec l'identité du workflow de `main`, puis épingle Flux sur les commits vérifiés : la révision déployée est la révision vérifiée. Écart déclaré : pas de vérification continue par une admission dans le cluster (cible V1). Refus d'une image non signée : prouvé sur EKS le 2026-12-11, avec une empreinte forgée d'Interactions : `cosign verify` sans signature, déploiement refusé, application inchangée.
+Preuve : audit de sécurité § 3 « Chaîne d'approvisionnement » ; architecture § 9.8 ; `docs/mesures/US-007/flux-eks-2026-12-09.txt` ; `docs/mesures/US-007/refus-non-signee-2026-12-11.txt`.
 
 ### Q22. « Le trafic interne est en clair ? »
 
@@ -62,4 +62,4 @@ Preuve : audit de sécurité § 3 « Faux positifs écartés » ; audit d'archit
 ## Pièges à éviter
 
 - Ne pas présenter l'isolement du périmètre financier comme acquis : il est démontré par la structure seulement.
-- Toujours citer le fichier de preuve ; si la preuve est attendue de la session 3, le dire.
+- Toujours citer le fichier de preuve ; si une preuve manque encore (contrôle du realm en CI, US-008 AC8), le dire.
