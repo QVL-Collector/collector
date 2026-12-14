@@ -32,6 +32,13 @@ services:
       GIT_CONFIG_KEY_0: safe.directory
       GIT_CONFIG_VALUE_0: /depot
 
+  redocly:
+    <<: *depot
+    image: redocly/cli:2.91.0@sha256:882b7369da1cb9e60b45f672eb3082e13dccf22a2c94e446adfcd91c231c7769
+    environment:
+      REDOCLY_TELEMETRY: "off"
+      REDOCLY_SUPPRESS_UPDATE_NOTICE: "true"
+
   trivy:
     image: ghcr.io/aquasecurity/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c
     working_dir: /depot

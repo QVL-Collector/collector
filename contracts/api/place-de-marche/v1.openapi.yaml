@@ -18,9 +18,13 @@ servers:
   - url: /marche/v1
 tags:
   - name: Catégories
+    description: Catégories proposées à la saisie, route publique
   - name: Catalogue
+    description: Articles publiés et leurs photos, routes publiques
   - name: Vendeur
+    description: Brouillons, soumission au contrôle et photos du vendeur connecté, rôle de realm vendeur exigé
   - name: Administration
+    description: Articles à vérifier et décision de publication, rôle de realm admin exigé
 paths:
   /articles:
     get:
@@ -704,14 +708,17 @@ components:
         description:
           type: string
         categorie:
+          type: object
           allOf:
             - $ref: "#/components/schemas/Categorie"
           nullable: true
         prix:
+          type: object
           allOf:
             - $ref: "#/components/schemas/Montant"
           nullable: true
         fraisDePort:
+          type: object
           allOf:
             - $ref: "#/components/schemas/Montant"
           nullable: true
@@ -782,14 +789,17 @@ components:
         description:
           type: string
         categorie:
+          type: object
           allOf:
             - $ref: "#/components/schemas/Categorie"
           nullable: true
         prix:
+          type: object
           allOf:
             - $ref: "#/components/schemas/Montant"
           nullable: true
         fraisDePort:
+          type: object
           allOf:
             - $ref: "#/components/schemas/Montant"
           nullable: true
@@ -861,6 +871,7 @@ components:
           type: string
         fraisDePort:
           description: null si le vendeur ne les a pas renseignés
+          type: object
           allOf:
             - $ref: "#/components/schemas/Montant"
           nullable: true

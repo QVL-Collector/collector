@@ -1,0 +1,18 @@
+# Validation des contrats OpenAPI par Redocly CLI (US-009 AC5), en CI et sur le poste :
+# docker compose -f tools/ci/outils.yml run --rm redocly lint --config contracts/api/redocly.yaml
+# recommended-strict : tout avertissement du jeu recommandé fait échouer la validation.
+extends:
+  - recommended-strict
+
+apis:
+  place-de-marche@v1:
+    root: place-de-marche/v1.openapi.yaml
+  place-de-marche-interne@v1:
+    root: place-de-marche/interne-v1.openapi.yaml
+  interactions@v1:
+    root: interactions/v1.openapi.yaml
+  transactions@v1:
+    root: transactions/v1.openapi.yaml
+
+rules:
+  info-license: off

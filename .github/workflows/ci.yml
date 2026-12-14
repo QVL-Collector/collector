@@ -84,6 +84,28 @@ jobs:
             echo "::endgroup::"
           done
 
+  contrats:
+    name: Contrats OpenAPI (Redocly)
+    needs: changements
+    if: needs.changements.outputs.analyse == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Valider les contrats OpenAPI de contracts/api
+        run: docker compose -f tools/ci/outils.yml run --rm -T redocly lint --config contracts/api/redocly.yaml --format=github-actions
+      - name: Publier les contrats validés
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: contrats-api
+          path: contracts/api/**/*.openapi.yaml
+          retention-days: 90
+          if-no-files-found: error
+
   secrets:
     name: Secrets (gitleaks)
     runs-on: ubuntu-24.04
@@ -452,7 +474,7 @@ jobs:
 
   ci-ok:
     name: ci-ok
-    needs: [changements, outillage, secrets, sast, config, go, web, e2e]
+    needs: [changements, outillage, contrats, secrets, sast, config, go, web, e2e]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

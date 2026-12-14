@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E3 Mise en vente contrôlée |
-| Statut | Livrée côté back et front ; AC10 prouvé sur AWS le 2026-12-11 ; reste AC5 (validation et publication de l'OpenAPI en CI) |
+| Statut | Livrée ; AC10 prouvé sur AWS le 2026-12-11, AC5 prouvé en CI le 2026-12-14 |
 | Sprint | 1 (J4) |
 | Engagement | Ferme |
 | Estimation | 5 points |
@@ -94,4 +94,17 @@ Preuve : [roles-base-2026-12-11T135347Z.txt](../docs/mesures/US-009/roles-base-2
 |---|---|
 | AC10 | Base `marche` : `marche_migration` propriétaire, `marche_execution` distinct, ni superutilisateur, ni `CREATEDB`, ni `CREATEROLE` ; `CREATE TABLE` refusé au rôle d'exécution (« permission denied for schema public ») ; connexion sans TLS refusée par RDS (`no pg_hba.conf entry ... no encryption`) ; connexion `verify-full` chiffrée en TLSv1.3 ; aucun Job ni Secret `amorcage-base` restant dans le cluster |
 
-Reste : AC5 (OpenAPI `/v1` validée et publiée par la CI), sans preuve consignée.
+AC5 était alors le seul critère sans preuve consignée : voir ci-dessous.
+
+### AC5 — OpenAPI `/v1` validée et publiée par la CI (2026-12-14)
+
+| Preuve | Lien |
+|---|---|
+| Contrat publié (versionné) | [contracts/api/place-de-marche/v1.openapi.yaml](../contracts/api/place-de-marche/v1.openapi.yaml), aux côtés des autres contrats de [contracts/api/](../contracts/api/) |
+| Validation | Job `contrats` de [ci.yml](../.github/workflows/ci.yml), agrégé par `ci-ok` : Redocly CLI 2.91.0 épinglé par empreinte ([outils.yml](../tools/ci/outils.yml)), jeu `recommended-strict` ([redocly.yaml](../contracts/api/redocly.yaml)), un seul écart justifié ([.redocly.lint-ignore.yaml](../contracts/api/.redocly.lint-ignore.yaml)) |
+| Publication dans l'exécution | Artefact `contrats-api` (contrats validés, 90 jours) du job `contrats` |
+| Garde-fou de dérive | [contrat_routes_test.go](../services/place-de-marche/internal/annonces/api/contrat_routes_test.go), joué par `go test` en CI : chaque route `/marche/v1` enregistrée par `Register` figure au contrat et réciproquement ; chaque opération du contrat est aiguillée par le routeur vers sa route (vérifié en mutation : une route ajoutée ou retirée côté code fait échouer le test) |
+| Conformité des réponses | Tests de contrat existants (`openapi3filter`) : [contrat_test.go](../services/place-de-marche/cmd/place-de-marche/contrat_test.go) et suivants |
+| Livraison | PR_A_RENSEIGNER |
+
+Corrections du contrat apportées par la validation : `type: object` ajouté aux sept propriétés `nullable` construites par `allOf` (règle `nullable-type-sibling`, sans effet sur les réponses acceptées), descriptions des étiquettes. Aucun écart de route entre le code et le contrat.
