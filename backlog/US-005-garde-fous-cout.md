@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E2 Plateforme AWS |
-| Statut | Livrée : AC1 à AC8 prouvés sur AWS (sessions du 2026-12-09, du 2026-12-11 et du 2026-12-14) ; validation finale de Martin à la démonstration |
+| Statut | Livrée : AC1 à AC8 prouvés sur AWS (sessions du 2026-12-09, du 2026-12-11 et du 2026-12-14), validée par Martin le 2026-12-14 |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 2, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 2 points |
@@ -75,7 +75,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 |---|---|
 | Rapport de test | |
 | Rapport de revue de code | |
-| Validation Martin | AAAA-MM-JJ |
+| Validation Martin | 2026-12-14 |
 | Livraison (PR / merge) | |
 
 ### Avancement au 2026-11-20 (sans action AWS)
@@ -116,7 +116,7 @@ Preuves : [armement-2026-12-09.txt](../docs/mesures/US-005/armement-2026-12-09.t
 | AC4 | Après `down.sh` : planifications supprimées, inventaire strict vide |
 | AC5 | Ligne `2026-12-09;125;0.79` ajoutée par `down.sh` ; cumul ≈ 1,12 $ sur 50 $ |
 | AC7 | Tâche `Collector-rappel-fin-lab` créée sans élévation, prête, échéance 45 min avant la fin du lab ; boîte de dialogue non constatée (tâche annulée par `down.sh` avant l'échéance) |
-| AC8 | `couts.csv` sans compte, adresse ni session (relecture à confirmer par Martin, contrôle manuel tracé) |
+| AC8 | `couts.csv` sans compte, adresse ni session (relecture confirmée par Martin le 2026-12-14) |
 
 `down.sh` : 14 min (cible 20), destroy statut 0.
 
@@ -146,4 +146,4 @@ Preuves : [prolonger-2026-12-14.txt](../docs/mesures/US-005/prolonger-2026-12-14
 | AC4 | `down.sh` (version corrigée par la PR #113) : planifications et groupe supprimés, tâche `Collector-rappel-fin-lab` absente, inventaire strict vide ; 18 min (cible 20) |
 | AC5 | Ligne `2026-12-14;85;0.54` écrite par `down.sh` corrigé ; cumul ≈ 3,10 $ sur 50 $ |
 | AC7 | **Affichage constaté** : tâche programmée déclenchée à la main à 11:02 (même action), résultat 267009 (boîte ouverte) puis 0 (fermée par OK) ; l'échéance programmée (45 min avant la fin) est prouvée depuis le 2026-12-09 |
-| AC8 | `couts.csv` relu le 2026-12-14 : ni identifiant de compte, ni adresse IP, ni identifiant de session (contrôle automatisé du test + relecture tracée) ; validation finale de Martin à la démonstration |
+| AC8 | `couts.csv` relu le 2026-12-14 : ni identifiant de compte, ni adresse IP, ni identifiant de session (contrôle automatisé du test + relecture tracée) ; relecture validée par Martin le 2026-12-14 |

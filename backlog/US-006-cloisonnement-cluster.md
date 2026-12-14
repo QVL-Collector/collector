@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E2 Plateforme AWS |
-| Statut | En cours : AC1 à AC7 prouvés sur EKS le 2026-12-09 (163 ok, 0 ko) ; reste la validation de Martin |
+| Statut | Livrée : AC1 à AC7 prouvés sur EKS le 2026-12-09 (163 ok, 0 ko), validée par Martin le 2026-12-14 |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 2, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 5 points |
@@ -122,5 +122,5 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 |---|---|
 | Rapport de test | [US-006-rapport-tests.md](../docs/rapports/tests/US-006-rapport-tests.md) (k3d, 2026-12-07 ; EKS, 2026-12-09) |
 | Rapport de revue de code | [US-006-revue-code.md](../docs/rapports/revues/US-006-revue-code.md) (2026-12-07, retours traités) |
-| Validation Martin | AAAA-MM-JJ |
+| Validation Martin | 2026-12-14 |
 | Livraison (PR / merge) | |

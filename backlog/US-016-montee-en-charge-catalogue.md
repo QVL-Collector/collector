@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | En cours : AC2 à AC6 prouvés sur EKS le 2026-12-09, AC1 depuis le poste le 2026-12-11 ; AC7 relu et tracé le 2026-12-14 (0 constat sur 82 fichiers), validation finale de Martin à confirmer |
+| Statut | Livrée : AC2 à AC6 prouvés sur EKS le 2026-12-09, AC1 depuis le poste le 2026-12-11, AC7 relu le 2026-12-14 (0 constat sur 82 fichiers) ; validée par Martin le 2026-12-14 |
 | Sprint | 2 (J5), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 5 points |
@@ -100,7 +100,7 @@ Tir `2026-12-11T1400Z-aws` depuis le poste à travers l'ALB ([evenements.md](../
 
 ## Relecture MT7 du 2026-12-14 (AC7)
 
-Contrôle manuel tracé, relu par l'automate ; **validation finale de Martin à confirmer**. Preuve : [relecture-mt7-2026-12-14.txt](../docs/mesures/US-016/relecture-mt7-2026-12-14.txt).
+Contrôle manuel tracé, relu par l'automate ; **validé par Martin le 2026-12-14**. Preuve : [relecture-mt7-2026-12-14.txt](../docs/mesures/US-016/relecture-mt7-2026-12-14.txt).
 
 | Contrôle | Résultat |
 |---|---|
@@ -128,5 +128,5 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 |---|---|
 | Rapport de test | [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md) (k3d ; EKS le 2026-12-09) |
 | Rapport de revue de code | [US-016-017-026-033-revue-code.md](../docs/rapports/revues/US-016-017-026-033-revue-code.md) (fusion après correction ; retours traités le 2026-12-07) |
-| Validation Martin | AAAA-MM-JJ |
+| Validation Martin | 2026-12-14 |
 | Livraison (PR / merge) | |
