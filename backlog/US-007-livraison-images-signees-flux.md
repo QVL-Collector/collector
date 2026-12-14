@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E1 Chaîne de livraison |
-| Statut | Livrée : AC3, AC9 prouvés sur EKS le 2026-12-09 ; AC4 et AC5 prouvés le 2026-12-11 ; AC1, AC2, AC7 et AC8 prouvés le 2026-12-14 (CI de `main`, `env/demo`, GHCR) ; AC6 prouvé sur k3d le 2026-12-14 (`--sans-flux`, empreintes d'`env/demo`) ; validation finale de Martin à la démonstration |
+| Statut | Livrée : AC3, AC9 prouvés sur EKS le 2026-12-09 ; AC4 et AC5 prouvés le 2026-12-11 ; AC1, AC2, AC7 et AC8 prouvés le 2026-12-14 (CI de `main`, `env/demo`, GHCR) ; AC6 prouvé sur k3d le 2026-12-14 (`--sans-flux`, empreintes d'`env/demo`) ; validée par Martin le 2026-12-14 |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 2, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme (ordre de coupe S1 n° 1 : repli sur le déploiement depuis le poste, signature conservée) |
 | Estimation | 5 points |
@@ -81,7 +81,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 |---|---|
 | Rapport de test | |
 | Rapport de revue de code | |
-| Validation Martin | AAAA-MM-JJ |
+| Validation Martin | 2026-12-14 |
 | Livraison (PR / merge) | |
 
 ### Session AWS 2 du 2026-12-09
@@ -122,4 +122,4 @@ Relevé sans AWS, depuis la CI GitHub et le dépôt. Preuves : [publication-main
 | AC7 | **Prouvé.** Tirage anonyme des 6 empreintes d'`env/demo` (jeton anonyme délivré par GHCR sans identifiant, donc paquets publics) : manifestes et index de signatures cosign en 200. Aucun `imagePullSecret` ni secret de registre dans le dépôt ; nœuds EKS en sous-réseaux privés derrière la NAT, images tirées et pods disponibles les 2026-12-09 et 2026-12-11. L'API des paquets de l'organisation n'est pas lisible par le jeton fin (403) | [ghcr-public-2026-12-14.txt](../docs/mesures/US-007/ghcr-public-2026-12-14.txt) |
 | AC8 | **Prouvé.** Aucun secret ni variable dans le dépôt, l'organisation, Dependabot ou Codespaces ; un seul secret d'environnement, `ENV_DEMO_CLE` (clé SSH, pas AWS) ; aucun motif d'identifiant AWS dans les journaux complets de deux runs. `permissions: {}` au niveau du workflow ; seul le job `publication` (`push` sur `main`, environnement `publication`) a `packages: write` ; aucun job n'a `contents: write` ; `env/demo` écrite par la seule clé de déploiement (rulesets inchangés depuis le 2026-12-11) | [ci-secrets-droits-2026-12-14.txt](../docs/mesures/US-007/ci-secrets-droits-2026-12-14.txt), [rulesets-env-demo-2026-12-11.txt](../docs/mesures/US-007/rulesets-env-demo-2026-12-11.txt) |
 
-Bilan : AC1 à AC9 prouvés (AC6 sur k3d avec les empreintes d'`env/demo`, le 2026-12-14). Fiche passée « Livrée » ; validation finale de Martin à la démonstration.
+Bilan : AC1 à AC9 prouvés (AC6 sur k3d avec les empreintes d'`env/demo`, le 2026-12-14). Fiche passée « Livrée » ; validée par Martin le 2026-12-14.
