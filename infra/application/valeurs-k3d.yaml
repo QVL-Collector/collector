@@ -18,6 +18,8 @@ identite:
     limits: { memory: 1Gi }
 
 placeDeMarche:
+  photos:
+    bucket: collector-photos-local
   hpa:
     min: 1
     max: 2
