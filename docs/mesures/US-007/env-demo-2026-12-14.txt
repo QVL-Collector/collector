@@ -1,0 +1,50 @@
+# US-007 AC2 — Branche env/demo : seul contenu = les empreintes, écrites par le seul job de publication
+Relevé du 2026-12-14 (API GitHub en lecture : contents?ref=env/demo, commits?sha=env/demo, commits/<sha>) ; aucun jeton, aucune IP.
+
+== Arborescence de env/demo (contents, parcours récursif)
+dir  deploy
+dir  deploy/demo
+file deploy/demo/empreintes.yaml
+=> un seul fichier sur la branche.
+
+== Contenu de deploy/demo/empreintes.yaml (tête de env/demo = 8caf419c55e0)
+source: e50e1b476798dc169ae6bc63d2f49b8e42b1fcab
+images:
+  place-de-marche: ghcr.io/qvl-collector/place-de-marche@sha256:6158c7e04b41255fbafcbf7a691bf8c18869e217d81b2b2cb1095390935150be
+  controle: ghcr.io/qvl-collector/controle@sha256:8216ea7ffbe8536a41247615a4c6ffd56d96dccf8720154aa22b12206f7c0d97
+  interactions: ghcr.io/qvl-collector/interactions@sha256:51e40e012028739dac6db93431ecdb76335b6a7c5c10e8c79d944d0a0cab40a2
+  transactions: ghcr.io/qvl-collector/transactions@sha256:fed065ca6f5935c39179968bcd17dbac9d5b9a4b351de58a1d7863cfaac902d5
+  front: ghcr.io/qvl-collector/front@sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585
+  keycloak: ghcr.io/qvl-collector/keycloak@sha256:41629f2c5ad195331f361bb8277b19363ef35bf5ff9593ee9e50ceb87560a9e7
+=> identiques, image par image, aux empreintes du journal du job de publication du run 49252399736 (publication-main-2026-12-14.txt).
+
+== Historique complet de env/demo (18 commits, du plus récent au plus ancien)
+commit       date (UTC)            auteur / committer                         message ; fichiers touchés
+8caf419c55e0 2026-12-14T09:32:26Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-e50e1b476798dc169ae6bc63d2f49b8e42b1fcab ; deploy/demo/empreintes.yaml
+eb059af2f512 2026-12-14T09:19:04Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-3fd09051033b0c69122113b15c0638d69a7280b6 ; deploy/demo/empreintes.yaml
+5b1aa70944af 2026-12-14T09:08:17Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-2dde1c38ff4786f94be9fb1ae76675ebbc15a5b8 ; deploy/demo/empreintes.yaml
+4e85d5a1c045 2026-12-11T15:35:43Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-51a439768af111e6fad96b53dcbf6fb4d4d3f2d2 ; deploy/demo/empreintes.yaml
+c3edfc7fd653 2026-12-11T15:23:28Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-a4160f276d49a5ee3c241677508e16ba50d6043d ; deploy/demo/empreintes.yaml
+79ea3cd59436 2026-12-11T14:52:29Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-ae427e7c8511c4f4683cb30ff52354c94f9739a0 ; deploy/demo/empreintes.yaml
+45d2d60dcab6 2026-12-11T14:42:05Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-45a1ebd4c6fd7cd904cba5abd5e255acfe637211 ; deploy/demo/empreintes.yaml
+578bfaa6c029 2026-12-09T19:13:57Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-7847fbdc07d2beb19feb1ec4fdfa461e1b4168ef ; deploy/demo/empreintes.yaml
+1207fe2cab2b 2026-12-09T18:32:22Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-e6ffa48f8dd0fe773c42dd920acb9308459df3ab ; deploy/demo/empreintes.yaml
+265f3329527c 2026-12-09T18:20:20Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-92249fa674fec5f4829ad9f872af6ea0459db024 ; deploy/demo/empreintes.yaml
+b779384481a8 2026-12-09T18:08:02Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-977863f564f11f628f9cd920faa0c97b50e5c7be ; deploy/demo/empreintes.yaml
+1d8d397da124 2026-12-09T17:52:48Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-ac8679c835d021f61a298a2c3846d84bda850b8a ; deploy/demo/empreintes.yaml
+39e21363a751 2026-12-09T17:40:08Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-7ad8b29a7fd6eaadc94ec0eb72ae07fbc922bc89 ; deploy/demo/empreintes.yaml
+7335880c8a26 2026-12-09T17:27:27Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-a140c5e4b206c22e2da4da30da309a108260b9ee ; deploy/demo/empreintes.yaml
+5a3dcaadb7b4 2026-12-09T17:16:14Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-81edd3fd8ba24c4fa66b30fcf09ed4b83f61123d ; deploy/demo/empreintes.yaml
+e9e1391cae61 2026-12-09T15:43:40Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-ef453cb4b55439d3e63d0da017ac17b317928e76 ; deploy/demo/empreintes.yaml
+3ef6b8075f13 2026-12-09T14:25:21Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-1610257ffdf2064ad378d245e62e0015189ee9e0 ; deploy/demo/empreintes.yaml
+929da81b3162 2026-12-09T14:05:33Z  github-actions[bot] / github-actions[bot]  chore(env-demo): publier les empreintes de sha-16dbb0a54d51155a21bb3fe0433e0cdcdbc17ba8 ; deploy/demo/empreintes.yaml (commit racine, branche orpheline)
+=> 18 commits sur 18 : auteur et committer github-actions[bot] (identité posée par tools/ci/publier.sh), message du job, un seul fichier.
+=> Historique linéaire (un parent par commit, sauf la racine) : aucune réécriture.
+=> Les commits du 2026-12-14T09:32:26Z et du 2026-12-11T14:42:05Z coïncident avec la ligne « Empreintes écrites sur env/demo » des jobs 151533429962 et 150050785691.
+=> L'empreinte forgée du test AC4 du 2026-12-11 a été posée dans une copie locale (refus-non-signee-2026-12-11.txt), jamais poussée sur env/demo.
+
+== Qui peut écrire sur env/demo (rulesets actifs, relevé du 2026-12-14)
+{"bypass":["DeployKey"],"enforcement":"active","include":["refs/heads/env/demo"],"name":"ecriture-env-demo","rules":["creation","update"]}
+{"bypass":[],"enforcement":"active","include":["refs/heads/env/demo"],"name":"protection-env-demo","rules":["deletion","non_fast_forward"]}
+Clé de déploiement en écriture : env-demo-20261209 (read_only=false, créée le 2026-12-09) ; sa partie privée n'existe que dans le secret ENV_DEMO_CLE
+de l'environnement « publication » (politique de branche : main), lu par le seul job « Publication (images signées, env/demo) ».

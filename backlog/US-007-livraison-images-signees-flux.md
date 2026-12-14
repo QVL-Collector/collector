@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E1 Chaîne de livraison |
-| Statut | En cours : AC3, AC9 prouvés sur EKS le 2026-12-09 ; AC4 (refus d'une empreinte non signée) et AC5 (retour arrière) prouvés le 2026-12-11 ; AC1, AC2, AC6 à AC8 sans preuve consignée dans cette fiche |
+| Statut | En cours : AC3, AC9 prouvés sur EKS le 2026-12-09 ; AC4 et AC5 prouvés le 2026-12-11 ; AC1, AC2, AC7 et AC8 prouvés le 2026-12-14 (CI de `main`, `env/demo`, GHCR) ; reste AC6 (chemin `--sans-flux` avec les empreintes d'`env/demo` sur k3d, non joué ce sprint) |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 2, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme (ordre de coupe S1 n° 1 : repli sur le déploiement depuis le poste, signature conservée) |
 | Estimation | 5 points |
@@ -109,3 +109,17 @@ Preuves : [refus-non-signee-2026-12-11.txt](../docs/mesures/US-007/refus-non-sig
 | AC8 (relevé) | Rulesets posés sur `env/demo` : `protection-env-demo` (suppression et poussée forcée interdites) et `ecriture-env-demo` (création et mise à jour réservées à la clé de déploiement) ; environnement `publication` limité par politique de branche ; permissions par défaut des workflows en lecture |
 
 Reste : consigner les preuves d'AC1, AC2, AC6 à AC8 (publication sur `main`, chemin `--sans-flux` sur k3d, tirage sans jeton, relecture des secrets de la CI).
+
+### Preuves du 2026-12-14
+
+Relevé sans AWS, depuis la CI GitHub et le dépôt. Preuves : [publication-main-2026-12-14.txt](../docs/mesures/US-007/publication-main-2026-12-14.txt), [env-demo-2026-12-14.txt](../docs/mesures/US-007/env-demo-2026-12-14.txt), [ghcr-public-2026-12-14.txt](../docs/mesures/US-007/ghcr-public-2026-12-14.txt), [ci-secrets-droits-2026-12-14.txt](../docs/mesures/US-007/ci-secrets-droits-2026-12-14.txt).
+
+| AC | Résultat | Preuve |
+|---|---|---|
+| AC1 | **Prouvé.** Runs `push` sur `main` [49252399736](https://github.com/QVL-Collector/collector/actions/runs/49252399736) (2026-12-14) et [48802157751](https://github.com/QVL-Collector/collector/actions/runs/48802157751) (2026-12-11), job « Publication (images signées, env/demo) » vert. Seules les images modifiées depuis le commit source d'`env/demo` sont construites, chacune une seule fois (2 puis 4 constructions), étiquetées `sha-<commit>` ; porte Trivy sans constat bloquant, SBOM CycloneDX 1.7 (artefact `sbom`), poussée GHCR, `cosign sign` et `attest` sans clé puis `cosign verify` et `verify-attestation` avec l'identité du workflow de `main`, dans le même job. Aucune construction d'image dans les autres jobs d'un `push` (étapes ignorées) | [publication-main-2026-12-14.txt](../docs/mesures/US-007/publication-main-2026-12-14.txt) |
+| AC2 | **Prouvé.** `env/demo` ne contient que `deploy/demo/empreintes.yaml` (commit source et 6 empreintes `sha256`, identiques à celles du journal du job). 18 commits sur 18 faits par `github-actions[bot]` avec le message du job, un seul fichier chacun, historique linéaire ; écriture réservée à la clé de déploiement (ruleset `ecriture-env-demo`), dont la partie privée n'est servie qu'au job de publication (environnement `publication`, branche `main`) | [env-demo-2026-12-14.txt](../docs/mesures/US-007/env-demo-2026-12-14.txt) |
+| AC6 | **Non prouvé ce sprint.** Le chemin `up-flux.sh --sans-flux` (`helm upgrade --install` du même chart) a été joué sur k3d au sprint 3 (revue de code du 2026-11-25 ; rapports de tests US-014 et US-015 du 2026-12-07), mais toujours avec `--images-locales` et un fichier `--empreintes` local, pas avec les empreintes lues dans `env/demo`. Aucune trace dans `docs/mesures`, `sessions.csv` ni `tools/tests` d'un `--sans-flux` sur les empreintes d'`env/demo`. À jouer sur k3d : `tools/up-flux.sh --contexte k3d-<nom> --valeurs k3d --sans-flux`, puis archiver la sortie | — |
+| AC7 | **Prouvé.** Tirage anonyme des 6 empreintes d'`env/demo` (jeton anonyme délivré par GHCR sans identifiant, donc paquets publics) : manifestes et index de signatures cosign en 200. Aucun `imagePullSecret` ni secret de registre dans le dépôt ; nœuds EKS en sous-réseaux privés derrière la NAT, images tirées et pods disponibles les 2026-12-09 et 2026-12-11. L'API des paquets de l'organisation n'est pas lisible par le jeton fin (403) | [ghcr-public-2026-12-14.txt](../docs/mesures/US-007/ghcr-public-2026-12-14.txt) |
+| AC8 | **Prouvé.** Aucun secret ni variable dans le dépôt, l'organisation, Dependabot ou Codespaces ; un seul secret d'environnement, `ENV_DEMO_CLE` (clé SSH, pas AWS) ; aucun motif d'identifiant AWS dans les journaux complets de deux runs. `permissions: {}` au niveau du workflow ; seul le job `publication` (`push` sur `main`, environnement `publication`) a `packages: write` ; aucun job n'a `contents: write` ; `env/demo` écrite par la seule clé de déploiement (rulesets inchangés depuis le 2026-12-11) | [ci-secrets-droits-2026-12-14.txt](../docs/mesures/US-007/ci-secrets-droits-2026-12-14.txt), [rulesets-env-demo-2026-12-11.txt](../docs/mesures/US-007/rulesets-env-demo-2026-12-11.txt) |
+
+Bilan : AC1 à AC5 et AC7 à AC9 prouvés ; reste AC6. La fiche reste « En cours » tant qu'AC6 n'est pas joué sur k3d avec les empreintes d'`env/demo` et que Martin n'a pas validé.

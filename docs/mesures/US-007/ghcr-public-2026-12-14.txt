@@ -1,0 +1,32 @@
+# US-007 AC7 — Paquets GHCR tirés sans jeton (paquets publics)
+Relevé du 2026-12-14 ; aucun jeton, aucune IP, aucun identifiant AWS.
+
+== 1. Visibilité des paquets
+gh api orgs/QVL-Collector/packages?package_type=container : HTTP 403 « Resource not accessible by personal access token »
+(le jeton fin de l'organisation n'a pas le droit packages:read ; visibilité non lue par l'API, prouvée par le tirage anonyme ci-dessous).
+
+== 2. Tirage anonyme depuis le poste, sans aucun identifiant (protocole du registre OCI, curl)
+Pour chaque image de env/demo : HEAD du manifeste sans en-tête, puis jeton anonyme demandé à https://ghcr.io/token?scope=repository:<dépôt>:pull
+sans identifiant (GHCR ne le délivre que pour un paquet public), puis HEAD du manifeste et de l'index des signatures cosign (étiquette sha256-<empreinte>).
+place-de-marche @sha256:6158c7e04b41255fbafcbf7a691bf8c18869e217d81b2b2cb1095390935150be : sans aucun en-tête HTTP 401 ; jeton anonyme (sans identifiant) : manifeste HTTP 200, index des signatures et attestations cosign HTTP 200
+controle        @sha256:8216ea7ffbe8536a41247615a4c6ffd56d96dccf8720154aa22b12206f7c0d97 : sans aucun en-tête HTTP 401 ; jeton anonyme (sans identifiant) : manifeste HTTP 200, index des signatures et attestations cosign HTTP 200
+interactions    @sha256:51e40e012028739dac6db93431ecdb76335b6a7c5c10e8c79d944d0a0cab40a2 : sans aucun en-tête HTTP 401 ; jeton anonyme (sans identifiant) : manifeste HTTP 200, index des signatures et attestations cosign HTTP 200
+transactions    @sha256:fed065ca6f5935c39179968bcd17dbac9d5b9a4b351de58a1d7863cfaac902d5 : sans aucun en-tête HTTP 401 ; jeton anonyme (sans identifiant) : manifeste HTTP 200, index des signatures et attestations cosign HTTP 200
+front           @sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585 : sans aucun en-tête HTTP 401 ; jeton anonyme (sans identifiant) : manifeste HTTP 200, index des signatures et attestations cosign HTTP 200
+keycloak        @sha256:41629f2c5ad195331f361bb8277b19363ef35bf5ff9593ee9e50ceb87560a9e7 : sans aucun en-tête HTTP 401 ; jeton anonyme (sans identifiant) : manifeste HTTP 200, index des signatures et attestations cosign HTTP 200
+(401 sans en-tête = défi d'authentification standard du protocole Docker/OCI, y compris pour un paquet public.)
+Liste des étiquettes lisible anonymement (ex. qvl-collector/keycloak) : sha-<commit> et sha256-<empreinte> (index cosign), aucune autre.
+
+== 3. Aucun identifiant de registre dans le déploiement
+grep -rniI imagePullSecret sur tout le dépôt : 0 résultat (chart infra/application, infra/canal, infra/flux, infra/k8s, tools).
+grep -rniIE "dockerconfigjson|docker-registry|registry-creds" infra tools : 0 résultat.
+Seule connexion à ghcr.io du dépôt : tools/ci/publier.sh (docker login dans le job de publication, pour pousser).
+Chart : collector.image (infra/application/templates/_aides.tpl) exige une image épinglée @sha256 dans le registre attendu ; aucun secret de tirage.
+
+== 4. Tirage depuis la NAT sur EKS (sessions AWS 2 et 3)
+Réseau : nœuds EKS dans les sous-réseaux privés (infra/ephemere/eks.tf, subnet_ids = aws_subnet.prive, map_public_ip_on_launch = false),
+route 0.0.0.0/0 des sous-réseaux privés vers la passerelle NAT unique (infra/ephemere/reseau.tf).
+2026-12-09 : HelmRelease application « Helm upgrade succeeded » avec les 6 images ghcr.io/qvl-collector épinglées (flux-eks-2026-12-09.txt).
+2026-12-11 : tests de fumée de up.sh, front, place-de-marche, controle, interactions, transactions, keycloak « disponible » (docs/mesures/US-004/up-2026-12-11.txt, l. 147-152) ;
+            retour arrière AC5 : Contrôle revenu sur l'image précédente, disponible (retour-arriere-2026-12-11.txt).
+=> Les pods ont tiré leurs images GHCR à travers la NAT sans aucun imagePullSecret ni identifiant : tirage anonyme réussi.
