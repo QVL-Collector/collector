@@ -1,0 +1,67 @@
+# US-007 AC6 — filet P1 (up-flux.sh --sans-flux) sur k3d, empreintes lues dans env/demo
+# Date : 2026-12-14, début 2026-12-14T10:38:17Z, fin 2026-12-14T10:47:15Z (UTC)
+# Cluster : k3d collector-ac6 (k3d v5.9.0, k3s v1.35.5-k3s1, 1 serveur + 1 agent, traefik et servicelb désactivés), créé pour la preuve puis supprimé
+# Dépôt : main 86810424125c + correctif infra/application/valeurs-k3d.yaml (placeDeMarche.photos.bucket, voir Écart ci-dessous)
+# Commande : bash tools/up-flux.sh --contexte k3d-collector-ac6 --valeurs k3d --sans-flux
+#   (ni --empreintes ni --images-locales : empreintes lues sur env/demo, signatures vérifiées par cosign via tools/ci/outils.yml)
+# env/demo lue par le script : commit 32f5edf2ddd7320cdac64915fcb623ebefa1af47 (FETCH_HEAD = origin/env/demo)
+
+## Sortie du script (avertissements kubectl « last-applied-configuration » sur serviceaccounts/default omis : 7 lignes)
+## Note : le journal de lib.sh masque toute suite de 12 chiffres ; l'empreinte de place-de-marche y apparaît donc tronquée en <compte> (complète plus bas)
+[10:38:45Z] signature vérifiée : ghcr.io/qvl-collector/place-de-marche@sha256:6158c7e04b41255fbafcbf7a691bf8c18869e217d81b2b2cb<compte>0be
+[10:39:01Z] signature vérifiée : ghcr.io/qvl-collector/controle@sha256:8216ea7ffbe8536a41247615a4c6ffd56d96dccf8720154aa22b12206f7c0d97
+[10:39:25Z] signature vérifiée : ghcr.io/qvl-collector/interactions@sha256:51e40e012028739dac6db93431ecdb76335b6a7c5c10e8c79d944d0a0cab40a2
+[10:39:42Z] signature vérifiée : ghcr.io/qvl-collector/transactions@sha256:fed065ca6f5935c39179968bcd17dbac9d5b9a4b351de58a1d7863cfaac902d5
+[10:39:56Z] signature vérifiée : ghcr.io/qvl-collector/front@sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585
+[10:40:11Z] signature vérifiée : ghcr.io/qvl-collector/keycloak@sha256:41629f2c5ad195331f361bb8277b19363ef35bf5ff9593ee9e50ceb87560a9e7
+[10:40:17Z] namespaces applicatifs (PSS restricted, quotas, plafonds), refus par défaut, DNS et admission posés
+[10:42:04Z] KEDA 2.21.1 installé : secrets lus dans keda seul (ni get générique ni liste hors keda), entrée et sortie filtrées, authentification canal-supervision
+[10:43:22Z] bases, rôles de migration et d'exécution amorcés ; Secret maître supprimé (MD2)
+[10:43:35] Identifiants generes pour : marche controle interactions keda admin-canal (dans .genere/, ignore par git et par Helm)
+[10:43:40] Secrets poses : canal/rabbitmq-interne, canal-amqp par service, keda/canal-supervision
+[10:43:40Z] Secrets posés, chacun dans le seul namespace de son service (repris s'ils existaient)
+[10:43:40Z] filet P1 : helm upgrade --install, même chart, mêmes valeurs, mêmes empreintes
+[10:46:56Z] fumée : front disponible
+[10:47:05Z] fumée : place-de-marche disponible
+[10:47:05Z] fumée : controle disponible
+[10:47:09Z] fumée : interactions disponible
+[10:47:12Z] fumée : transactions disponible
+[10:47:12Z] fumée : keycloak disponible
+[10:47:15Z] fumée : catalogue des catégories 200
+[10:47:15Z] application déployée en 9 min (helm, filet P1)
+code=0
+
+## helm --kube-context k3d-collector-ac6 list -A
+NAME       	NAMESPACE	REVISION	UPDATED                              	STATUS  	CHART                      	APP VERSION
+application	collector	1       	2026-12-14 11:44:25.1135813 +0100 CET	deployed	collector-application-0.1.1	0.1.0      
+canal      	canal    	1       	2026-12-14 11:43:40.6454422 +0100 CET	deployed	collector-canal-0.1.1      	4.3.7      
+keda       	keda     	1       	2026-12-14 11:40:23.1376406 +0100 CET	deployed	keda-2.21.1                	2.21.1     
+
+## Fichier d'empreintes lu par le script (tools/.session/k8s-k3d-collector-ac6/empreintes.yaml) comparé à env/demo
+## MSYS_NO_PATHCONV=1 git show origin/env/demo:deploy/demo/empreintes.yaml
+source: b095a5c27f8cece675d379ca989b24a395edbf9b
+images:
+  place-de-marche: ghcr.io/qvl-collector/place-de-marche@sha256:6158c7e04b41255fbafcbf7a691bf8c18869e217d81b2b2cb1095390935150be
+  controle: ghcr.io/qvl-collector/controle@sha256:8216ea7ffbe8536a41247615a4c6ffd56d96dccf8720154aa22b12206f7c0d97
+  interactions: ghcr.io/qvl-collector/interactions@sha256:51e40e012028739dac6db93431ecdb76335b6a7c5c10e8c79d944d0a0cab40a2
+  transactions: ghcr.io/qvl-collector/transactions@sha256:fed065ca6f5935c39179968bcd17dbac9d5b9a4b351de58a1d7863cfaac902d5
+  front: ghcr.io/qvl-collector/front@sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585
+  keycloak: ghcr.io/qvl-collector/keycloak@sha256:41629f2c5ad195331f361bb8277b19363ef35bf5ff9593ee9e50ceb87560a9e7
+diff fichier lu / env/demo : identique
+
+## Images des pods (spec.containers[].image) comparées à env/demo
+controle/controle-75f7f679d-zpsfq Running ghcr.io/qvl-collector/controle@sha256:8216ea7ffbe8536a41247615a4c6ffd56d96dccf8720154aa22b12206f7c0d97 -> identique
+front/front-6697d9888f-lj6xv Running ghcr.io/qvl-collector/front@sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585 -> identique
+identite/keycloak-65b5f7c746-h2lgc Running ghcr.io/qvl-collector/keycloak@sha256:41629f2c5ad195331f361bb8277b19363ef35bf5ff9593ee9e50ceb87560a9e7 -> identique
+interactions/interactions-75f7c76d94-2v6t9 Running ghcr.io/qvl-collector/interactions@sha256:51e40e012028739dac6db93431ecdb76335b6a7c5c10e8c79d944d0a0cab40a2 -> identique
+place-de-marche/place-de-marche-6f5dc64c84-q9kfn Running ghcr.io/qvl-collector/place-de-marche@sha256:6158c7e04b41255fbafcbf7a691bf8c18869e217d81b2b2cb1095390935150be -> identique
+transactions/transactions-55886ffb77-9tpg5 Running ghcr.io/qvl-collector/transactions@sha256:fed065ca6f5935c39179968bcd17dbac9d5b9a4b351de58a1d7863cfaac902d5 -> identique
+Bilan : 6 pods sur l'empreinte d'env/demo, 0 écart(s)
+
+## Écart rencontré et correctif
+Premier essai (10:23Z, même commande, première instance du cluster collector-ac6) : signatures vérifiées, KEDA, base, Secrets et helm upgrade --install lancés,
+mais place-de-marche en CrashLoopBackOff : « PHOTOS_BUCKET : nom de bucket S3 obligatoire » (image US-020 ; valeurs-k3d.yaml sans
+placeDeMarche.photos.bucket, défaut "" dans values.yaml). Essai interrompu, release restée pending-install, cluster supprimé.
+Correctif : placeDeMarche.photos.bucket: collector-photos-local dans infra/application/valeurs-k3d.yaml (nom du banc local
+services/place-de-marche/local/photos.compose.yml) ; aucun stockage S3 sur k3d, les photos n'y sont pas servies. up-flux.sh inchangé.
+Second essai ci-dessus sur un cluster neuf : code 0.
