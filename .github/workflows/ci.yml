@@ -168,6 +168,9 @@ jobs:
           restore-keys: trivy-
       - name: Exceptions (.trivyignore datées, 30 jours au plus)
         run: bash tools/ci/verifier-exceptions.sh
+      - name: Realm collector (URI exactes, flux implicite et « mot de passe » inactifs, Full scope, secrets)
+        if: always()
+        run: bash tools/ci/verifier-realm.sh
       - name: Trivy config (infra/, Dockerfile, manifests, charts)
         if: always()
         run: bash tools/ci/trivy.sh config . config
