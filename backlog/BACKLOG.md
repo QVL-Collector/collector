@@ -9,6 +9,7 @@ Règles du circuit : [PILOTAGE.md](../docs/PILOTAGE.md) § 3.3 et § 5 ; cycle d
 | Fonctionnalité métier | Mise en vente d'un article avec contrôle automatisé de publication ([D01](../docs/decisions/D01-fonctionnalite-poc.md)) |
 | Périmètre | Quatre services, option P2, walking skeleton WS-2 ([D02](../docs/decisions/D02-decoupage-applicatif.md)) |
 | Statut | À valider par Martin |
+| État au 2026-12-14 | **Terminé** : 33 US sur 33 livrées et validées par Martin (115 points) ; 4 sessions AWS, coût réel ≈ 3,10 $ sur 50 $ ([sprint-3.md](sprints/sprint-3.md), bilan de clôture) |
 
 ## 1. Principes de découpage
 
@@ -29,6 +30,7 @@ Règles du circuit : [PILOTAGE.md](../docs/PILOTAGE.md) § 3.3 et § 5 ; cycle d
 | 2 | J5 | 2026-11-10 → 2026-11-14 (5 j) ; réelles : 2026-10-28 → 2026-11-06 | 50 | 10 | 40 | 37 | 5 | 4 | ≈ 5,4 $ |
 | 3 | J5 bis | 2026-11-15 → 2026-11-17 (3 j) ; réelles : 2026-11-13 → 2026-12-10 (J6) | 30 | 6 | 24 | 15 | 4 | 2 | ≈ 2,7 $ |
 | **Total** | | | **150** | **30** | **120** | **106** | **9** | **10** | **≈ 13,5 $** |
+| **Réel** | | 2026-10-26 → 2026-12-14 | | | | **106 livrés** | **9 livrés** | **4** (2026-11-20, 2026-12-09, 2026-12-11, 2026-12-14) | **≈ 3,10 $** ([couts.csv](../docs/mesures/couts.csv)) |
 
 - Une US **coupable** n'est engagée que si la réserve de dette du sprint n'est pas consommée ; sinon elle passe au sprint suivant ou sort du POC, selon l'ordre de coupe (§ 5).
 - Le sprint 3 garde de la marge pour absorber le report éventuel des coupables du sprint 2.
