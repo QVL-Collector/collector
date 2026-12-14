@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E3 Mise en vente contrôlée |
-| Statut | Livrée partiellement : AC3, AC6, AC7 et AC9 prouvés sur AWS le 2026-12-11 ; reste AC8 (contrôle du realm en CI) |
+| Statut | Livrée : AC3, AC6, AC7 et AC9 prouvés sur AWS le 2026-12-11, AC8 prouvé en CI le 2026-12-14 |
 | Sprint | 1 (J4) |
 | Engagement | Ferme |
 | Estimation | 5 points |
@@ -101,4 +101,10 @@ Preuves : [identite-api-2026-12-11.txt](../docs/mesures/US-008/identite-api-2026
 | AC9 | Playwright : CSP stricte et en-têtes de sécurité présents sur `/`, `/articles/inconnu` et `/config.json` derrière l'ALB ; `config.json` jamais mis en cache |
 | AC1, AC5 | Rejoués sur le site déployé : redirection vers la page de connexion du realm `collector` par un flux code avec PKCE `S256` |
 
-Reste : AC8, contrôle du JSON du realm en CI (URI de redirection et origines exactes, flux implicite et « mot de passe » inactifs, `Full scope allowed` inactif, aucun secret en clair) : aucune preuve consignée.
+### Contrôle du realm en CI du 2026-12-14
+
+| AC | Résultat |
+|---|---|
+| AC8 | [verifier-realm.sh](../tools/ci/verifier-realm.sh), étape « Realm collector » du job `config` (« Configuration et dépendances ») de [ci.yml](../.github/workflows/ci.yml), bloquant via `ci-ok`. Refuse toute URI de redirection, de retour après déconnexion ou origine non exacte (https, sans joker ni `+`, ni requête ni fragment), `implicitFlowEnabled`, `directAccessGrantsEnabled` ou `fullScopeAllowed` autre que `false` explicite, tout secret en clair (seul un renvoi `${VARIABLE}` sans défaut est admis) et tout identifiant d'utilisateur versionné. Test [verifier-realm.sh](../tools/tests/verifier-realm.sh) (job « Workflows et scripts ») : un realm conforme, un fautif par règle, et le realm `collector` du dépôt, conforme sans modification |
+
+Clients intégrés de Keycloak (`admin-cli`, `account`, `security-admin-console`…) : non versionnés, créés par Keycloak à l'import avec ses valeurs par défaut ; versionnés, ils seraient soumis aux mêmes règles.
