@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | En cours : AC1, AC2, AC4, AC5 et AC3 (`.ecartes`) prouvés sur AWS le 2026-12-09 ; alerte d'outbox à prouver sur EKS |
+| Statut | Livrée : AC1, AC2, AC4, AC5 et AC3 (`.ecartes`) prouvés sur AWS le 2026-12-09, alerte d'outbox prouvée par promtool (1 min 45, non provoquée sur EKS) ; validée par Martin le 2026-12-14 |
 | Sprint | 2 (J5), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 3 points |
@@ -96,5 +96,5 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 |---|---|
 | Rapport de test | |
 | Rapport de revue de code | |
-| Validation Martin | AAAA-MM-JJ |
+| Validation Martin | 2026-12-14 |
 | Livraison (PR / merge) | |

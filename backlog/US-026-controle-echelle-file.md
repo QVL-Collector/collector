@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | En cours : AC1 à AC4 prouvés sur EKS le 2026-12-09 ; AC5 prouvé sur k3d |
+| Statut | Livrée : AC1 à AC4 prouvés sur EKS le 2026-12-09, AC5 sur k3d ; validée par Martin le 2026-12-14 |
 | Sprint | 2 (J5), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Coupable (ordre de coupe S2 n° 2, D01 : vague de soumissions en premier) |
 | Estimation | 3 points |
@@ -96,5 +96,5 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 |---|---|
 | Rapport de test | [US-016-017-026-033-rapport-tests.md](../docs/rapports/tests/US-016-017-026-033-rapport-tests.md) (k3d ; EKS le 2026-12-09) |
 | Rapport de revue de code | [US-016-017-026-033-revue-code.md](../docs/rapports/revues/US-016-017-026-033-revue-code.md) (retours traités le 2026-12-07) |
-| Validation Martin | AAAA-MM-JJ |
+| Validation Martin | 2026-12-14 |
 | Livraison (PR / merge) | |

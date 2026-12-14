@@ -88,7 +88,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 |---|---|
 | Rapport de test | |
 | Rapport de revue de code | |
-| Validation Martin | AAAA-MM-JJ |
+| Validation Martin | 2026-12-14 |
 | Livraison (PR / merge) | |
 
 ### Avancement au 2026-10-26 (avant les verdicts XP)
