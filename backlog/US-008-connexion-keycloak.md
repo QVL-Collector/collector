@@ -86,7 +86,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 |---|---|
 | Rapport de test | [US-008-rapport-tests.md](../docs/rapports/tests/US-008-rapport-tests.md) |
 | Rapport de revue de code | [US-008-revue-code.md](../docs/rapports/revues/US-008-revue-code.md) |
-| Validation Martin | 2026-10-26 |
+| Validation Martin | 2026-12-14 |
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/15 |
 
 ### Session AWS 3 du 2026-12-11

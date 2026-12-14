@@ -73,7 +73,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 |---|---|
 | Rapport de test | [US-027-rapport-tests.md](../docs/rapports/tests/US-027-rapport-tests.md) |
 | Rapport de revue de code | [US-027-revue-code.md](../docs/rapports/revues/US-027-revue-code.md) |
-| Validation Martin | 2026-11-06 |
+| Validation Martin | 2026-12-14 |
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/35 |
 
 AC4 et AC5 (script curl derrière l'ALB) : preuve après déploiement, en session AWS 2 du [sprint 3](sprints/sprint-3.md) ; AC5 rejoué ensuite après chaque tir de la session 3.

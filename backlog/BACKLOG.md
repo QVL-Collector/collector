@@ -8,7 +8,7 @@ Règles du circuit : [PILOTAGE.md](../docs/PILOTAGE.md) § 3.3 et § 5 ; cycle d
 | Date | 2026-10-26 |
 | Fonctionnalité métier | Mise en vente d'un article avec contrôle automatisé de publication ([D01](../docs/decisions/D01-fonctionnalite-poc.md)) |
 | Périmètre | Quatre services, option P2, walking skeleton WS-2 ([D02](../docs/decisions/D02-decoupage-applicatif.md)) |
-| Statut | À valider par Martin |
+| Statut | Validé par Martin le 2026-12-14 (33/33 US livrées) |
 | État au 2026-12-14 | **Terminé** : 33 US sur 33 livrées et validées par Martin (115 points) ; 4 sessions AWS, coût réel ≈ 3,10 $ sur 50 $ ([sprint-3.md](sprints/sprint-3.md), bilan de clôture) |
 
 ## 1. Principes de découpage
