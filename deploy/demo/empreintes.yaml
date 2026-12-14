@@ -1,8 +1,8 @@
-source: ee250dfeb7079a893493ba29e4ec3d2c55db1550
+source: a03b761cd8d707dcab0ec57b73a566ffcc93f2e2
 images:
-  place-de-marche: ghcr.io/qvl-collector/place-de-marche@sha256:3153e21c19c7f1488731c487b702c1a99a6e8192a03cb1bd61bacd622b4a8e49
+  place-de-marche: ghcr.io/qvl-collector/place-de-marche@sha256:e9424785d5ddac9dcd4f350a6dbaf3cf46bd34b0497fa641caedecacf288b1fa
   controle: ghcr.io/qvl-collector/controle@sha256:97b1b1d25e75f771520a261b51e956e471db2bab825ba17e55e7888d01b4bd47
-  interactions: ghcr.io/qvl-collector/interactions@sha256:c4dab2832823bfcc76cf955c18a53cde8825d3236bd7965e52a0f0cfd5d03f27
+  interactions: ghcr.io/qvl-collector/interactions@sha256:d4c90dc5e689f3365d424154780367c60a7306131b1b78226ac20c3dee75a4c9
   transactions: ghcr.io/qvl-collector/transactions@sha256:fed065ca6f5935c39179968bcd17dbac9d5b9a4b351de58a1d7863cfaac902d5
   front: ghcr.io/qvl-collector/front@sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585
   keycloak: ghcr.io/qvl-collector/keycloak@sha256:41629f2c5ad195331f361bb8277b19363ef35bf5ff9593ee9e50ceb87560a9e7
