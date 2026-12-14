@@ -16,7 +16,7 @@ Définitions, seuils et règle de publication : [qualite-indicateurs.md](../proc
 | I6 | Ouvertes par sévérité ; exceptions ; hors délai | 0 bloquant ; 0 Go atteignable ; 0 secret ; 0 constat Semgrep ; 0 alerte Dependabot ouverte ; 29 exceptions actives, 0 échue, âge max 19 j | 0 ; 0 échue ; 0 | 0 exception | Exceptions en hausse (0 → 29) | OK, alerte sur l'échéance commune |
 | I7 | Réussite ; délai de livraison ; durée ; relances | `main` : 21 verts sur 46 runs terminés (45,7 %), 21 sur 33 hors annulations (63,6 %) ; ouverture de PR → run `main` vert : médiane 0,43 h ; durée médiane sur `main` 11,9 min (max 23,1) ; 4 relances (3 sur PR, 1 sur `main`) | ≥ 90 % ; < 1 j ; < 15 min | Sprints 1-2 : 84,6 % (88,0 % hors annulations) ; 0,56 h ; 3,3 min ; 0 relance | Défavorable (réussite, durée, relances), stable (délai) | Alerte (réussite < 80 %) |
 
-Vélocité (hors D12) : 17 points livrés sur le contenu propre (US-028 à US-032, au 2026-11-20 ; US-030 sans son AC7 sur AWS) ; US-033 (2 points) en cours ; aucun des 41 points reportés n'est terminé, mais leurs AC AWS ont avancé en session 2 ([sprint-3.md](../../backlog/sprints/sprint-3.md)).
+Vélocité (hors D12) : 17 points livrés sur le contenu propre (US-028 à US-032, au 2026-11-20 ; US-030 sans son AC7 sur AWS) ; US-033 (2 points) en cours ; aucun des 41 points reportés n'est terminé, mais leurs AC AWS ont avancé en session 2 ([sprint-3.md](../../backlog/sprints/sprint-3.md)). À la clôture du 2026-12-14 : 60 points sur 60 et 33 US sur 33 livrées (section « Session AWS 4 et clôture »).
 
 ### Détail I2 et I3 (tir de la session AWS 2)
 
@@ -156,6 +156,19 @@ US-033 AC1 : comparaison du tir d'étalonnage avec le tir à quatre services de 
 
 Lecture : les deux tirs restent à plus de 50 fois sous le seuil de p95 (500 ms), sans erreur. L'étalonnage, sans vague ni perte de pod, n'est pas plus rapide que le tir à quatre services au p95 : la vague et la perte d'un pod n'ont pas dégradé la consultation de façon mesurable. Le tir depuis le poste (p95 101,3 ms, médiane 91,5 ms) ajoute le trajet poste → ALB, absent des tirs depuis le cluster : c'est la mesure de latence vue d'un client.
 
+## Session AWS 4 et clôture (2026-12-14)
+
+Session `20261214T0900Z`, sans tir de charge : I2 et I3 ne changent pas. Preuves : [PR #117](https://github.com/QVL-Collector/collector/pull/117).
+
+| Mesure | Valeur | Source |
+|---|---|---|
+| Allumage (US-004 AC2, rejoué) : HTTPS 200 | 41 min (cible 45, alerte 60) ; 24 min 42 s le 2026-12-11 | [sessions.csv](sessions.csv) |
+| Contrôle après déploiement | Rouge : X20, image Keycloak (CVE-2026-124024, glibc) ; corrigé après la session par [#114](https://github.com/QVL-Collector/collector/pull/114), non rejoué sur AWS | [US-004/controle-20261214T0900Z.txt](US-004/controle-20261214T0900Z.txt) |
+| Extinction (X5) | 18 min (cible 20), destroy 0, inventaire 0 ; session 3 : 24 min après G1 | [sessions.csv](sessions.csv) |
+| Coût de la session ; cumul | 85 min, ≈ 0,54 $ ; ≈ 3,10 $ sur 50 $ pour 4 sessions (495 min) | [couts.csv](couts.csv) |
+| I1 : AC sans preuve | Aucun : US-008 AC8 (CI, [#110](https://github.com/QVL-Collector/collector/pull/110)), US-009 AC5 (CI, [#111](https://github.com/QVL-Collector/collector/pull/111)), US-030 AC7 (EKS), US-005 AC2 (G1 réel, [#112](https://github.com/QVL-Collector/collector/pull/112)) et AC3, US-007 AC1, AC2, AC6 à AC8 ([#116](https://github.com/QVL-Collector/collector/pull/116), [#119](https://github.com/QVL-Collector/collector/pull/119)), US-016 AC7 prouvés du 2026-12-11 au 2026-12-14. I1 reste non mesuré au sens de D12 (JUnit non croisé avec les AC, DT-01) | Fiches US |
+| US livrées | 33 sur 33, validées par Martin ; sprint 3 : 60 points sur 60 | [sprint-3.md](../../backlog/sprints/sprint-3.md), bilan de clôture |
+
 ## Dettes ouvertes (`DT-nn`)
 
 Registre complet, priorités et décisions : [analyse-dette.md](analyse-dette.md).
@@ -169,6 +182,7 @@ Registre complet, priorités et décisions : [analyse-dette.md](analyse-dette.md
 | DT-05 | Transactions sans tests propres | Ouverte : couverture de Transactions 62,9 %, quatre paquets à 0 % |
 | DT-06 | Banc d'intégration multi-services dans `cmd/place-de-marche`, tests à `-timeout 25m` | Nouvelle (audit d'architecture J6, I7) |
 | DT-07 | Tests d'intégration Go instables sous charge | Nouvelle (I7) |
+| DT-21 à DT-23 | Contrôle MT7 de fin de tir de `demo.sh`, profil k3d de `demo.sh`, refus intermittent de mot de passe par Keycloak | Ajoutées le 2026-12-14, sans impact sur la soutenance |
 
 ## Sources et commandes
 

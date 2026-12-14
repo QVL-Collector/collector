@@ -34,7 +34,7 @@ Le lab dure 4 h au plus ; `down.sh` doit être terminé avant « End Lab » ([to
 1. « Start Lab », noter l'heure de fin du compteur ; identifiants dans le profil `collector-lab`, jamais dans le chat ni le dépôt.
 2. Depuis le réseau qui servira pendant la soutenance (l'ALB, l'API EKS et la limite de débit du tir sont réglés sur l'adresse du poste, D13) :
    `bash tools/up.sh --fin-lab HH:MM`
-   Durée constatée : HTTPS 200 en 16 min (2026-11-20) et en 24 min 42 s (2026-12-11, application complète), puis contrôle après déploiement ([sessions.csv](../docs/mesures/sessions.csv) ; 25 à 35 min au total selon [session-aws-3.md](../docs/processus/session-aws-3.md)).
+   Durée constatée : HTTPS 200 en 16 min (2026-11-20), en 24 min 42 s (2026-12-11, application complète) et en 41 min (2026-12-14, cible 45), puis contrôle après déploiement ([sessions.csv](../docs/mesures/sessions.csv) ; 25 à 35 min au total selon [session-aws-3.md](../docs/processus/session-aws-3.md)).
 3. Catalogue garni : `bash tools/demo.sh --contexte collector --amorcage-seul` (200 articles par 20 vendeurs de test au tir du 2026-12-09).
 4. `bash tools/status.sh` : session, temps restant, pods et HPA.
 
