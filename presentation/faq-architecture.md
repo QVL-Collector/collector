@@ -3,7 +3,7 @@
 15 min d'échange après la présentation. Le jury est composé de spécialistes : réponse courte, terme exact, preuve citée ; reconnaître une limite plutôt que la contourner ([contexte-et-grille.md](../docs/00-cadrage/contexte-et-grille.md) § 3.4).
 Base : [audit d'architecture](../docs/audits/audit-architecture-2026-12-09.md) § 6, repris et complété ; [audit de sécurité](../docs/audits/audit-securite-2026-12-09.md) ; décisions D01 à D14.
 
-Forme de chaque réponse : **réponse en une phrase**, puis l'argument, puis la preuve. Résultats de la session AWS 3 du 2026-12-11 reportés.
+Forme de chaque réponse : **réponse en une phrase**, puis l'argument, puis la preuve. Résultats de la session AWS 3 du 2026-12-11 reportés ; état de clôture du 2026-12-14 (session AWS 4) reporté en Q32 à Q34.
 
 Questions de sécurité : [faq-securite.md](faq-securite.md). La numérotation Q1 à Q36 est commune aux deux fichiers.
 
@@ -122,17 +122,18 @@ Preuve : [cicd.md](../docs/processus/cicd.md) § 2 ; [PILOTAGE.md](../docs/PILOT
 
 ### Q32. « Combien a coûté l'environnement ? »
 
-**1,12 $ réels pour deux sessions (183 min allumées)**, sur un budget de 50 $ avec arrêt automatique à 70 %. Estimation : ≈ 0,38 $/h avec 3 nœuds. Session 3 : coût inscrit dans `couts.csv` à son extinction, non relevé au 2026-12-11.
+**≈ 3,10 $ réels pour quatre sessions (495 min allumées)**, sur un budget de 50 $ avec arrêt automatique à 70 %. Estimation : ≈ 0,38 $/h avec 3 nœuds. Par session : 0,33 $, 0,79 $, 1,44 $ (session 3, close par G1), 0,54 $.
 Preuve : `docs/mesures/couts.csv` ; `docs/mesures/US-004/status-2026-12-09.txt` ; [D11](../docs/decisions/D11-iac-allumage-cout.md).
 
 ### Q33. « Que se passe-t-il si vous oubliez d'éteindre ? »
 
 **Une destruction programmée par EventBridge Scheduler supprime node group, RDS, ALB et NAT 30 min avant la fin du lab, puis le cluster à 10 min**, sans dépendre du poste. Un `up` suivant est refusé tant que l'extinction précédente n'est pas confirmée par un inventaire vide.
-Preuve : [tools/README.md](../tools/README.md) « Destruction programmée (G1) » ; `docs/mesures/US-005/armement-2026-12-09.txt`.
+Déclenchée pour de bon en fin de session 3 (2026-12-11) : aucune ressource facturable restante sans `down`.
+Preuve : [tools/README.md](../tools/README.md) « Destruction programmée (G1) » ; `docs/mesures/US-005/armement-2026-12-09.txt`, `g1-declenchement-2026-12-11.txt`.
 
-### Q34. « Pourquoi autant d'US encore "en cours" ? »
+### Q34. « Pourquoi le sprint 3 a-t-il duré si longtemps ? »
 
-**Le code est mergé ; ce qui manque, ce sont des preuves sur AWS.** Les verdicts du bac à sable sont arrivés le 2026-11-20 au lieu du 2026-11-02 : 41 points dépendant d'AWS ont été reportés au sprint 3, puis joués en sessions groupées. Après la session 3 du 2026-12-11 : 23 US livrées sur 33, 3 livrées partiellement (US-008 AC8, US-009 AC5, US-030 AC7), 7 en cours dont 4 avec tous leurs AC prouvés en attente de ma validation (US-006, US-015, US-017, US-026).
+**Les preuves sur AWS ont attendu l'environnement, pas le code.** Les verdicts du bac à sable sont arrivés le 2026-11-20 au lieu du 2026-11-02 : 41 points dépendant d'AWS ont été reportés au sprint 3, puis joués en quatre sessions groupées. À la clôture du 2026-12-14 : 33 US livrées sur 33, toutes validées, chaque AC prouvé (réserve sur US-033 AC2).
 Preuve : [sprint-3.md](../backlog/sprints/sprint-3.md) ; [BACKLOG.md](../backlog/BACKLOG.md) § 3 ; [D02](../docs/decisions/D02-decoupage-applicatif.md) « suivi ».
 
 ### Q35. « Pourquoi former l'équipe à Kubernetes plutôt qu'à autre chose ? »

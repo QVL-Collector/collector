@@ -7,7 +7,7 @@ Plan diapo par diapo de la présentation individuelle. Démonstration : [demo-sc
 | Format | 20 min de présentation + 15 min d'échange ([contexte-et-grille.md](../docs/00-cadrage/contexte-et-grille.md) § 2.5) |
 | Durée visée | **19 min** : 13 min de diapos, 6 min de démonstration ; 1 min de marge |
 | Grille | Individuelle, 10 critères C1 à C10, objectif 5/5 sur chacun (§ 4) |
-| Règles de rédaction | Chaque chiffre renvoie à sa source dans `docs/mesures/` ou `docs/rapports/`. Résultats de la session AWS 3 (2026-12-11) reportés ; preuves archivées par la [PR #107](https://github.com/QVL-Collector/collector/pull/107) |
+| Règles de rédaction | Chaque chiffre renvoie à sa source dans `docs/mesures/` ou `docs/rapports/`. Résultats de la session AWS 3 (2026-12-11) reportés ; preuves archivées par la [PR #107](https://github.com/QVL-Collector/collector/pull/107). État de clôture du 2026-12-14 (session AWS 4, 33 US livrées) reporté ; preuves : [PR #117](https://github.com/QVL-Collector/collector/pull/117) |
 
 ## Plan calé sur la grille
 
@@ -151,12 +151,12 @@ Source : [tests.md](../docs/processus/tests.md) § 2, § 3 ; [D13](../docs/decis
 ## 11. Infra AWS : allumage, extinction, garde-fous de coût
 
 - Rien ne tourne en continu : Terraform en deux couches (persistante une fois, éphémère à chaque session) ; `up.sh`, `down.sh`, `status.sh`.
-- Mesuré : HTTPS 200 en 16 min (2026-11-20) puis en 24 min 42 s avec l'observabilité et l'application complète par Flux (2026-12-11) ; extinction avec inventaire strict vide en 9 min et 14 min.
-- Garde-fous : destruction programmée par EventBridge Scheduler avant la fin du lab (G1, armée le 2026-12-09), inventaire bloquant, plafonds validés par l'IaC, arrêt à 70 % du budget (35 $ sur 50 $).
-- Coût réel cumulé : 0,33 $ + 0,79 $ = **1,12 $** pour deux sessions (183 min allumées) ; session 3 : coût inscrit dans `couts.csv` à son extinction (non relevé au 2026-12-11).
+- Mesuré : HTTPS 200 en 16 min (2026-11-20), puis en 24 min 42 s (2026-12-11) et 41 min (2026-12-14) avec l'observabilité et l'application complète par Flux ; extinction avec inventaire strict vide en 9, 14, 24 (après G1) et 18 min.
+- Garde-fous : destruction programmée par EventBridge Scheduler avant la fin du lab (G1, armée le 2026-12-09, **déclenchée pour de bon** en fin de session 3 : ressources facturables supprimées sans `down`), réarmement par `--prolonger` (2026-12-14), inventaire bloquant, plafonds validés par l'IaC, arrêt à 70 % du budget (35 $ sur 50 $).
+- Coût réel cumulé : 0,33 $ + 0,79 $ + 1,44 $ + 0,54 $ = **≈ 3,10 $** pour quatre sessions (495 min allumées), sur 50 $.
 
 Visuel : frise d'une session (up, preuves, down) avec les durées de `sessions.csv`.
-Source : [D11](../docs/decisions/D11-iac-allumage-cout.md) ; [tools/README.md](../tools/README.md) ; `docs/mesures/sessions.csv` ; `docs/mesures/US-004/up-2026-12-11.txt` ; `docs/mesures/couts.csv` ; `docs/mesures/US-005/armement-2026-12-09.txt`.
+Source : [D11](../docs/decisions/D11-iac-allumage-cout.md) ; [tools/README.md](../tools/README.md) ; `docs/mesures/sessions.csv` ; `docs/mesures/US-004/up-2026-12-11.txt` ; `docs/mesures/couts.csv` ; `docs/mesures/US-005/armement-2026-12-09.txt`, `g1-declenchement-2026-12-11.txt`, `prolonger-2026-12-14.txt`.
 
 ## 12. Observabilité
 
@@ -214,14 +214,14 @@ Source : [D12](../docs/decisions/D12-indicateurs-qualite.md) ; [qualite-indicate
 
 ## 16. Résultats par US
 
-| Statut | Au 2026-12-10 | Après la session 3 (2026-12-11) |
-|---|---|---|
-| Livrée | 17 : US-001 à 003, 011 à 013, 018, 019, 021, 023 à 025, 027 à 029, 031, 032 | 23 : les mêmes, plus US-004, 010, 014, 020, 022 et 033 (réserve sur AC2) |
-| Livrée partiellement, AC restants | 5 : US-008, 009, 010, 022, 030 | 3 : US-008 (AC8, contrôle du realm en CI), 009 (AC5, OpenAPI en CI), 030 (AC7, réserver depuis Internet) |
-| En cours | 11 : US-004 à 007, 014 à 017, 020, 026, 033 | 7 : US-006, 015, 017, 026 (tous les AC prouvés, validation de Martin attendue) ; US-005 (AC2 en démonstration, AC3), 007 (preuves d'AC1, AC2, AC6 à AC8 à consigner), 016 (relecture d'AC7 à tracer) |
+| Statut | Au 2026-12-10 | Après la session 3 (2026-12-11) | Clôture (2026-12-14) |
+|---|---|---|---|
+| Livrée | 17 : US-001 à 003, 011 à 013, 018, 019, 021, 023 à 025, 027 à 029, 031, 032 | 23 : les mêmes, plus US-004, 010, 014, 020, 022 et 033 (réserve sur AC2) | **33 sur 33**, validées par Martin |
+| Livrée partiellement, AC restants | 5 : US-008, 009, 010, 022, 030 | 3 : US-008 (AC8, contrôle du realm en CI), 009 (AC5, OpenAPI en CI), 030 (AC7, réserver depuis Internet) | 0 : AC8 et AC5 prouvés en CI, AC7 sur EKS (session 4) |
+| En cours | 11 : US-004 à 007, 014 à 017, 020, 026, 033 | 7 : US-006, 015, 017, 026 (tous les AC prouvés, validation de Martin attendue) ; US-005 (AC2 en démonstration, AC3), 007 (preuves d'AC1, AC2, AC6 à AC8 à consigner), 016 (relecture d'AC7 à tracer) | 0 : US-005 AC2 par G1 réel, AC3 en session 4 ; preuves d'US-007 consignées ; relecture d'US-016 AC7 faite |
 
-- Vélocité : sprint 1, 31 points mergés sur 54 engagés ; sprint 2, 24 points livrés ; 41 points reportés au sprint 3 faute d'environnement AWS avant les verdicts du 2026-11-20.
-- Le code des 33 US est mergé ; ce qui reste, ce sont des preuves sur AWS.
+- Vélocité : sprint 1, 31 points mergés sur 54 engagés ; sprint 2, 24 points livrés ; 41 points reportés au sprint 3 faute d'environnement AWS avant les verdicts du 2026-11-20, tous livrés à la clôture (sprint 3 : 60 points sur 60 ; backlog : 115 points).
+- Le code des 33 US est mergé et chaque AC a sa preuve ; seule réserve : US-033 AC2 (délai seuil → second consommateur non isolé).
 
 Visuel : barre empilée par statut ; chemin critique du backlog.
 Source : [BACKLOG.md](../backlog/BACKLOG.md) § 3, § 4 ; statuts des fichiers `backlog/US-0*.md` ; [sprint-3.md](../backlog/sprints/sprint-3.md) ; [indicateurs-sprint-1.md](../docs/mesures/indicateurs-sprint-1.md), [indicateurs-sprint-2.md](../docs/mesures/indicateurs-sprint-2.md) (vélocité).
@@ -243,7 +243,7 @@ Source : [competences-formation.md](../docs/processus/competences-formation.md) 
 - Signature des images vérifiée par `up.sh`, pas encore par une admission dans le cluster ; événements Keycloak absents du groupe d'audit.
 - Frontières de modules tenues par revue, pas par un contrôle automatique ; banc d'intégration multi-services logé dans la Place de marché (tests à `-timeout 25m`).
 - Exceptions Trivy sur des images tierces sans version corrigée (Fluent Bit, RabbitMQ, contrôleurs Flux, prometheus-operator, k6, kube-state-metrics) : décidées le 2026-12-11 (PR #97, #101, #106), chacune limitée à son image, échéance commune le 2026-12-23 (DT-17) ; elles ont rendu vert le contrôle après déploiement d'US-004 (AC9).
-- AC encore sans preuve : US-005 AC2 et AC3, US-007 AC1, AC2, AC6 à AC8, US-008 AC8, US-009 AC5, US-030 AC7.
+- Plus aucun AC sans preuve depuis le 2026-12-14 ; réserve sur US-033 AC2. Dernier contrôle après déploiement sur AWS (session 4) rouge sur l'image Keycloak (CVE-2026-124024), corrigée ensuite par la PR #114 sans nouvelle session.
 
 Visuel : tableau écart → cible V1 → décision.
 Source : [architecture-technique.md](../docs/architecture/architecture-technique.md) § 9.8 ; [audit d'architecture](../docs/audits/audit-architecture-2026-12-09.md) § 2, § 4 ; [sprint-3.md](../backlog/sprints/sprint-3.md) ; [analyse-dette.md](../docs/mesures/analyse-dette.md) (DT-17) ; `.trivyignore`.
