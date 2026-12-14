@@ -105,6 +105,6 @@ AC5 était alors le seul critère sans preuve consignée : voir ci-dessous.
 | Publication dans l'exécution | Artefact `contrats-api` (contrats validés, 90 jours) du job `contrats` |
 | Garde-fou de dérive | [contrat_routes_test.go](../services/place-de-marche/internal/annonces/api/contrat_routes_test.go), joué par `go test` en CI : chaque route `/marche/v1` enregistrée par `Register` figure au contrat et réciproquement ; chaque opération du contrat est aiguillée par le routeur vers sa route (vérifié en mutation : une route ajoutée ou retirée côté code fait échouer le test) |
 | Conformité des réponses | Tests de contrat existants (`openapi3filter`) : [contrat_test.go](../services/place-de-marche/cmd/place-de-marche/contrat_test.go) et suivants |
-| Livraison | PR_A_RENSEIGNER |
+| Livraison | [PR #111](https://github.com/QVL-Collector/collector/pull/111) |
 
 Corrections du contrat apportées par la validation : `type: object` ajouté aux sept propriétés `nullable` construites par `allOf` (règle `nullable-type-sibling`, sans effet sur les réponses acceptées), descriptions des étiquettes. Aucun écart de route entre le code et le contrat.
