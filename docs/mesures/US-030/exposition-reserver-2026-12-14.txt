@@ -1,0 +1,29 @@
+# US-030 AC7 — exposition de « réserver » (session 20261214T0900Z, EKS allumé, 2026-12-14 ≈ 10:00Z)
+# Route interne : POST /interne/v1/articles/{id}/reservations, Service place-de-marche-interne:8081 (namespace place-de-marche).
+
+## 1. Depuis Internet, par l'ALB (poste de Martin, seule source autorisée par l'ALB)
+POST https://collector.qvl-project.com/interne/v1/articles/x/reservations          -> 404
+POST https://collector.qvl-project.com/marche/../interne/v1/articles/x/reservations -> 404   (curl --path-as-is, traversée)
+GET  https://collector.qvl-project.com/marche/v1/categories                         -> 200   (témoin : l'ALB répond)
+=> aucune règle d'écoute de l'ALB ne mène à /interne/ : échec faute de route.
+
+## 2. Politique réseau entree-reserver (namespace place-de-marche)
+port 8081, from = [{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"transactions"}},"podSelector":{"matchLabels":{"app.kubernetes.io/name":"transactions"}}}]
++ refus-par-defaut dans le namespace.
+
+## 3. Depuis un pod autre que Transactions (conteneur éphémère busybox:1.37 dans le pod interactions, profil restricted)
+10:01:29Z
+Address: 172.20.115.145
+Connecting to 172.20.115.145:8081 (172.20.115.145:8081)
+wget: download timed out
+10:01:37Z
+(même résultat par le nom DNS place-de-marche-interne.place-de-marche.svc.cluster.local)
+=> le nom se résout mais la connexion est abandonnée par la politique réseau.
+
+## 4. Témoin positif depuis le pod Transactions (même conteneur éphémère, même requête, sans jeton)
+Connecting to place-de-marche-interne.place-de-marche.svc.cluster.local:8081 (172.20.115.145:8081)
+  HTTP/1.1 401 Unauthorized
+=> la route est joignable depuis Transactions et protégée par l'authentification de service.
+
+## Verdict
+AC7 vert : depuis Internet, 404 faute de route ; depuis un pod autre que Transactions, refus par la politique réseau ; Transactions seul atteint la route.

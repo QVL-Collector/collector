@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E2 Plateforme AWS |
-| Statut | En cours : AC1, AC4, AC5 prouvés et AC7 armé sur AWS le 2026-12-09, AC2 prouvé (G1 réel, session du 2026-12-11) ; restent AC3, l'affichage d'AC7 et la relecture AC8 |
+| Statut | Livrée : AC1 à AC8 prouvés sur AWS (sessions du 2026-12-09, du 2026-12-11 et du 2026-12-14) ; validation finale de Martin à la démonstration |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 2, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 2 points |
@@ -134,4 +134,16 @@ Preuves : [g1-declenchement-2026-12-11.txt](../docs/mesures/US-005/g1-declenchem
 
 Écarts (dette J7), **corrigés** par la [PR #113](https://github.com/QVL-Collector/collector/pull/113) (bornage à T-10 et date de la session par `periode_cout`, suppression des groupes `eks-cluster-sg-collector-*` sans cluster avant le destroy, tests hors ligne dans `tools/tests/garde-fous-cout.sh`) : `down.sh` devait borner la durée allumée à l'heure de G1 quand G1 s'est déclenché, et supprimer le groupe de sécurité `eks-cluster-sg-collector-*` laissé par EKS, qui bloque le destroy du VPC après une suppression du cluster par G1 (supprimé à la main le 2026-12-14).
 
-Reste : AC3 (`--prolonger`).
+Reste : AC3 (`--prolonger`), prouvé le 2026-12-14 ci-dessous.
+
+### Session AWS 4 du 2026-12-14 (session `20261214T0900Z`)
+
+Preuves : [prolonger-2026-12-14.txt](../docs/mesures/US-005/prolonger-2026-12-14.txt), [sessions.csv](../docs/mesures/sessions.csv), [couts.csv](../docs/mesures/couts.csv).
+
+| AC | Résultat |
+|---|---|
+| AC3 | **Prouvé** : `up.sh --fin-lab 12:00` puis `up.sh --prolonger --fin-lab 13:16` (nouveau « Start Lab » simulé en avançant la première fin) ; les 6 planifications passent de 10:30Z/10:50Z à 11:46Z/12:06Z, toujours `ENABLED`, et le rappel G7 de 11:15 à 12:31 |
+| AC4 | `down.sh` (version corrigée par la PR #113) : planifications et groupe supprimés, tâche `Collector-rappel-fin-lab` absente, inventaire strict vide ; 18 min (cible 20) |
+| AC5 | Ligne `2026-12-14;85;0.54` écrite par `down.sh` corrigé ; cumul ≈ 3,10 $ sur 50 $ |
+| AC7 | **Affichage constaté** : tâche programmée déclenchée à la main à 11:02 (même action), résultat 267009 (boîte ouverte) puis 0 (fermée par OK) ; l'échéance programmée (45 min avant la fin) est prouvée depuis le 2026-12-09 |
+| AC8 | `couts.csv` relu le 2026-12-14 : ni identifiant de compte, ni adresse IP, ni identifiant de session (contrôle automatisé du test + relecture tracée) ; validation finale de Martin à la démonstration |

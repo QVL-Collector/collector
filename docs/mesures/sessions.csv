@@ -60,3 +60,21 @@ horodatage_utc;session;script;etape;duree_s;commentaire
 2026-12-11T14:41:23Z;20261211T1309Z;controle;verdict;444;vert
 2026-12-14T08:46:30Z;20261211T1309Z;down;destroy;1160;fin du destroy (statut 0)
 2026-12-14T08:50:52Z;20261211T1309Z;down;inventaire;1422;X5 : 24 min (cible 20), destroy 0, inventaire 0
+2026-12-14T09:00:37Z;20261214T0900Z;up;controles;256;identité, fenêtre, budget, persistant, inventaire
+2026-12-14T09:16:56Z;20261214T0900Z;up;apply:aws_nat_gateway.unique;145;fin de création depuis le lancement de l'apply
+2026-12-14T09:16:56Z;20261214T0900Z;up;apply:aws_lb_listener.https;188;fin de création depuis le lancement de l'apply
+2026-12-14T09:16:56Z;20261214T0900Z;up;apply:aws_db_instance.principale;407;fin de création depuis le lancement de l'apply
+2026-12-14T09:16:56Z;20261214T0900Z;up;apply:aws_eks_cluster.principal;784;fin de création depuis le lancement de l'apply
+2026-12-14T09:16:56Z;20261214T0900Z;up;apply:aws_eks_addon.avant_noeuds["vpc-cni"];794;fin de création depuis le lancement de l'apply
+2026-12-14T09:16:56Z;20261214T0900Z;up;apply:aws_eks_addon.avant_noeuds["kube-proxy"];794;fin de création depuis le lancement de l'apply
+2026-12-14T09:16:56Z;20261214T0900Z;up;apply:aws_eks_node_group.principal;897;fin de création depuis le lancement de l'apply
+2026-12-14T09:16:56Z;20261214T0900Z;up;apply:aws_eks_addon.apres_noeuds["coredns"];912;fin de création depuis le lancement de l'apply
+2026-12-14T09:16:57Z;20261214T0900Z;up;apply:aws_eks_addon.apres_noeuds["metrics-server"];933;fin de création depuis le lancement de l'apply
+2026-12-14T09:16:57Z;20261214T0900Z;up;apply;979;apply terminé
+2026-12-14T09:17:13Z;20261214T0900Z;up;noeuds-ready;1252;kubeconfig et nœuds Ready
+2026-12-14T09:20:57Z;20261214T0900Z;up;observabilite;1476;Prometheus, Grafana, Fluent Bit vers CloudWatch Logs
+2026-12-14T09:36:30Z;20261214T0900Z;up;application;2409;application installée (Flux)
+2026-12-14T09:36:38Z;20261214T0900Z;up;https-200;2417;premier HTTPS 200 en 41 min (cible 45, alerte 60)
+2026-12-14T09:54:49Z;20261214T0900Z;controle;verdict;1078;rouge
+2026-12-14T10:16:25Z;20261214T0900Z;down;destroy;791;fin du destroy (statut 0)
+2026-12-14T10:20:23Z;20261214T0900Z;down;inventaire;1029;X5 : 18 min (cible 20), destroy 0, inventaire 0
