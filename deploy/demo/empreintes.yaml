@@ -1,4 +1,4 @@
-source: e50e1b476798dc169ae6bc63d2f49b8e42b1fcab
+source: b095a5c27f8cece675d379ca989b24a395edbf9b
 images:
   place-de-marche: ghcr.io/qvl-collector/place-de-marche@sha256:6158c7e04b41255fbafcbf7a691bf8c18869e217d81b2b2cb1095390935150be
   controle: ghcr.io/qvl-collector/controle@sha256:8216ea7ffbe8536a41247615a4c6ffd56d96dccf8720154aa22b12206f7c0d97
