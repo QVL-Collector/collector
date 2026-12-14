@@ -98,9 +98,24 @@ supprimer_eni_disponibles() {
     done
 }
 
+supprimer_groupes_cluster_orphelins() {
+  local vpc clusters
+  vpc="$(tf output -raw id_vpc 2>/dev/null || true)"
+  [ -n "$vpc" ] || return 0
+  clusters="$(aws_json eks list-clusters)" || return 0
+  printf '%s' "$clusters" | jq -e --arg n "$NOM" '.clusters | index($n) == null' >/dev/null || return 0
+  aws_json ec2 describe-security-groups --filters "Name=vpc-id,Values=$vpc" |
+    groupes_cluster_orphelins |
+    while read -r groupe; do
+      journal "suppression du groupe de sécurité $groupe laissé par EKS (cluster $NOM absent, hors état Terraform)"
+      aws ec2 delete-security-group --group-id "$groupe" || true
+    done
+}
+
 detruire() {
   local essai
   variables_tf "$(ip_poste 2>/dev/null || printf '192.0.2.1/32')"
+  supprimer_groupes_cluster_orphelins
   for essai in 1 2 3; do
     journal "terraform destroy, essai $essai"
     if tf destroy -auto-approve -input=false "${ALB_FERME[@]}" | masquer_ip; then
@@ -108,22 +123,31 @@ detruire() {
     fi
     [ "$essai" -lt 3 ] || return 1
     supprimer_eni_disponibles
+    supprimer_groupes_cluster_orphelins
     sleep 60
   done
 }
 
 noter_cout() {
-  local debut="${DEBUT_ALLUMAGE:-}" duree_min cout cumul
+  local debut="${DEBUT_ALLUMAGE:-}" fin jour duree_min cout cumul
   [ -n "$debut" ] || {
     journal "G5 : heure d'allumage inconnue, aucune ligne de coût ajoutée"
     return 0
   }
-  duree_min=$((($(maintenant) - debut + 59) / 60))
-  cout="$(ajouter_cout "$duree_min")"
-  DEBUT_ALLUMAGE="$(maintenant)"
+  fin="$(maintenant)"
+  read -r jour duree_min <<<"$(periode_cout "$debut" "$fin" "${FIN_LAB:-}")"
+  if [ -n "${FIN_LAB:-}" ] && [ "$fin" -gt "$(echeance_finale "$FIN_LAB")" ]; then
+    journal "G5 : extinction après le déclenchement de G1 ($(heure_locale "$(echeance_finale "$FIN_LAB")")), durée bornée à G1"
+  fi
+  DEBUT_ALLUMAGE="$fin"
   ecrire_session
+  if [ "$duree_min" -eq 0 ]; then
+    journal "G5 : aucune durée allumée depuis la dernière ligne de coût, aucune ligne ajoutée"
+    return 0
+  fi
+  cout="$(ajouter_cout "$duree_min" "$jour")"
   cumul="$(cumul_couts)"
-  journal "G5 : session $duree_min min ≈ $cout \$ ; cumul estimé du projet $cumul \$ sur $BUDGET_USD \$ (arrêt à $SEUIL_G5_PCT %)"
+  journal "G5 : session du $jour, $duree_min min ≈ $cout \$ ; cumul estimé du projet $cumul \$ sur $BUDGET_USD \$ (arrêt à $SEUIL_G5_PCT %)"
 }
 
 retirer_charges_cluster

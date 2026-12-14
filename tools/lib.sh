@@ -208,7 +208,7 @@ ajouter_cout() {
   mkdir -p "$(dirname "$CSV_COUTS")"
   [ -s "$CSV_COUTS" ] || printf '%s\n' "$ENTETE_COUTS" >"$CSV_COUTS"
   [ -z "$(tail -c 1 "$CSV_COUTS")" ] || printf '\n' >>"$CSV_COUTS"
-  ligne="$(ligne_cout "$(date -u +%Y-%m-%d)" "$1")"
+  ligne="$(ligne_cout "${2:-$(date -u +%Y-%m-%d)}" "$1")"
   printf '%s\n' "$ligne" >>"$CSV_COUTS"
   printf '%s' "${ligne##*;}"
 }
@@ -216,6 +216,20 @@ ajouter_cout() {
 echeance_lourde() { printf '%s' $(($1 - ECHEANCE_LOURDE_MIN * 60)); }
 
 echeance_finale() { printf '%s' $(($1 - ECHEANCE_FINALE_MIN * 60)); }
+
+periode_cout() {
+  local debut="$1" fin="$2" fin_lab="${3:-}" borne
+  if [ -n "$fin_lab" ]; then
+    borne="$(echeance_finale "$fin_lab")"
+    [ "$fin" -le "$borne" ] || fin="$borne"
+  fi
+  [ "$fin" -ge "$debut" ] || fin="$debut"
+  printf '%s %s' "$(date -u -d "@$debut" +%Y-%m-%d)" $(((fin - debut + 59) / 60))
+}
+
+groupes_cluster_orphelins() {
+  jq -r --arg p "eks-cluster-sg-$NOM-" '.SecurityGroups[]? | select(.GroupName | startswith($p)) | .GroupId'
+}
 
 ids_garde_fou() {
   jq -c '

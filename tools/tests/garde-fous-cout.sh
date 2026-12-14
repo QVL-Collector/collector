@@ -100,6 +100,31 @@ ajouter_cout 60 >/dev/null
 verifier "ajout après une dernière ligne sans fin de ligne" "$(wc -l <"$CSV_COUTS" | tr -d ' ')" 2
 verifier "lignes conservées" "$(cumul_couts)" 0.38
 
+CSV_COUTS="$TEMPORAIRE/datee.csv"
+ajouter_cout 227 2026-12-11 >/dev/null
+verifier "ligne datée du jour de la session" "$(sed -n 2p "$CSV_COUTS")" "2026-12-11;227;1.44"
+
+printf 'G5 : durée allumée bornée au déclenchement de G1 (T-10)\n'
+FIN_SESSION=1797008760
+DEBUT_SESSION=$((FIN_SESSION - 223 * 60))
+verifier "down avant G1 : durée jusqu'au down" \
+  "$(periode_cout "$DEBUT_SESSION" $((DEBUT_SESSION + 58 * 60)) "$FIN_SESSION")" "2026-12-11 58"
+verifier "down à l'heure de G1 : durée jusqu'à T-10" \
+  "$(periode_cout "$DEBUT_SESSION" $((FIN_SESSION - 600)) "$FIN_SESSION")" "2026-12-11 213"
+verifier "down d'une session ultérieure : durée bornée à T-10, date de la session" \
+  "$(periode_cout "$DEBUT_SESSION" $((FIN_SESSION + 3 * 24 * 3600 + 4 * 3600)) "$FIN_SESSION")" "2026-12-11 213"
+verifier "minute entamée comptée" "$(periode_cout "$DEBUT_SESSION" $((DEBUT_SESSION + 61)) "$FIN_SESSION")" "2026-12-11 2"
+verifier "fin du lab inconnue : durée non bornée" "$(periode_cout "$DEBUT_SESSION" $((DEBUT_SESSION + 600 * 60)))" "2026-12-11 600"
+verifier "relance du down après G1 : durée nulle" \
+  "$(periode_cout $((FIN_SESSION + 3600)) $((FIN_SESSION + 7200)) "$FIN_SESSION")" "2026-12-11 0"
+verifier "session à cheval sur minuit UTC : date du début" \
+  "$(periode_cout 1797029400 $((1797029400 + 120 * 60)) $((1797029400 + 200 * 60)))" "2026-12-11 120"
+
+printf 'Groupe de sécurité laissé par EKS après G1\n'
+GROUPES='{"SecurityGroups":[{"GroupId":"sg-1","GroupName":"eks-cluster-sg-collector-1883491469"},{"GroupId":"sg-2","GroupName":"collector-alb"},{"GroupId":"sg-3","GroupName":"eks-cluster-sg-autre-1"},{"GroupId":"sg-4","GroupName":"default"}]}'
+verifier "seul le groupe EKS du cluster collector est retenu" "$(groupes_cluster_orphelins <<<"$GROUPES" | paste -sd' ')" sg-1
+verifier "aucun groupe EKS : rien à supprimer" "$(groupes_cluster_orphelins <<<'{"SecurityGroups":[]}')" ""
+
 LIGNE_SURE='^[0-9]{4}-[0-9]{2}-[0-9]{2};[0-9]+;[0-9]+\.[0-9]{2}$'
 verifier "AC8 : ligne sans compte, adresse ni session" "$(ligne_cout 2026-11-20 58 | grep -Ec "$LIGNE_SURE")" 1
 JOURNAL_REEL="$RACINE_TOOLS/../docs/mesures/couts.csv"

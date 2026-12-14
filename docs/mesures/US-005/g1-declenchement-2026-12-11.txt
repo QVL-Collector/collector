@@ -1,0 +1,43 @@
+# US-005 AC2 — déclenchement réel de G1 en fin de session AWS 3 (session 20261211T1309Z)
+# Fin du lab : 2026-12-11 18:06 (Paris), soit 17:06Z. G1 armé par up.sh : node group, RDS, ALB, NAT à T-30 (16:36Z) ; cluster et adresse à T-10 (16:56Z).
+# Aucun down.sh lancé avant la fin du lab. Compte AWS masqué.
+
+## Surveillance depuis le poste (aws eks describe-cluster --name collector), heures du poste
+16:37:15 cluster ACTIVE
+16:37:50 cluster ACTIVE
+(suite) cluster absent ; identifiants expirés à la fin du lab, inventaire impossible le 2026-12-11
+
+## Inventaire strict à la session suivante, avant tout down.sh (tools/inventaire.sh --strict, 2026-12-14T08:24:14Z)
+[08:24:13Z] identité : rôle voclabs, compte masqué, région us-east-1, profil collector-lab
+Inventaire du 2026-12-14T08:24:14Z (région us-east-1)
+Session 20261211T1309Z : fin du lab à 18:06, reste -3798 min
+  elbv2:groupe-cible         collector-front
+  elbv2:groupe-cible         collector-interactions
+  elbv2:groupe-cible         collector-keycloak
+  elbv2:groupe-cible         collector-placedemarch
+  elbv2:groupe-cible         collector-transactions
+  ec2:vpc                    vpc-0a015b603723a55dd 10.30.0.0/16
+  ec2:groupe-securite        sg-05567e8a539627f65 eks-cluster-sg-collector-1883491469
+  ec2:groupe-securite        sg-08cde11c4707aef20 collector-alb
+  ec2:groupe-securite        sg-0ded62b55a834c5ac collector-rds
+  scheduler                  groupe collector
+  route53:enregistrement     collector.qvl-project.com. A
+  route53:enregistrement     auth.collector.qvl-project.com. A
+12 ressource(s) ou lecture(s) en défaut.
+# aws eks list-clusters : aucun cluster.
+
+## Lecture
+Toutes les ressources facturables sont parties : cluster EKS, node group, RDS, ALB, NAT et adresse élastique n'apparaissent plus.
+Restent uniquement des ressources non facturables, attendues par le protocole d'AC2 (« reste VPC, groupes de sécurité, journaux ») :
+groupes cibles sans ALB, VPC et groupes de sécurité, groupe Scheduler (G1 ne se supprime pas lui-même), deux enregistrements A orphelins.
+
+## Nettoyage par down.sh (2026-12-14)
+Le destroy attendait la suppression du VPC, bloquée par le groupe de sécurité créé par EKS pour le cluster (hors état Terraform, cluster déjà supprimé par G1).
+Groupe sg-05567e8a539627f65 supprimé à la main (aws ec2 delete-security-group), puis :
+[08:48:04Z] Inventaire du 2026-12-14T08:48:04Z (région us-east-1)
+Inventaire vide hors couche persistante.
+[08:50:52Z] X5 : 24 min (cible 20), destroy 0, inventaire 0
+
+## Écarts relevés (dette)
+- down.sh a compté 4063 min (≈ 25,73 $) depuis le début de la session 3, sans tenir compte de l'extinction par G1 : ligne corrigée à la main en 2026-12-11;227;1.44 (13:09Z → 16:56Z, même tarif par minute).
+- Le groupe de sécurité du cluster créé par EKS survit à une suppression du cluster par G1 et bloque le destroy du VPC : down.sh doit le supprimer s'il reste.
