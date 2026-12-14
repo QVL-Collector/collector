@@ -132,6 +132,6 @@ Preuves : [g1-declenchement-2026-12-11.txt](../docs/mesures/US-005/g1-declenchem
 | AC4 | `down.sh` du 2026-12-14 : groupe Scheduler supprimé, inventaire strict vide hors couche persistante |
 | AC5 | Ligne écrite par `down.sh` fausse (4063 min, la durée court depuis le début de la session sans tenir compte de G1) ; corrigée à la main en `2026-12-11;227;1.44`, cumul ≈ 2,56 $ sur 50 $ |
 
-Écarts (dette J7) : `down.sh` doit borner la durée allumée à l'heure de G1 quand G1 s'est déclenché, et supprimer le groupe de sécurité `eks-cluster-sg-collector-*` laissé par EKS, qui bloque le destroy du VPC après une suppression du cluster par G1 (supprimé à la main le 2026-12-14).
+Écarts (dette J7), **corrigés** par la [PR #113](https://github.com/QVL-Collector/collector/pull/113) (bornage à T-10 et date de la session par `periode_cout`, suppression des groupes `eks-cluster-sg-collector-*` sans cluster avant le destroy, tests hors ligne dans `tools/tests/garde-fous-cout.sh`) : `down.sh` devait borner la durée allumée à l'heure de G1 quand G1 s'est déclenché, et supprimer le groupe de sécurité `eks-cluster-sg-collector-*` laissé par EKS, qui bloque le destroy du VPC après une suppression du cluster par G1 (supprimé à la main le 2026-12-14).
 
 Reste : AC3 (`--prolonger`).
