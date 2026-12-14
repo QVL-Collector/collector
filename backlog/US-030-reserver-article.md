@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E6 Réservation |
-| Statut | Livrée partiellement, AC AWS à prouver (AC7) |
+| Statut | Livrée : AC7 prouvé sur EKS le 2026-12-14 |
 | Sprint | 3 (J5 bis) |
 | Engagement | Ferme |
 | Estimation | 5 points |
@@ -86,3 +86,5 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/45 |
 
 AC7 (route « réserver » absente de l'ALB, politique réseau) : non testé localement, preuve reportée à la session AWS 2 du [sprint 3](sprints/sprint-3.md) ([rapport de test](../docs/rapports/tests/US-030-rapport-tests.md), « Hors périmètre »).
+
+AC7 prouvé sur EKS le 2026-12-14 (session `20261214T0900Z`) : 404 depuis Internet par l'ALB (route absente, traversée comprise), délai dépassé depuis le pod Interactions (politique `entree-reserver`), 401 depuis le pod Transactions (témoin). Preuve : [exposition-reserver-2026-12-14.txt](../docs/mesures/US-030/exposition-reserver-2026-12-14.txt).

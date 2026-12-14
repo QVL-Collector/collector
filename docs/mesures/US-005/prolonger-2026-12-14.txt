@@ -1,0 +1,59 @@
+# US-005 AC3 — up.sh --prolonger repousse les planifications G1 et le rappel G7 (session 20261214T0900Z)
+# Fin de lab réelle : 13:16 (Paris). Nouveau « Start Lab » simulé : up.sh lancé avec une fin de lab avancée (--fin-lab 12:00),
+# puis up.sh --prolonger --fin-lab 13:16, comme après un nouveau « Start Lab » qui recule la fin de session. Heures des planifications en UTC (Paris = UTC+1).
+
+## Armement par up.sh --fin-lab 12:00 (extrait du journal de up.sh)
+[09:16:11Z] G1 : armement de la destruction programmée (T-30, T-10)
+[09:16:33Z] planification collector-t30-node-group armée à 11:30 (eks:deleteNodegroup)
+[09:16:39Z] planification collector-t30-rds armée à 11:30 (rds:deleteDBInstance)
+[09:16:42Z] planification collector-t30-alb armée à 11:30 (elasticloadbalancingv2:deleteLoadBalancer)
+[09:16:45Z] planification collector-t30-nat armée à 11:30 (ec2:deleteNatGateway)
+[09:16:48Z] planification collector-t10-cluster-eks armée à 11:50 (eks:deleteCluster)
+[09:16:52Z] planification collector-t10-eip armée à 11:50 (ec2:releaseAddress)
+[09:16:52Z] G1 : 6 planification(s) armée(s) sur 6 attendue(s) d'après l'état (6 cibles facturables au plus : node group, RDS, ALB, NAT, cluster, adresse)
+
+## Planifications avant --prolonger (aws scheduler get-schedule)
+collector-t10-cluster-eks	at(2026-12-14T10:50:00)	ENABLED
+collector-t30-alb	at(2026-12-14T10:30:00)	ENABLED
+collector-t30-nat	at(2026-12-14T10:30:00)	ENABLED
+collector-t30-node-group	at(2026-12-14T10:30:00)	ENABLED
+collector-t30-rds	at(2026-12-14T10:30:00)	ENABLED
+collector-t10-eip	at(2026-12-14T10:50:00)	ENABLED   (relu dans le journal de up.sh : armée à 11:50 Paris)
+
+## up.sh --prolonger --fin-lab 13:16
+[09:56:03Z] identité : rôle voclabs, compte masqué, région us-east-1, profil collector-lab
+[09:56:04Z] fin de session du lab à 13:16, reste 139 min
+[09:56:58Z] planification collector-t30-node-group armée à 12:46 (eks:deleteNodegroup)
+[09:57:04Z] planification collector-t30-rds armée à 12:46 (rds:deleteDBInstance)
+[09:57:10Z] planification collector-t30-alb armée à 12:46 (elasticloadbalancingv2:deleteLoadBalancer)
+[09:57:12Z] planification collector-t30-nat armée à 12:46 (ec2:deleteNatGateway)
+[09:57:15Z] planification collector-t10-cluster-eks armée à 13:06 (eks:deleteCluster)
+[09:57:17Z] planification collector-t10-eip armée à 13:06 (ec2:releaseAddress)
+[09:57:17Z] G1 : 6 planification(s) armée(s) sur 6 attendue(s) d'après l'état (6 cibles facturables au plus : node group, RDS, ALB, NAT, cluster, adresse)
+[09:57:23Z] garde-fou réarmé ; fin de session à 13:16
+[09:57:23Z] RAPPEL : lancer down.sh au plus tard à 12:46 ; il doit finir AVANT « End Lab » (13:16).
+[09:57:23Z] RAPPEL : lab arrêté, LabRole perd ses droits et la destruction programmée échoue (XP00 S8b) : tout ce qui reste allumé est facturé.
+exit=0
+
+## Planifications après --prolonger
+collector-t10-cluster-eks	at(2026-12-14T12:06:00)	ENABLED
+collector-t10-eip	at(2026-12-14T12:06:00)	ENABLED
+collector-t30-alb	at(2026-12-14T11:46:00)	ENABLED
+collector-t30-nat	at(2026-12-14T11:46:00)	ENABLED
+collector-t30-node-group	at(2026-12-14T11:46:00)	ENABLED
+collector-t30-rds	at(2026-12-14T11:46:00)	ENABLED
+
+## Rappel G7 sur le poste (Get-ScheduledTask Collector-rappel-fin-lab | Get-ScheduledTaskInfo)
+TaskName    : Collector-rappel-fin-lab
+NextRunTime : 14/12/2026 12:31:00
+
+## Lecture
+Les 6 planifications passent de 10:30Z/10:50Z (fin 12:00) à 11:46Z/12:06Z (fin 13:16), toujours ENABLED ; le rappel G7 est reprogrammé 45 min avant la nouvelle fin.
+
+## AC7 — affichage du rappel G7 (déclenchement manuel de la tâche programmée, 2026-12-14 11:02 Paris)
+# Start-ScheduledTask -TaskName Collector-rappel-fin-lab, pour ne pas garder l'environnement allumé jusqu'à 12:31 ;
+# même tâche, même action (powershell.exe caché → MessageBox « Collector : lancer bash tools/down.sh maintenant… »).
+LastRunTime    : 14/12/2026 11:02:23
+LastTaskResult : 267009   (tâche en cours : boîte de dialogue ouverte, en attente du clic)
+LastRunTime    : 14/12/2026 11:02:23
+LastTaskResult : 0        (relevé à 11:07 : la boîte a été fermée par OK, la tâche s'est terminée sans erreur)
