@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E4 Exploitation, charge et disponibilité |
-| Statut | En cours : AC2 à AC6 prouvés sur EKS le 2026-12-09, AC1 depuis le poste le 2026-12-11 ; reste la relecture d'AC7 à tracer |
+| Statut | En cours : AC2 à AC6 prouvés sur EKS le 2026-12-09, AC1 depuis le poste le 2026-12-11 ; AC7 relu et tracé le 2026-12-14 (0 constat sur 82 fichiers), validation finale de Martin à confirmer |
 | Sprint | 2 (J5), reportée au sprint 3 (session AWS 3, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 5 points |
@@ -97,6 +97,19 @@ Tir `2026-12-11T1400Z-aws` depuis le poste à travers l'ALB ([evenements.md](../
 | AC3 | Retour à 2 réplicas 103 s après le tir (≤ 10 min) |
 | AC6 | Rapport HTML k6, résumés JSON, `suivi.csv`, `evenements.md` et 12 CSV Prometheus archivés |
 | AC7 | Adresses du poste et IP privées des exports Prometheus masquées dans les archives ([PR #107](https://github.com/QVL-Collector/collector/pull/107)) ; relecture MT7 de Martin à tracer |
+
+## Relecture MT7 du 2026-12-14 (AC7)
+
+Contrôle manuel tracé, relu par l'automate ; **validation finale de Martin à confirmer**. Preuve : [relecture-mt7-2026-12-14.txt](../docs/mesures/US-016/relecture-mt7-2026-12-14.txt).
+
+| Contrôle | Résultat |
+|---|---|
+| `bash tools/relire-rapports.sh docs/mesures/charge docs/mesures/US-016` (jetons JWT et `Bearer`, en-tête `Authorization`, clés et paramètres présignés AWS, URL avec identifiants, mots de passe et secrets, IPv4 hors plages privées et hors masques), y compris le bloc de données compressé (gzip, base64) des rapports HTML k6, qu'un `grep` direct ne lit pas | 82 fichiers, **0 constat** |
+| Masques présents | `<ip>` : 15 (adresse du poste) ; `<ip-privee>` : 1 479 (nœuds et pods des CSV Prometheus) ; aucune IPv4 en clair |
+| Noms d'hôtes AWS (ALB, RDS), variables AWS, kubeconfig | Aucun |
+| Données des 9 rapports HTML décodées | Aucune URL ; seul `scriptPath` du tir depuis le poste (2026-12-11T1400Z) montre le chemin du dépôt sur le poste, sans nom d'utilisateur ni secret : pas une fuite |
+
+Verdict : aucun jeton, aucune adresse IP de Martin, aucun paramètre de connexion dans les rapports publiés ; rien à masquer. Outil réutilisable avant chaque commit de tir : `tools/relire-rapports.sh` (cas testés en CI par `tools/tests/relire-rapports.sh`).
 
 ## Definition of Done
 
