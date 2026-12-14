@@ -12,6 +12,7 @@ servers:
   - url: /interactions/v1
 tags:
   - name: Notifications
+    description: Notifications des décisions de publication adressées au vendeur connecté
 paths:
   /notifications:
     get:

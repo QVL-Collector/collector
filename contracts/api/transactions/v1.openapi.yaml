@@ -13,6 +13,7 @@ servers:
   - url: /transactions/v1
 tags:
   - name: Commandes
+    description: Commandes de l'acheteur connecté
 paths:
   /commandes:
     get:

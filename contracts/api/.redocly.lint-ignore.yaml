@@ -1,0 +1,5 @@
+# Écarts assumés aux règles de Redocly, lus avec contracts/api/redocly.yaml.
+# GET /categories : route publique sans paramètre ni corps ni jeton, aucune réponse 4XX possible.
+place-de-marche/v1.openapi.yaml:
+  operation-4xx-response:
+    - '#/paths/~1categories/get/responses'
