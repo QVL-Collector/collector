@@ -82,7 +82,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 |---|---|
 | Rapport de test | [US-030-rapport-tests.md](../docs/rapports/tests/US-030-rapport-tests.md) |
 | Rapport de revue de code | [US-030-revue-code.md](../docs/rapports/revues/US-030-revue-code.md) |
-| Validation Martin | 2026-11-16 |
+| Validation Martin | 2026-12-14 |
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/45 |
 
 AC7 (route « réserver » absente de l'ALB, politique réseau) : non testé localement, preuve reportée à la session AWS 2 du [sprint 3](sprints/sprint-3.md) ([rapport de test](../docs/rapports/tests/US-030-rapport-tests.md), « Hors périmètre »).

@@ -79,7 +79,7 @@ Reprise de [PILOTAGE.md](../docs/PILOTAGE.md) § 5, cochée au fil du circuit.
 |---|---|
 | Rapport de test | [US-022-rapport-tests.md](../docs/rapports/tests/US-022-rapport-tests.md) |
 | Rapport de revue de code | [US-022-revue-code.md](../docs/rapports/revues/US-022-revue-code.md) |
-| Validation Martin | 2026-11-06 |
+| Validation Martin | 2026-12-14 |
 | Livraison (PR / merge) | https://github.com/QVL-Collector/collector/pull/28 |
 
 AC6 (second facteur de l'admin) et parcours Playwright sur l'environnement déployé : preuve en session AWS 2 du [sprint 3](sprints/sprint-3.md).
