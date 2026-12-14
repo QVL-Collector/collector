@@ -58,3 +58,5 @@ horodatage_utc;session;script;etape;duree_s;commentaire
 2026-12-11T13:43:42Z;20261211T1309Z;controle;verdict;610;rouge
 2026-12-11T14:31:04Z;20261211T1309Z;controle;verdict;597;rouge
 2026-12-11T14:41:23Z;20261211T1309Z;controle;verdict;444;vert
+2026-12-14T08:46:30Z;20261211T1309Z;down;destroy;1160;fin du destroy (statut 0)
+2026-12-14T08:50:52Z;20261211T1309Z;down;inventaire;1422;X5 : 24 min (cible 20), destroy 0, inventaire 0
