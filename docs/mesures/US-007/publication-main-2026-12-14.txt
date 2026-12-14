@@ -1,0 +1,78 @@
+# US-007 AC1 — Publication sur main : construction unique, sha-<commit>, Trivy, SBOM CycloneDX, GHCR, cosign sign + verify dans le même job
+Relevé du 2026-12-14 depuis les journaux GitHub Actions (gh run view --job <id> --log), extraits filtrés ; aucun jeton, aucune IP, aucun identifiant AWS.
+Script exécuté par le job : tools/ci/publier.sh (docker build, tools/ci/trivy.sh image, trivy --format cyclonedx, docker push,
+cosign sign, cosign attest, cosign verify, cosign verify-attestation avec l'identité du workflow de main, écriture de env/demo).
+Une ligne « (signée, SBOM attesté, vérifiée) » n'est écrite qu'après le succès de cosign verify et verify-attestation (set -euo pipefail).
+
+== Run 49252399736 (push sur main, commit e50e1b4, 2026-12-14) — https://github.com/QVL-Collector/collector/actions/runs/49252399736
+Job « Publication (images signées, env/demo) » 151533429962 : success (09:29:42Z → 09:32:31Z)
+-- Droits du jeton du job (en-tête du journal)
+Contents: read
+Metadata: read
+Packages: write
+-- Entrées de l'étape (valeurs secrètes masquées par GitHub)
+  GH_TOKEN: ***
+  ENV_DEMO_CLE: ***
+  COMMIT: e50e1b476798dc169ae6bc63d2f49b8e42b1fcab
+-- Déroulé (extraits horodatés)
+2026-12-14T09:29:52.7737429Z Comparaison depuis le commit source de env/demo : 3fd09051033b0c69122113b15c0638d69a7280b6
+2026-12-14T09:30:35.7807318Z construction unique : ghcr.io/qvl-collector/place-de-marche, étiquette sha-e50e1b476798dc169ae6bc63d2f49b8e42b1fcab
+2026-12-14T09:30:53.0408072Z Trivy (image, publication-place-de-marche) : aucun constat bloquant.
+2026-12-14T09:31:15.3602610Z place-de-marche : ghcr.io/qvl-collector/place-de-marche@sha256:6158c7e04b41255fbafcbf7a691bf8c18869e217d81b2b2cb1095390935150be (signée, SBOM attesté, vérifiée)
+2026-12-14T09:31:15.3691214Z controle : inchangée depuis la source, empreinte conservée (ghcr.io/qvl-collector/controle@sha256:8216ea7ffbe8536a41247615a4c6ffd56d96dccf8720154aa22b12206f7c0d97)
+2026-12-14T09:31:15.3769060Z interactions : inchangée depuis la source, empreinte conservée (ghcr.io/qvl-collector/interactions@sha256:51e40e012028739dac6db93431ecdb76335b6a7c5c10e8c79d944d0a0cab40a2)
+2026-12-14T09:31:15.3834074Z transactions : inchangée depuis la source, empreinte conservée (ghcr.io/qvl-collector/transactions@sha256:fed065ca6f5935c39179968bcd17dbac9d5b9a4b351de58a1d7863cfaac902d5)
+2026-12-14T09:31:15.3885072Z front : inchangée depuis la source, empreinte conservée (ghcr.io/qvl-collector/front@sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585)
+2026-12-14T09:31:29.2930564Z construction unique : ghcr.io/qvl-collector/keycloak, étiquette sha-e50e1b476798dc169ae6bc63d2f49b8e42b1fcab
+2026-12-14T09:31:52.0652625Z Trivy (image, publication-keycloak) : aucun constat bloquant.
+2026-12-14T09:32:26.3069699Z keycloak : ghcr.io/qvl-collector/keycloak@sha256:41629f2c5ad195331f361bb8277b19363ef35bf5ff9593ee9e50ceb87560a9e7 (signée, SBOM attesté, vérifiée)
+2026-12-14T09:32:28.6938653Z Empreintes écrites sur env/demo (sha-e50e1b476798dc169ae6bc63d2f49b8e42b1fcab).
+2026-12-14T09:32:29.7268113Z Artifact sbom has been successfully uploaded! Final size is 52803 bytes. Artifact ID is 16735447660
+-- Compteurs
+constructions (docker build) dans le job : 2
+images signées et vérifiées dans le job : 2
+portes Trivy sans constat bloquant : 2
+-- Fichiers modifiés depuis le commit source de env/demo (3fd0905..e50e1b4)
+infra/identite/Dockerfile, infra/identite/identite.go, services/place-de-marche/cmd/place-de-marche/reservation_keycloak_test.go
+=> seules keycloak et place-de-marche sont reconstruites (chemins de tools/ci/images.txt) ; les quatre autres gardent leur empreinte.
+-- Artefact sbom (gh run download 49252399736 -n sbom)
+sbom-keycloak.cdx.json        : bomFormat CycloneDX, specVersion 1.7, 561 composants
+sbom-place-de-marche.cdx.json : bomFormat CycloneDX, specVersion 1.7, 70 composants
+-- Aucune autre construction d'image dans ce run (événement push)
+Étapes « Construire l'image sans la pousser » des 6 jobs Go et « Construire l'image du front sans la pousser » du job Front : skipped.
+
+== Run 48802157751 (push sur main, commit 45a1ebd, 2026-12-11) — https://github.com/QVL-Collector/collector/actions/runs/48802157751
+Job « Publication (images signées, env/demo) » 150050785691 : success (14:37:55Z → 14:42:11Z)
+-- Droits du jeton du job (en-tête du journal)
+Contents: read
+Metadata: read
+Packages: write
+-- Entrées de l'étape (valeurs secrètes masquées par GitHub)
+  GH_TOKEN: ***
+  ENV_DEMO_CLE: ***
+  COMMIT: 45a1ebd4c6fd7cd904cba5abd5e255acfe637211
+-- Déroulé (extraits horodatés)
+2026-12-11T14:37:59.3211745Z Comparaison depuis le commit source de env/demo : 7847fbdc07d2beb19feb1ec4fdfa461e1b4168ef
+2026-12-11T14:38:54.0201982Z construction unique : ghcr.io/qvl-collector/place-de-marche, étiquette sha-45a1ebd4c6fd7cd904cba5abd5e255acfe637211
+2026-12-11T14:39:06.4294720Z Trivy (image, publication-place-de-marche) : aucun constat bloquant.
+2026-12-11T14:39:32.4458885Z place-de-marche : ghcr.io/qvl-collector/place-de-marche@sha256:167d4da7b3292834e90d191054ab42904ea6b5401825d5c81c2febd41cc2e62f (signée, SBOM attesté, vérifiée)
+2026-12-11T14:39:55.0176887Z construction unique : ghcr.io/qvl-collector/controle, étiquette sha-45a1ebd4c6fd7cd904cba5abd5e255acfe637211
+2026-12-11T14:39:55.9644277Z Trivy (image, publication-controle) : aucun constat bloquant.
+2026-12-11T14:40:18.8831243Z controle : ghcr.io/qvl-collector/controle@sha256:8216ea7ffbe8536a41247615a4c6ffd56d96dccf8720154aa22b12206f7c0d97 (signée, SBOM attesté, vérifiée)
+2026-12-11T14:40:49.0170767Z construction unique : ghcr.io/qvl-collector/interactions, étiquette sha-45a1ebd4c6fd7cd904cba5abd5e255acfe637211
+2026-12-11T14:40:49.9977198Z Trivy (image, publication-interactions) : aucun constat bloquant.
+2026-12-11T14:41:14.4367401Z interactions : ghcr.io/qvl-collector/interactions@sha256:51e40e012028739dac6db93431ecdb76335b6a7c5c10e8c79d944d0a0cab40a2 (signée, SBOM attesté, vérifiée)
+2026-12-11T14:41:42.0167883Z construction unique : ghcr.io/qvl-collector/transactions, étiquette sha-45a1ebd4c6fd7cd904cba5abd5e255acfe637211
+2026-12-11T14:41:42.9914170Z Trivy (image, publication-transactions) : aucun constat bloquant.
+2026-12-11T14:42:05.3895032Z transactions : ghcr.io/qvl-collector/transactions@sha256:fed065ca6f5935c39179968bcd17dbac9d5b9a4b351de58a1d7863cfaac902d5 (signée, SBOM attesté, vérifiée)
+2026-12-11T14:42:05.3987087Z front : inchangée depuis la source, empreinte conservée (ghcr.io/qvl-collector/front@sha256:c21c03eea146e8108656500f2239924a0ed34dde833eb92b7d1a5859eadc5585)
+2026-12-11T14:42:05.4131405Z keycloak : inchangée depuis la source, empreinte conservée (ghcr.io/qvl-collector/keycloak@sha256:2ce746fc46318e6dd1f5876a67b0b28ec058a0594f9536de830c61881b1eea08)
+2026-12-11T14:42:07.9014667Z Empreintes écrites sur env/demo (sha-45a1ebd4c6fd7cd904cba5abd5e255acfe637211).
+2026-12-11T14:42:08.9271395Z Artifact sbom has been successfully uploaded! Final size is 17215 bytes. Artifact ID is 16534417167
+-- Compteurs
+constructions (docker build) dans le job : 4
+images signées et vérifiées dans le job : 4
+portes Trivy sans constat bloquant : 4
+
+== Recherche d'identifiants AWS dans les journaux complets des deux runs (gh run view <run> --log : 8 853 et 9 375 lignes)
+motifs AKIA/ASIA + 16 caractères : 0 ; aws_access_key_id / aws_secret_access_key / aws_session_token : 0 ; arn:aws: : 0

@@ -1,0 +1,30 @@
+# US-016 AC7 — Relecture MT7 des rapports de tir publiés (contrôle manuel tracé)
+Date : 2026-12-14. Relu par l'automate (script + contrôles ci-dessous) ; validation finale de Martin à confirmer.
+Périmètre : docs/mesures/charge/** (9 tirs k3d et AWS + scénario autoscaler) et docs/mesures/US-016/**, soit 82 fichiers
+(rapports HTML k6, résumés JSON, suivi.csv, evenements.md, 36 CSV Prometheus, tir-poste-2026-12-11.txt).
+
+== 1. Commande
+bash tools/relire-rapports.sh docs/mesures/charge docs/mesures/US-016
+Recherche : jetons JWT (eyJ…), « Bearer » non masqué, en-tête Authorization, clés AWS (AKIA/ASIA), paramètres présignés X-Amz-*
+non masqués, ARN avec numéro de compte, URL avec identifiants (scheme://utilisateur:motdepasse@), password / passwd / mot de passe /
+client_secret / api_key / secret suivis d'une valeur, adresses IPv4 hors plages privées (10/8, 172.16/12, 192.168/16, 127/8,
+169.254/16, 100.64/10) et hors masques <ip>, <ip-privee>. Les rapports HTML k6 sont relus deux fois : texte brut, puis bloc de
+données « gzip; base64 » décodé (un grep direct ne voit pas ce bloc). Cas positifs et négatifs : tools/tests/relire-rapports.sh (12 cas).
+
+== 2. Sortie
+Relecture MT7 : 82 fichier(s), 0 constat(s).
+(code de sortie 0)
+
+== 3. Contrôles complémentaires (grep tracés)
+grep -rhoF '<ip>'         : 15 occurrences (adresse du poste masquée à l'écriture par demo.sh, masquer_ip)
+grep -rhoF '<ip-privee>'  : 1 479 occurrences (IP privées des nœuds et des pods dans les CSV Prometheus, masquées, PR #107)
+grep -rhoP IPv4 en clair   : 0 occurrence dans le texte brut des 82 fichiers
+grep -rhoiE 'amazonaws\.com|\.elb\.|kubeconfig|aws_[a-z_]+' : 0 occurrence (ni nom DNS d'ALB ou de RDS, ni variable AWS)
+Blocs de données des 9 rapports HTML décodés (28 600 à 39 133 octets chacun) : aucune URL ; seule donnée d'environnement, scriptPath :
+  file:///scripts/catalogue.js (8 rapports, k6 dans le cluster ou en conteneur) ;
+  file:///C:/2%20-%20COURS/BLOC%203/Collector/tests/charge/catalogue.js (2026-12-11T1400Z-aws, tir depuis le poste) :
+  chemin du dépôt sur le poste, sans nom d'utilisateur, ni jeton, ni adresse : pas une fuite, laissé tel quel.
+Cible du tir depuis le poste : https://collector.qvl-project.com (nom de domaine public de la démonstration, pas un paramètre de connexion).
+
+== 4. Verdict
+Aucun jeton, aucune adresse IP de Martin, aucun paramètre de connexion dans les rapports publiés : rien à masquer.
