@@ -7,9 +7,11 @@ Les règles de travail du projet (rôles, circuits, statuts, Definition of Done,
 
 ## État actuel
 
-- **Phase** : sprint 3 en cours (J5 bis). Sprints 1 et 2 clos sur le périmètre local ; les US qui demandent AWS sont reportées au sprint 3 : [sprint-1.md](backlog/sprints/sprint-1.md), [sprint-2.md](backlog/sprints/sprint-2.md), [sprint-3.md](backlog/sprints/sprint-3.md).
+- **Phase** : POC terminé le 2026-12-14. Les trois sprints sont clos ; les **33 US du [backlog](backlog/BACKLOG.md) sont livrées** et validées par Martin ([sprint-1.md](backlog/sprints/sprint-1.md), [sprint-2.md](backlog/sprints/sprint-2.md), [sprint-3.md](backlog/sprints/sprint-3.md), bilan de clôture). Prochaine étape : soutenance ([presentation/](presentation/)).
+- **AWS** : 4 sessions (2026-11-20, 2026-12-09, 2026-12-11, 2026-12-14), coût cumulé ≈ 3,10 $ sur 50 $ ([couts.csv](docs/mesures/couts.csv), [sessions.csv](docs/mesures/sessions.csv)) ; environnement éteint, inventaire vide depuis le 2026-12-14.
 - **Décisions** : D01 à D14 tranchées ; D03, D05, D06 et D08 confirmées par XP01 à XP03 le 2026-11-20 (EKS, RabbitMQ, Keycloak, ALB). Suivi dans [docs/decisions/INDEX.md](docs/decisions/INDEX.md).
-- **Code** : quatre services Go dans [services/](services/) (Place de marché, Contrôle, Interactions, Transactions), front React dans [web/](web/), canal et identités dans [infra/](infra/README.md), scripts d'allumage et d'extinction AWS dans [tools/](tools/README.md) (US-004, en cours).
+- **Code** : quatre services Go dans [services/](services/) (Place de marché, Contrôle, Interactions, Transactions), front React dans [web/](web/), IaC, canal, identités, observabilité et chart applicatif dans [infra/](infra/README.md), scripts d'allumage, d'extinction, de contrôle et de démonstration dans [tools/](tools/README.md).
+- **Dette ouverte** : registre et décisions dans [analyse-dette.md](docs/mesures/analyse-dette.md) § 5.
 
 ## Démarrer / arrêter
 
@@ -21,7 +23,7 @@ bash tools/up.sh --fin-lab 17:05   # heure de fin lue sur le compteur du lab
 bash tools/down.sh                 # à terminer avant « End Lab »
 ```
 
-`bash tools/status.sh` affiche l'état et le coût estimé ; `bash tools/alb.sh ouvrir|fermer` ouvre l'ALB à Internet après un contrôle vert. IaC dans [infra/](infra/README.md), scripts dans [tools/](tools/README.md). `demo.sh` est à venir.
+`bash tools/status.sh` affiche l'état et le coût estimé ; `bash tools/alb.sh ouvrir|fermer` ouvre l'ALB à Internet après un contrôle vert. IaC dans [infra/](infra/README.md), scripts dans [tools/](tools/README.md). Tir de démonstration : `bash tools/demo.sh --contexte <contexte>` ; déroulé de la démonstration : [demo-script.md](presentation/demo-script.md).
 
 ## Contribuer : hook pre-commit et CI
 
@@ -56,7 +58,7 @@ Mêmes outils sur le poste : `docker compose -f tools/ci/outils.yml run --rm act
 
 ## Carte des documents
 
-Les documents marqués « à venir » sont prévus mais pas encore rédigés.
+État vérifié le 2026-12-14 sur le contenu du dépôt.
 
 ### Pilotage et cadrage
 
@@ -71,7 +73,7 @@ Les documents marqués « à venir » sont prévus mais pas encore rédigés.
 | [docs/decisions/D02-decoupage-applicatif.md](docs/decisions/D02-decoupage-applicatif.md) | D02 : architecture cible V1, découpage applicatif, périmètre du POC | Disponible |
 | [docs/decisions/D03-hebergement-orchestration.md](docs/decisions/D03-hebergement-orchestration.md) | D03 : hébergement et orchestration AWS (Confirmée (XP01) : EKS, repli ECS Fargate) | Disponible |
 | [docs/decisions/D04-stack.md](docs/decisions/D04-stack.md) | D04 : stack back et front (Go ; React, TypeScript et MUI) | Disponible |
-| [docs/decisions/](docs/decisions/) | Décisions D05 à D14 (`Dxx-*.md`) | À venir |
+| [docs/decisions/](docs/decisions/) | Décisions D05 à D14 (`Dxx-*.md`) | Disponible |
 | [docs/decisions/INDEX.md](docs/decisions/INDEX.md) | Index et statut des décisions | Disponible |
 | [docs/decisions/_GABARIT.md](docs/decisions/_GABARIT.md) | Gabarit d'une décision | Disponible |
 
@@ -79,43 +81,44 @@ Les documents marqués « à venir » sont prévus mais pas encore rédigés.
 
 | Emplacement | Contenu | État |
 |---|---|---|
-| [docs/architecture/architecture-technique.md](docs/architecture/architecture-technique.md) | Architecture logique de la V1 (option B, quatre services) et tranche du POC, v0.2 | Disponible |
-| [docs/architecture/schemas/](docs/architecture/schemas/) | Schémas (sources et exports) | À venir |
-| [docs/processus/](docs/processus/) | `qualite-indicateurs.md`, `devsecops.md`, `cicd.md`, `tests.md`, `competences-formation.md` | À venir |
+| [docs/architecture/architecture-technique.md](docs/architecture/architecture-technique.md) | Architecture logique de la V1 (option B, quatre services) et tranche du POC, v1.1 | Disponible |
+| [docs/architecture/schemas/](docs/architecture/schemas/) | Schémas Mermaid : vue logique, vue AWS, livraison, flux de mise en vente, sécurité | Disponible |
+| [docs/processus/](docs/processus/) | `developpement.md`, `qualite-indicateurs.md`, `devsecops.md`, `cicd.md`, `tests.md`, `competences-formation.md`, `session-aws-3.md` (déroulé d'une session AWS) | Disponible |
 | [docs/securite/exigences-securite.md](docs/securite/exigences-securite.md) | Analyse de menaces (validée, révisée pour l'option B) et exigences de sécurité V1 | Disponible |
 | [docs/securite/plan-remediation-si.md](docs/securite/plan-remediation-si.md) | Plan de remédiation priorisé du parc du SI (existant et application) | Disponible |
-| [docs/securite/](docs/securite/) | `audit-v1.md` | À venir |
-| `docs/exploitation.md` | Services, ports, variables (noms seulement), démarrer/arrêter, démo | À venir |
+| Exploitation | Pas de `docs/exploitation.md` : démarrer/arrêter et chaque script dans [tools/README.md](tools/README.md) ; couches IaC, cluster, NodePorts et règles de l'ALB dans [infra/README.md](infra/README.md) ; déroulé d'une session AWS dans [session-aws-3.md](docs/processus/session-aws-3.md) ; démonstration dans [demo-script.md](presentation/demo-script.md) | Disponible (réparti) |
 
 ### Expérimentations, mesures, audits
 
 | Emplacement | Contenu | État |
 |---|---|---|
-| [docs/experimentations/](docs/experimentations/) | Protocoles et résultats des expérimentations (`XPnn-*.md`) | À venir |
+| [docs/experimentations/](docs/experimentations/) | Protocoles et résultats des expérimentations XP00 à XP03 | Disponible |
 | [docs/experimentations/_GABARIT.md](docs/experimentations/_GABARIT.md) | Gabarit d'une expérimentation | Disponible |
-| [sandbox/](sandbox/) | Scripts des expérimentations (`XPnn-*/`), jetables | À venir |
-| [docs/mesures/](docs/mesures/) | `indicateurs-sprint-N.md`, `analyse-dette.md` | À venir |
-| [docs/mesures/charge/](docs/mesures/charge/) | Résultats des tests de charge | À venir |
-| [docs/audits/](docs/audits/) | `sprint-N-architecture.md`, `sprint-N-securite.md` | À venir |
+| [sandbox/](sandbox/) | Scripts des expérimentations (`XPnn-*/`), jetables | Disponible |
+| [docs/mesures/](docs/mesures/) | `indicateurs-sprint-N.md`, `analyse-dette.md`, `sessions.csv`, `couts.csv`, preuves par US (`US-xxx/`) | Disponible |
+| [docs/mesures/charge/](docs/mesures/charge/) | Résultats des tirs de charge (k3d le 2026-12-07, AWS le 2026-12-09 et le 2026-12-11) | Disponible |
+| [docs/audits/](docs/audits/) | Audits J6 regroupés pour les trois sprints : `audit-architecture-2026-12-09.md`, `audit-securite-2026-12-09.md` | Disponible |
+| [docs/rapports/](docs/rapports/) | Rapports de test (`tests/`) et revues de code (`revues/`) par US | Disponible |
 
 ### Backlog
 
 | Emplacement | Contenu | État |
 |---|---|---|
-| [backlog/](backlog/) | User stories (`US-xxx-*.md`), `README.md` du backlog | À venir |
+| [backlog/BACKLOG.md](backlog/BACKLOG.md) | Backlog ordonné, estimation, chemin critique, ordre de coupe | Disponible |
+| [backlog/](backlog/) | 33 user stories (`US-xxx-*.md`), toutes livrées | Disponible |
 | [backlog/_GABARIT-US.md](backlog/_GABARIT-US.md) | Gabarit d'une user story | Disponible |
-| [backlog/sprints/](backlog/sprints/) | Contenu et objectifs de chaque sprint (`sprint-N.md`) | À venir |
+| [backlog/sprints/](backlog/sprints/) | Contenu, revue, rétrospective et clôture de chaque sprint (`sprint-N.md`) | Disponible |
 
 ### Code et infrastructure
 
 | Emplacement | Contenu | État |
 |---|---|---|
-| [services/](services/) | Un dossier par service déployable (selon D02 et D04) | À venir |
-| [web/](web/) | Front React : socle et catalogue public (US-010) | En cours |
-| [tests/acceptance/](tests/acceptance/) | Tests d'acceptation (issus des AC des US) | À venir |
-| [tests/charge/](tests/charge/) | Scénarios de test de charge | À venir |
-| [infra/](infra/README.md) | IaC Terraform (couches persistante et éphémère), chart du front, socle Kubernetes (D03, D08, D11) | En cours |
-| [tools/](tools/README.md) | `bootstrap.sh`, `up.sh`, `down.sh`, `status.sh`, `alb.sh`, contrôle après déploiement ; `demo.sh` à venir | En cours |
+| [services/](services/) | Un dossier par service déployable : `place-de-marche`, `controle`, `interactions`, `transactions` | Disponible |
+| [web/](web/) | Front React : catalogue, espace vendeur, écran admin, espace acheteur ; tests Playwright local (`e2e/`) et site déployé (`e2e-deploye/`) | Disponible |
+| [tests/acceptance/](tests/acceptance/) | Vide : les tests d'acceptation (nommés par US et AC, par exemple `US-020-AC4`) sont à côté du code de chaque service et dans `web/e2e/US-xxx/` ; rapports dans [docs/rapports/tests/](docs/rapports/tests/) | Sans objet |
+| [tests/charge/](tests/charge/) | Scénarios k6 (consultation, vague de soumissions) et Job du tir dans le cluster | Disponible |
+| [infra/](infra/README.md) | IaC Terraform (couches persistante et éphémère), chart applicatif, Flux, canal, identités, observabilité, socle Kubernetes (D03, D08, D11) | Disponible |
+| [tools/](tools/README.md) | `bootstrap.sh`, `up.sh`, `down.sh`, `status.sh`, `alb.sh`, contrôles après déploiement, de cloisonnement et d'observabilité, `demo.sh`, preuves de session | Disponible |
 | [.github/workflows/ci.yml](.github/workflows/ci.yml) | Pipeline de PR et de `main`, vérification requise `ci-ok` (D10) | Disponible |
 | [tools/ci/](tools/ci/), [tools/git-hooks/](tools/git-hooks/), [tools/github/](tools/github/) | Filtre de chemins et outils de CI, hook pre-commit, réglages du dépôt GitHub | Disponible |
 
