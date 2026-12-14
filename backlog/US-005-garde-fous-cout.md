@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Epic | E2 Plateforme AWS |
-| Statut | En cours : AC1, AC4, AC5 prouvés et AC7 armé sur AWS le 2026-12-09 ; restent AC2, AC3, l'affichage d'AC7 et la relecture AC8 |
+| Statut | En cours : AC1, AC4, AC5 prouvés et AC7 armé sur AWS le 2026-12-09, AC2 prouvé (G1 réel, session du 2026-12-11) ; restent AC3, l'affichage d'AC7 et la relecture AC8 |
 | Sprint | 1 (J4), reportée au sprint 3 (session AWS 2, [sprint-3.md](sprints/sprint-3.md)) |
 | Engagement | Ferme |
 | Estimation | 2 points |
@@ -121,3 +121,17 @@ Preuves : [armement-2026-12-09.txt](../docs/mesures/US-005/armement-2026-12-09.t
 `down.sh` : 14 min (cible 20), destroy statut 0.
 
 Reste : AC2 (session courte sans `down`, déclenchement réel de G1 puis inventaire strict), AC3 (`--prolonger` après un nouveau « Start Lab »).
+
+### Session AWS 3 du 2026-12-11 (session `20261211T1309Z`), relevée le 2026-12-14
+
+Preuves : [g1-declenchement-2026-12-11.txt](../docs/mesures/US-005/g1-declenchement-2026-12-11.txt), [sessions.csv](../docs/mesures/sessions.csv), [couts.csv](../docs/mesures/couts.csv).
+
+| AC | Résultat |
+|---|---|
+| AC2 | **Prouvé** : aucun `down.sh` avant la fin du lab ; G1 a supprimé cluster, node group, RDS, ALB, NAT et adresse. L'inventaire strict de la session suivante, avant tout `down.sh`, ne liste plus que des ressources non facturables (groupes cibles, VPC, groupes de sécurité, groupe Scheduler, deux enregistrements A), comme prévu par le protocole |
+| AC4 | `down.sh` du 2026-12-14 : groupe Scheduler supprimé, inventaire strict vide hors couche persistante |
+| AC5 | Ligne écrite par `down.sh` fausse (4063 min, la durée court depuis le début de la session sans tenir compte de G1) ; corrigée à la main en `2026-12-11;227;1.44`, cumul ≈ 2,56 $ sur 50 $ |
+
+Écarts (dette J7) : `down.sh` doit borner la durée allumée à l'heure de G1 quand G1 s'est déclenché, et supprimer le groupe de sécurité `eks-cluster-sg-collector-*` laissé par EKS, qui bloque le destroy du VPC après une suppression du cluster par G1 (supprimé à la main le 2026-12-14).
+
+Reste : AC3 (`--prolonger`).
