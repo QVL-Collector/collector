@@ -179,6 +179,7 @@ Relevé détaillé : [indicateurs-sprint-3.md](../../docs/mesures/indicateurs-sp
   - US-033 AC2 livrée avec réserve (délai seuil → second consommateur non isolé) ;
   - contrôle après déploiement de la session 4 rouge (image Keycloak, CVE-2026-124024), corrigé par [#114](https://github.com/QVL-Collector/collector/pull/114) après l'extinction, non rejoué sur AWS ; le dernier contrôle vert sur AWS date du 2026-12-11 ;
   - allumage de la session 4 : HTTPS 200 en 41 min (cible 45, alerte 60), contre 24 min 42 s le 2026-12-11 ; extinction de la session 3 en 24 min (cible 20) ;
+  - 3 alertes Dependabot élevées ouvertes depuis le 2026-12-11 (`klauspost/compress`, DT-13), alors que le relevé indiquait 0 ;
   - I1 jamais mesuré, I7 en alerte ; dettes ouvertes et décisions dans [analyse-dette.md](../../docs/mesures/analyse-dette.md) § 5, dont DT-17 (exceptions Trivy, échéances du 2026-12-20 et du 2026-12-23).
 
 ## Clôture
