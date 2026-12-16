@@ -22,6 +22,8 @@ flowchart LR
 
   GHCR[("GHCR<br/>images et signatures")]
   ENV["Branche env/demo<br/>empreintes seules"]
+  PREVU["Prévu, jobs désactivés<br/>env/dev puis env/recette (approbation)"]
+  ENV -. même empreinte signée .-> PREVU
 
   subgraph POSTE["Poste de Martin, à chaque session"]
     UP["up.sh<br/>Terraform, Secrets, cosign verify,<br/>installation de Flux"]
