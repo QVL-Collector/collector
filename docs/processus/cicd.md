@@ -1,7 +1,7 @@
 # Processus CI/CD
 
 > Livrable M4 : schéma détaillé du processus CI/CD ; sert aussi M5 et M14 (tests automatisés dans le pipeline, au moins deux types). Critère C4, avec C6, C7 et C8 ([contexte-et-grille.md](../00-cadrage/contexte-et-grille.md)).
-> Fonction rédactrice : DevOps. Dernière mise à jour : 2026-10-26.
+> Fonction rédactrice : DevOps. Dernière mise à jour : 2026-12-16.
 
 | Référence | Rôle dans ce document |
 |---|---|
@@ -58,6 +58,8 @@ flowchart TB
         N --> O[Signature cosign sans clé<br/>puis cosign verify]
         O --> P2[Acceptation sur main<br/>Playwright, axe-core, API]
         P2 --> Q[Commit sur env/demo<br/>empreintes immuables]
+        Q -. prévu et désactivé .-> QD[Promotion env/dev<br/>signatures revérifiées]
+        QD -. prévu et désactivé .-> QR[Promotion env/recette<br/>après approbation manuelle]
     end
     L -- rouge --> A
 
@@ -101,6 +103,8 @@ B = bloquant (la fusion ou la publication est refusée) ; NB = non bloquant, arc
 | 15 | `main` | SBOM | Trivy (CycloneDX) | NB | < 30 s | SBOM jointe à l'image |
 | 16 | `main` | Publication | push GHCR, cosign sans clé, `cosign verify` | B | < 1 min | Signature dans GHCR, empreinte |
 | 17 | `main`, après 11 et 16 | Promotion | commit des empreintes sur `env/demo` | B | < 30 s | Commit `env/demo` lié au commit `main` |
+| 17a | `main`, après 17, si `ENV_DEV_ACTIF` | Promotion dev (prévue) | `promouvoir.sh demo dev`, `cosign verify` | B | < 1 min | Commit `env/dev` ; job ignoré tant que la variable est absente |
+| 17b | `main`, après 17a, si `ENV_RECETTE_ACTIF` | Promotion recette (prévue) | approbation de l'environnement `recette`, `promouvoir.sh dev recette` | B | < 1 min après approbation | Commit `env/recette`, approbation tracée par GitHub |
 | 18 | `up`, ou relance de `up-flux.sh` après un commit `env/demo` en session | Réconciliation | Flux (source et helm controllers) | B (`Ready` attendu) | 4 à 6 min au premier `up` | Événements Flux, `flux get` |
 | 19 | Fin de `up` ; après une réconciliation en session | Après déploiement | tests de fumée, X17, contrôles TLS et d'exposition | B (retour arrière) | 1 à 2 min | Sortie archivée |
 | 20 | Fin de sprint, déclenchement manuel | DAST | ZAP baseline sur l'URL de démonstration | NB ; constats au registre | 5 à 10 min | Rapport ZAP |
@@ -120,7 +124,22 @@ Durées cibles de bout en bout : PR en moins de 15 min (10 à 12 visées) ; `mai
 3. Le job de promotion écrit dans `deploy/demo/` de la branche `env/demo` les empreintes de toutes les images et la référence du commit source. `main` n'est jamais écrite par un robot.
 4. Flux lit `env/demo` et applique le chart avec ces empreintes. Le filet P1 lit **le même fichier** : une seule source d'état voulu pour les deux chemins.
 5. Signature : cosign signe chaque empreinte avec l'identité OIDC du workflow de `main`. La vérification (`cosign verify`, identité et émetteur attendus) a lieu à la publication, puis dans `tools/up-flux.sh` (appelé par `up.sh`) sur toutes les empreintes de `env/demo` avant de créer les sources Flux, épinglées sur le commit vérifié d'`env/demo` et sur son commit `source` de `main`. Une signature absente ou d'une autre identité arrête l'allumage.
-6. Environnements : poste (compose), CI (compose éphémère), k3d local et AWS utilisent les mêmes empreintes ; aucune préproduction séparée dans le POC.
+6. Environnements : poste (compose), CI (compose éphémère), k3d local et AWS utilisent les mêmes empreintes ; les environnements dev et recette sont prévus et non déployés (§ 4.1).
+
+### 4.1 Environnements prévus : dev et recette
+
+Deux environnements sont **prévus dans le pipeline et non déployés** (ajout du 2026-12-16, complément de [D10](../decisions/D10-forge-ci-cd.md)). Ils reprennent le modèle de `env/demo` : une branche d'état voulu par environnement, qui ne contient que des empreintes, lue par Flux. Aucune image n'est reconstruite : la même empreinte signée passe d'un environnement au suivant.
+
+| Environnement | Rôle | Branche d'état voulu | Déclenchement | Porte | Valeurs du chart | État |
+|---|---|---|---|---|---|---|
+| dev | Intégration continue de `main`, vérification par l'équipe | `env/dev` | Automatique après la publication | Signatures cosign revérifiées | `infra/application/valeurs-dev.yaml` (1 à 2 pods par service exposé) | Prévu, job `promotion-dev` désactivé |
+| recette | Validation par le métier avant mise à disposition | `env/recette` | Après `promotion-dev` | Approbation manuelle de l'environnement GitHub `recette`, puis signatures revérifiées | `infra/application/valeurs-recette.yaml` (même dimensionnement que la démonstration) | Prévu, job `promotion-recette` désactivé |
+| démonstration | Soutenance, tient lieu de production dans le POC | `env/demo` | Automatique après la publication | Toutes les portes de la CI | `infra/application/valeurs-aws.yaml` | En service |
+
+- **Désactivation** : les deux jobs existent dans `ci.yml` et portent la condition `vars.ENV_DEV_ACTIF == 'true'` et `vars.ENV_RECETTE_ACTIF == 'true'`. Ces variables de dépôt ne sont pas définies : les jobs apparaissent « ignorés » à chaque exécution de `main`, sans coût ni écriture.
+- **Promotion** : `tools/ci/promouvoir.sh demo dev` puis `tools/ci/promouvoir.sh dev recette`. Le script lit les empreintes de la branche source, refuse toute image hors du registre du dépôt, vérifie chaque signature avec l'identité du workflow de `main`, puis écrit `deploy/<environnement>/empreintes.yaml` avec la clé de déploiement de l'environnement (`ENV_CLE`).
+- **Pour les activer** : créer les environnements GitHub `dev` et `recette` (relecteur requis sur `recette`, branche `main` seule autorisée), y poser une clé de déploiement `ENV_CLE`, protéger `env/dev` et `env/recette` comme `env/demo`, définir les deux variables, puis allumer un cluster par environnement avec les valeurs correspondantes.
+- **Limites assumées** : `up.sh`, `up-flux.sh` et `infra/flux/sources.yaml` ne connaissent que la démonstration ; les noms `dev.collector.qvl-project.com` et `recette.collector.qvl-project.com` ne sont pas créés ; dans le POC, `env/demo` est écrite avant la recette. En V1, l'écriture de l'environnement final passe derrière l'approbation de recette. Le crédit du Learner Lab ne permet pas trois clusters, d'où le choix de les prévoir sans les déployer.
 
 ## 5. Retour arrière
 

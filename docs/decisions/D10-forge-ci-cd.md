@@ -184,7 +184,7 @@ Proposition commune à toutes les options de forge. « Bloquant » = le pipeline
 | AWS, démonstration | Environnement managé, recréé à chaque session | Option P1 ou P2 | Mêmes empreintes |
 
 - **Promotion** : aucune reconstruction. L'image est construite une fois sur `main`, étiquetée `sha-<commit>`, et déployée par empreinte. Promouvoir vers AWS revient à changer l'empreinte de l'état voulu (P2) ou de `up.sh` (P1).
-- Pas d'environnement de préproduction séparé : il doublerait le coût de session sans besoin présent. La V1 en ajouterait un.
+- Pas d'environnement de préproduction séparé : il doublerait le coût de session sans besoin présent. La V1 en ajouterait un. Complément du 2026-12-16 : les environnements dev et recette sont prévus dans le pipeline (jobs désactivés, branches `env/dev` et `env/recette`), sans être déployés : [cicd.md § 4.1](../processus/cicd.md).
 - Images tierces (RabbitMQ, PostgreSQL local, Keycloak de base) épinglées par empreinte, tirées de registres sans limite stricte de débit (quay.io, `public.ecr.aws`) plutôt que de Docker Hub sans authentification depuis l'adresse de la NAT [?].
 
 ### Synthèse

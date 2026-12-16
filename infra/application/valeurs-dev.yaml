@@ -1,0 +1,23 @@
+domaine: dev.collector.qvl-project.com
+
+exposition:
+  sources: [10.30.0.0/24, 10.30.1.0/24]
+
+base:
+  tlsExige: true
+  destinations:
+    - ipBlock: { cidr: 10.30.16.0/20 }
+    - ipBlock: { cidr: 10.30.32.0/20 }
+
+placeDeMarche:
+  accesAws: true
+  hpa:
+    min: 1
+    max: 2
+    descenteStabilisationS: 60
+
+front:
+  hpa:
+    min: 1
+    max: 2
+    descenteStabilisationS: 60

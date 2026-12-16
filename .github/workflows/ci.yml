@@ -527,3 +527,45 @@ jobs:
           path: rapports/sbom-*.cdx.json
           retention-days: 90
           if-no-files-found: ignore
+
+  promotion-dev:
+    name: Promotion (env/dev, prévue)
+    needs: [publication]
+    if: vars.ENV_DEV_ACTIF == 'true'
+    environment: dev
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: promotion-dev
+      cancel-in-progress: false
+    permissions:
+      contents: read # env/dev écrite par la clé de déploiement de l'environnement dev, limité à main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Vérifier les signatures, écrire env/dev
+        env:
+          ENV_CLE: ${{ secrets.ENV_CLE }}
+        run: bash tools/ci/promouvoir.sh demo dev
+
+  promotion-recette:
+    name: Promotion (env/recette, prévue, sur approbation)
+    needs: [promotion-dev]
+    if: vars.ENV_RECETTE_ACTIF == 'true'
+    environment: recette
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: promotion-recette
+      cancel-in-progress: false
+    permissions:
+      contents: read # env/recette écrite par la clé de déploiement de l'environnement recette, après approbation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Vérifier les signatures, écrire env/recette
+        env:
+          ENV_CLE: ${{ secrets.ENV_CLE }}
+        run: bash tools/ci/promouvoir.sh dev recette
