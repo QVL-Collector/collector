@@ -1,5 +1,5 @@
 import http from 'k6/http';
-import { check } from 'k6';
+import { check, sleep } from 'k6';
 import { resume } from './resume.js';
 
 const base = (__ENV.BASE || 'https://collector.qvl-project.com').replace(/\/$/, '');
@@ -35,8 +35,16 @@ export const options = {
 const parametres = (nom) => ({ timeout: '10s', tags: { name: nom } });
 
 export function setup() {
-  const categories = http.get(`${base}/marche/v1/categories`, parametres('categories'));
-  const page = http.get(`${base}/marche/v1/articles`, parametres('catalogue'));
+  let categories;
+  let page;
+  for (let essai = 1; essai <= 5; essai += 1) {
+    categories = http.get(`${base}/marche/v1/categories`, parametres('categories'));
+    page = http.get(`${base}/marche/v1/articles`, parametres('catalogue'));
+    if (categories.status === 200 && page.status === 200) {
+      break;
+    }
+    sleep(3);
+  }
   if (categories.status !== 200 || page.status !== 200) {
     throw new Error(`catalogue injoignable : categories ${categories.status}, articles ${page.status}`);
   }

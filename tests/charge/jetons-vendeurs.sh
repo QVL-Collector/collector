@@ -140,13 +140,18 @@ EMETTEUR="${EMETTEUR%/}"
 SERIE="$(date -u +%H%M%S)"
 mkdir -p "$(dirname "$SORTIE")"
 : >"$TRAVAIL/jetons.jsonl"
+(umask 077 && : >"$TRAVAIL/vendeurs")
 for i in $(seq 1 "$NOMBRE"); do
   nom="$PREFIXE$SERIE-$i"
   jeton_admin
   mdp="$(openssl rand -hex 16)"
   creer_vendeur "$nom" "$mdp"
-  jeton_vendeur "$nom" "$mdp" >>"$TRAVAIL/jetons.jsonl"
+  printf '%s %s\n' "$nom" "$mdp" >>"$TRAVAIL/vendeurs"
 done
+while read -r -u 3 nom mdp; do
+  jeton_vendeur "$nom" "$mdp" >>"$TRAVAIL/jetons.jsonl"
+done 3<"$TRAVAIL/vendeurs"
+rm -f "$TRAVAIL/vendeurs"
 unset mdp
 jq -s '.' "$TRAVAIL/jetons.jsonl" >"$SORTIE"
 journal "$NOMBRE vendeurs de test prêts, jetons d'accès (5 min) dans $(basename "$SORTIE") ; retrait : --retirer"
