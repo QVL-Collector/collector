@@ -83,6 +83,8 @@ creer_compte() {
     api PUT "/users/$id/reset-password" --data-binary @- >/dev/null
   api GET "/roles/$role" | jq -s '.' | api POST "/users/$id/role-mappings/realm" --data-binary @- >/dev/null
   if [ "$role" = admin ]; then
+    api GET "/users/$id/credentials" | jq -r '.[] | select(.type == "otp") | .id' | tr -d '\r' |
+      while read -r otp; do api DELETE "/users/$id/credentials/$otp" >/dev/null; done
     jq -n '{requiredActions: ["CONFIGURE_TOTP"]}' | api PUT "/users/$id" --data-binary @- >/dev/null
   fi
 }

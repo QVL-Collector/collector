@@ -209,7 +209,7 @@ retirer_adresse_tir() {
 }
 
 sonder_limitation() {
-  local base code codes="" i options=()
+  local base codes="" i options=()
   mkdir -p "$SESSION_TIR"
   [ -z "$EMETTEUR" ] || options+=(--emetteur "$EMETTEUR")
   if [ "$PROFIL" = k3d ]; then
@@ -222,16 +222,14 @@ sonder_limitation() {
   bash "$DOSSIER_CHARGE/jetons-vendeurs.sh" --contexte "$CONTEXTE" --nombre 1 --sortie "$SESSION_TIR/sonde.json" \
     "${options[@]}" >/dev/null
   (umask 077 && jq -r '.[0].jeton' "$SESSION_TIR/sonde.json" | sed 's/.*/header = "Authorization: Bearer &"/' >"$SESSION_TIR/sonde.conf")
-  for i in $(seq 1 "$SONDE_REQUETES"); do
-    code="$(curl -s -o "$NUL" -w '%{http_code}' --max-time 5 -K "$SESSION_TIR/sonde.conf" -X POST \
-      -H 'Content-Type: application/json' --data '{"revision":1}' \
-      "$base/marche/v1/vendeur/articles/$ARTICLE_SONDE/soumission" || printf 000)"
-    codes="$codes $code"
-    if [ "$code" = 429 ]; then
-      evenement "US-027 AC5 : test de limitation rejoué après le tir, 429 à la requête $i (limite nominale rétablie)"
-      return 0
-    fi
-  done
+  codes="$(seq 1 "$SONDE_REQUETES" | xargs -P 8 -I{} curl -s -o "$NUL" -w '%{http_code} ' --max-time 5 \
+    -K "$SESSION_TIR/sonde.conf" -X POST -H 'Content-Type: application/json' --data '{"revision":1}' \
+    "$base/marche/v1/vendeur/articles/$ARTICLE_SONDE/soumission" || true)"
+  i="$(tr ' ' '\n' <<<"$codes" | grep -c '^429$' || true)"
+  if [ "$i" -gt 0 ]; then
+    evenement "US-027 AC5 : test de limitation rejoué après le tir, $i réponses 429 sur $SONDE_REQUETES requêtes en rafale (limite nominale rétablie)"
+    return 0
+  fi
   CODE_SONDE=1
   evenement "US-027 AC5 : aucun 429 en $SONDE_REQUETES requêtes après le tir (codes :$(tr ' ' '\n' <<<"$codes" | grep . | sort | uniq -c | awk '{ printf " %s×%s", $1, $2 }'))"
   return 1
@@ -262,7 +260,7 @@ k6_poste() {
 }
 
 total_catalogue() {
-  curl -fsS --max-time 10 "$BASE_VAGUE/marche/v1/articles" | jq -r '.total // 0'
+  curl -fsS --max-time 10 --retry 6 --retry-delay 5 --retry-all-errors "$BASE_VAGUE/marche/v1/articles" | jq -r '.total // 0'
 }
 
 amorcer() {

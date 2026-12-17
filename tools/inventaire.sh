@@ -4,6 +4,8 @@
 #   ./inventaire.sh --strict   idem, code retour 1 si une ressource subsiste ou si une lecture échoue
 # Hors périmètre : couche persistante (zone, CAA et validation ACM, certificat, budget, bucket des photos,
 # groupes de journaux persistants) et outillage du lab (Lambda, règles voc-*).
+# Autre projet dans le même compte : une ligne « catégorie identifiant » par ressource dans .session/inventaire-voisins.txt
+# (hors dépôt) ; ces ressources sont comptées à part et ne bloquent pas le mode strict.
 
 set -euo pipefail
 # shellcheck source=lib.sh
@@ -20,8 +22,14 @@ case "${1:-}" in
 esac
 
 TROUVES=0
+VOISINS=0
+FICHIER_VOISINS="$DOSSIER_SESSION/inventaire-voisins.txt"
 
 constat() {
+  if [ -f "$FICHIER_VOISINS" ] && grep -qxF -- "$(printf '%s %s\n' "$1" "${2%% *}" | masquer)" "$FICHIER_VOISINS"; then
+    VOISINS=$((VOISINS + 1))
+    return 0
+  fi
   printf '  %-26s %s\n' "$1" "$2" | masquer
   TROUVES=$((TROUVES + 1))
 }
@@ -155,6 +163,7 @@ verifier "scheduler" q_planifications
 verifier "route53:enregistrement" q_dns
 verifier "s3:bucket" q_buckets
 
+[ "$VOISINS" -eq 0 ] || printf '%s ressource(s) d'"'"'un autre projet ignorée(s) (%s).\n' "$VOISINS" "${FICHIER_VOISINS#"$RACINE_TOOLS/"}"
 if [ "$TROUVES" -eq 0 ]; then
   printf 'Inventaire vide hors couche persistante.\n'
   exit 0
