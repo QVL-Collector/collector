@@ -70,7 +70,7 @@ JSON
 {
   "github_owned_allowed": true,
   "verified_allowed": false,
-  "patterns_allowed": ["golangci/golangci-lint-action@*"]
+  "patterns_allowed": ["golangci/golangci-lint-action@*", "SonarSource/sonarqube-scan-action@*"]
 }
 JSON
   api --method PUT "repos/$DEPOT/actions/permissions/fork-pr-contributor-approval" --input - --silent <<'JSON'
