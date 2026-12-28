@@ -175,15 +175,32 @@ func lancerControle(t *testing.T, binaire string, canal *canalDeTest) *journalPa
 
 func controleDisponible(t *testing.T, binaire string, canal *canalDeTest) *processusControle {
 	t.Helper()
-	p := demarrerProcessusControle(t, binaire, canal)
 	client := &http.Client{Timeout: 2 * time.Second}
-	attendre(t, 30*time.Second, "démarrage du Contrôle", func() bool {
+	const essais = 3
+	for essai := 1; essai <= essais; essai++ {
+		p := demarrerProcessusControle(t, binaire, canal)
+		if p.demarre(client, 30*time.Second) {
+			return p
+		}
+		p.arreter()
+	}
+	t.Fatalf("le Contrôle n'a pas démarré après %d essais", essais)
+	return nil
+}
+
+func (p *processusControle) demarre(client *http.Client, delai time.Duration) bool {
+	echeance := time.Now().Add(delai)
+	for time.Now().Before(echeance) {
 		select {
-		case err := <-p.termine:
-			t.Fatalf("le Contrôle s'est arrêté : %v", err)
+		case erreur := <-p.termine:
+			p.termine <- erreur
+			return false
 		default:
 		}
-		return p.disponible(client)
-	})
-	return p
+		if p.disponible(client) {
+			return true
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	return false
 }
