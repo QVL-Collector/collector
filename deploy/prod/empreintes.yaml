@@ -1,6 +1,6 @@
-source: 67a6cbfca04f7985409535b8d016161f8aa5dd6f
+source: 6d3f9b5e200579871c4e1f85c9c408ca957a32f2
 images:
-  place-de-marche: ghcr.io/qvl-collector/place-de-marche@sha256:94106e4a61945e4320a75fbad8df4cb83b65329340ea8222b4e233ce5ce901bf
+  place-de-marche: ghcr.io/qvl-collector/place-de-marche@sha256:7422046a095cd5dd5caafea2ec3dea993c13c78144ff731b867f309810d1fc36
   controle: ghcr.io/qvl-collector/controle@sha256:97b1b1d25e75f771520a261b51e956e471db2bab825ba17e55e7888d01b4bd47
   interactions: ghcr.io/qvl-collector/interactions@sha256:d4c90dc5e689f3365d424154780367c60a7306131b1b78226ac20c3dee75a4c9
   transactions: ghcr.io/qvl-collector/transactions@sha256:fed065ca6f5935c39179968bcd17dbac9d5b9a4b351de58a1d7863cfaac902d5
