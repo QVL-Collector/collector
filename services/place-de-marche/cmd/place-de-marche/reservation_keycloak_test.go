@@ -179,6 +179,20 @@ func (kc *fournisseurKeycloak) jetonDeTransactions(t *testing.T) string {
 
 func (kc *fournisseurKeycloak) administrer(t *testing.T, methode, chemin string, corps any, attendu int, sortie any) http.Header {
 	t.Helper()
+	statut, contenu, entetes := kc.appeler(t, methode, chemin, corps)
+	if statut != attendu {
+		t.Fatalf("%s %s : statut %d, attendu %d : %s", methode, chemin, statut, attendu, contenu)
+	}
+	if sortie != nil {
+		if err := json.Unmarshal(contenu, sortie); err != nil {
+			t.Fatalf("%s %s : réponse illisible : %v", methode, chemin, err)
+		}
+	}
+	return entetes
+}
+
+func (kc *fournisseurKeycloak) appeler(t *testing.T, methode, chemin string, corps any) (int, []byte, http.Header) {
+	t.Helper()
 	var lecteur io.Reader
 	if corps != nil {
 		octets, err := json.Marshal(corps)
@@ -204,29 +218,36 @@ func (kc *fournisseurKeycloak) administrer(t *testing.T, methode, chemin string,
 	if err != nil {
 		t.Fatalf("%s %s : lecture : %v", methode, chemin, err)
 	}
-	if brute.StatusCode != attendu {
-		t.Fatalf("%s %s : statut %d, attendu %d : %s", methode, chemin, brute.StatusCode, attendu, contenu)
-	}
-	if sortie != nil {
-		if err := json.Unmarshal(contenu, sortie); err != nil {
-			t.Fatalf("%s %s : réponse illisible : %v", methode, chemin, err)
-		}
-	}
-	return brute.Header
+	return brute.StatusCode, contenu, brute.Header
 }
+
+const (
+	essaisDeCreationDeCompte = 3
+	refusListeNoire          = "invalidPasswordBlacklistedMessage"
+)
 
 func (kc *fournisseurKeycloak) creerCompte(t *testing.T, roles ...string) compteKeycloak {
 	t.Helper()
-	compte := compteKeycloak{nom: "compte-" + texteAleatoire()[:12], secret: texteAleatoire()}
-	entetes := kc.administrer(t, http.MethodPost, "/users", map[string]any{
-		"username":      compte.nom,
-		"enabled":       true,
-		"email":         compte.nom + "@collector.test",
-		"emailVerified": true,
-		"firstName":     "Compte",
-		"lastName":      compte.nom,
-		"credentials":   []map[string]any{{"type": "password", "value": compte.secret, "temporary": false}},
-	}, http.StatusCreated, nil)
+	compte := compteKeycloak{nom: "compte-" + texteAleatoire()[:12]}
+	var entetes http.Header
+	for essai := 1; entetes == nil; essai++ {
+		compte.secret = texteAleatoire()
+		statut, contenu, recues := kc.appeler(t, http.MethodPost, "/users", map[string]any{
+			"username":      compte.nom,
+			"enabled":       true,
+			"email":         compte.nom + "@collector.test",
+			"emailVerified": true,
+			"firstName":     "Compte",
+			"lastName":      compte.nom,
+			"credentials":   []map[string]any{{"type": "password", "value": compte.secret, "temporary": false}},
+		})
+		switch {
+		case statut == http.StatusCreated:
+			entetes = recues
+		case essai == essaisDeCreationDeCompte || !bytes.Contains(contenu, []byte(refusListeNoire)):
+			t.Fatalf("POST /users : statut %d, attendu %d : %s", statut, http.StatusCreated, contenu)
+		}
+	}
 	compte.sujet = path.Base(entetes.Get("Location"))
 	representations := make([]json.RawMessage, 0, len(roles))
 	for _, role := range roles {
