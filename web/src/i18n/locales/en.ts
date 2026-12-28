@@ -3,6 +3,7 @@ import type { Translation } from './fr';
 export const en: Translation = {
   app: {
     name: 'Collector',
+    release: 'Version 1.0',
     homeLink: 'Collector, back to the catalogue',
     skipToContent: 'Skip to main content',
     language: {
