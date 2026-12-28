@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Publication sur main (D10 R1, P2 ; US-007 AC1, AC2, AC8) : pour chaque image modifiée depuis le commit source de
-# env/demo, une seule construction étiquetée sha-<commit>, porte Trivy, SBOM CycloneDX, poussée GHCR, signature cosign
+# env/prod, une seule construction étiquetée sha-<commit>, porte Trivy, SBOM CycloneDX, poussée GHCR, signature cosign
 # sans clé, attestation du SBOM, vérification de la signature et de l'attestation avec l'identité de ce workflow ;
-# puis écriture des empreintes et du commit source, seul contenu de env/demo, par la clé de déploiement de
+# puis écriture des empreintes et du commit source, seul contenu de env/prod, par la clé de déploiement de
 # l'environnement « publication », sans poussée forcée.
 #
-# Entrées : COMMIT, GH_TOKEN (registre), ENV_DEMO_CLE (clé de déploiement), GITHUB_ACTOR, GITHUB_REPOSITORY,
+# Entrées : COMMIT, GH_TOKEN (registre), ENV_DEMO_CLE (clé de déploiement), ENV_CIBLE (prod par défaut, dev si la
+# chaîne dev, recette, prod est active), GITHUB_ACTOR, GITHUB_REPOSITORY,
 # GITHUB_WORKFLOW_REF. Journal public : références d'images et empreintes seulement, jamais de jeton ni de clé.
 
 set -euo pipefail
@@ -22,8 +23,10 @@ REGISTRE="${REGISTRE,,}"
 ETIQUETTE="sha-$COMMIT"
 IDENTITE="https://github.com/${GITHUB_WORKFLOW_REF%@*}@refs/heads/main"
 EMETTEUR="https://token.actions.githubusercontent.com"
-BRANCHE_ENV="env/demo"
-FICHIER_EMPREINTES="deploy/demo/empreintes.yaml"
+ENV_CIBLE="${ENV_CIBLE:-prod}"
+case "$ENV_CIBLE" in dev | prod) ;; *) echo "::error::ENV_CIBLE inattendu"; exit 2 ;; esac
+BRANCHE_ENV="env/$ENV_CIBLE"
+FICHIER_EMPREINTES="deploy/$ENV_CIBLE/empreintes.yaml"
 CLE_HOTE_GITHUB="github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
 OUTILS=(docker compose -f tools/ci/outils.yml run --rm -T)
 COSIGN=("${OUTILS[@]}" --user "$(id -u):$(id -g)" cosign)
@@ -112,7 +115,7 @@ ecrire_env() {
   fi
   git -C "$dossier" -c user.name="github-actions[bot]" \
     -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-    commit -q -m "chore(env-demo): publier les empreintes de $ETIQUETTE"
+    commit -q -m "chore(env-$ENV_CIBLE): publier les empreintes de $ETIQUETTE"
   pousser_env
   echo "Empreintes écrites sur $BRANCHE_ENV ($ETIQUETTE)."
 }

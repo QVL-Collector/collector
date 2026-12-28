@@ -239,6 +239,8 @@ Les métriques de CI ne sont pas poussées dans Prometheus : le cluster n'existe
 
 Date : 2026-10-26
 
+> **Complément du 2026-12-28, à la demande de Martin : SonarQube Cloud est ajouté en plus de l'option B**, sans la remplacer. Les indicateurs I1 à I7 gardent leurs définitions et leurs outils ; SonarQube apporte une vue d'ensemble (dette, duplication, couverture importée) lisible par le jury. Job `sonar` de `ci.yml`, hors `ci-ok` donc non bloquant, exécuté sur `main` et en planifié, activé par la variable de dépôt `SONAR_ACTIF` et le secret `SONAR_TOKEN`. Configuration : `sonar-project.properties`. Les réserves de l'option A restent vraies : un service tiers et un secret de plus.
+
 ## Conséquences
 
 La décision de Martin est enregistrée ci-dessus ; ses conséquences :

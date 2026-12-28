@@ -471,9 +471,9 @@ Schéma : **[03-livraison.md](schemas/03-livraison.md)**.
 
 - **Pipeline** : une PR vers `main` passe des portes bloquantes (D10) ; la vérification requise unique `ci-ok` agrège les jobs du monorepo.
 - **Artefacts** : une image par service, plus le front et Keycloak, construite une fois sur `main`, signée par cosign, poussée sur GHCR et déployée par empreinte partout (local k3d, acceptation, AWS).
-- **Déploiement** : la CI écrit les empreintes sur la branche `env/demo` ; Flux, installé par `up.sh`, la tire et applique la `HelmRelease`. La CI ne touche jamais AWS. Filet : `helm upgrade` depuis le poste.
+- **Déploiement** : la CI écrit les empreintes sur la branche `env/prod` ; Flux, installé par `up.sh`, la tire et applique la `HelmRelease`. La CI ne touche jamais AWS. Filet : `helm upgrade` depuis le poste.
 - **Migrations** : Job `goose` en crochet Helm `pre-install` et `pre-upgrade` ; un échec arrête le déploiement.
-- **Environnements** : poste (docker compose), CI (docker compose éphémère), poste (k3d, même chemin qu'AWS), AWS (démonstration, recréé à chaque session). Dev et recette sont prévus dans le pipeline et non déployés ([cicd.md § 4.1](../processus/cicd.md)).
+- **Environnements** : poste (docker compose), CI (docker compose éphémère), poste (k3d, même chemin qu'AWS), AWS (prod, recréé à chaque session). Le pipeline prévoit dev, recette et prod ; seul prod est déployé, pour tenir le crédit du lab ([cicd.md § 4.1](../processus/cicd.md)).
 
 ### 9.5 Sécurité intégrée
 
@@ -528,7 +528,7 @@ Chaque écart est assumé pour le POC, borné et documenté dans la décision ci
 | Écran « à vérifier » servi par le front web, protégé par le rôle admin | Back-office sur une origine distincte (ES-20) | D02 |
 | Rôles des comptes de test posés par l'import du realm | Attribution du rôle vendeur par un compte de service limité à ce seul rôle | D06 |
 | Échéance de réservation courte, pour la démonstration | Échéance au-delà de la session du prestataire et du délai des événements | D02 |
-| Dev et recette prévus dans le pipeline, non déployés | Clusters dev et recette allumés, recette avant l'environnement final | D10, cicd.md § 4.1 |
+| Dev et recette prévus dans le pipeline, non déployés ; seul prod est en service | Clusters dev et recette allumés, chaîne dev, recette, prod activée | D10, cicd.md § 4.1 |
 | Événements Keycloak (MO6) non relevés : connexions et actions d'administration absentes du groupe d'audit (non couvert par US-014) | Événements de connexion et d'administration dans le groupe d'audit (ES-23, ES-10) | D09 (MO6) |
 
 ## 10. Points ouverts

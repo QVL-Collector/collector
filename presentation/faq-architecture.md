@@ -115,7 +115,7 @@ Preuve : [sprint-3.md](../backlog/sprints/sprint-3.md) « Dette technique » ; `
 
 ### Q31. « Comment une modification arrive-t-elle en production ? »
 
-**Branche par US, PR, `ci-ok` vert, test sur les AC, revue de code, validation du Lead, merge ; puis build unique, Trivy, SBOM, signature, empreintes sur `env/demo`, Flux tire.** La CI ne détient aucun identifiant AWS. Retour arrière : automatique par Helm via Flux sur échec de mise à niveau (prouvé sur EKS le 2026-12-11 : échec à 218 s, retour à la révision précédente au même instant), sinon revert de `env/demo` ou déploiement depuis le poste.
+**Branche par US, PR, `ci-ok` vert, test sur les AC, revue de code, validation du Lead, merge ; puis build unique, Trivy, SBOM, signature, empreintes sur `env/prod`, Flux tire.** La CI ne détient aucun identifiant AWS. Retour arrière : automatique par Helm via Flux sur échec de mise à niveau (prouvé sur EKS le 2026-12-11 : échec à 218 s, retour à la révision précédente au même instant), sinon revert de `env/prod` ou déploiement depuis le poste.
 Preuve : [cicd.md](../docs/processus/cicd.md) § 2 ; [PILOTAGE.md](../docs/PILOTAGE.md) § 3.3 ; [US-007](../backlog/US-007-livraison-images-signees-flux.md) AC5 ; `docs/mesures/US-007/retour-arriere-2026-12-11.txt`.
 
 ## 4. Pilotage, coût, compétences

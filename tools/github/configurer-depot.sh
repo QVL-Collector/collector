@@ -4,12 +4,12 @@
 # Usage :
 #   tools/github/configurer-depot.sh <proprietaire>/<depot>            applique les réglages puis les relève
 #   tools/github/configurer-depot.sh <proprietaire>/<depot> --relever  relève seulement (lecture), pour la preuve
-#   tools/github/configurer-depot.sh <proprietaire>/<depot> --cle-env-demo  (re)pose la clé de déploiement d'env/demo (US-007)
+#   tools/github/configurer-depot.sh <proprietaire>/<depot> --cle-env-prod  (re)pose la clé de déploiement d'env/prod (US-007)
 #
 # Jeton : lu dans ~/.qvl/gh-token (ou $FICHIER_JETON) au moment de chaque appel, transmis à gh par son
 # environnement seulement ; jamais affiché, jamais écrit ailleurs. Portée fine requise sur le seul dépôt :
 # Administration (écriture), Contents (lecture), Secret scanning alerts (lecture), Dependabot alerts (lecture) ;
-# --cle-env-demo demande aussi Environments (écriture) et Secrets (écriture).
+# --cle-env-prod demande aussi Environments (écriture) et Secrets (écriture).
 #
 # Ordre conseillé : dépôt publié (US-001), PR de US-002 ouverte et workflow exécuté une fois, puis ce script.
 
@@ -20,8 +20,8 @@ DEPOT="${1:-}"
 MODE="${2:-appliquer}"
 FICHIER_JETON="${FICHIER_JETON:-$HOME/.qvl/gh-token}"
 NOM_REGLES="protection-main"
-NOM_REGLES_ENV="protection-env-demo"
-NOM_REGLES_ECRITURE="ecriture-env-demo"
+NOM_REGLES_ENV="protection-env-prod"
+NOM_REGLES_ECRITURE="ecriture-env-prod"
 ENVIRONNEMENT="publication"
 ID_GITHUB_ACTIONS=15368
 
@@ -113,7 +113,7 @@ JSON
     echo "ensemble de règles créé"
   fi
 
-  regles_env_demo
+  regles_env_prod
 }
 
 ensemble_de_regles() {
@@ -126,28 +126,28 @@ ensemble_de_regles() {
   fi
 }
 
-regles_env_demo() {
-  etape "« $NOM_REGLES_ENV » : env/demo ni forcée ni supprimée, sans aucun contournement (MP5)"
+regles_env_prod() {
+  etape "« $NOM_REGLES_ENV » : env/prod ni forcée ni supprimée, sans aucun contournement (MP5)"
   ensemble_de_regles "$NOM_REGLES_ENV" "$(cat <<JSON
 {
   "name": "$NOM_REGLES_ENV",
   "target": "branch",
   "enforcement": "active",
   "bypass_actors": [],
-  "conditions": { "ref_name": { "include": ["refs/heads/env/demo"], "exclude": [] } },
+  "conditions": { "ref_name": { "include": ["refs/heads/env/prod"], "exclude": [] } },
   "rules": [ { "type": "deletion" }, { "type": "non_fast_forward" } ]
 }
 JSON
 )"
 
-  etape "« $NOM_REGLES_ECRITURE » : création et mise à jour d'env/demo par la seule clé de déploiement (MP5)"
+  etape "« $NOM_REGLES_ECRITURE » : création et mise à jour d'env/prod par la seule clé de déploiement (MP5)"
   ensemble_de_regles "$NOM_REGLES_ECRITURE" "$(cat <<JSON
 {
   "name": "$NOM_REGLES_ECRITURE",
   "target": "branch",
   "enforcement": "active",
   "bypass_actors": [ { "actor_id": null, "actor_type": "DeployKey", "bypass_mode": "always" } ],
-  "conditions": { "ref_name": { "include": ["refs/heads/env/demo"], "exclude": [] } },
+  "conditions": { "ref_name": { "include": ["refs/heads/env/prod"], "exclude": [] } },
   "rules": [ { "type": "creation" }, { "type": "update", "parameters": { "update_allows_fetch_and_merge": false } } ]
 }
 JSON
@@ -163,16 +163,16 @@ JSON
   fi
 }
 
-cle_env_demo() {
+cle_env_prod() {
   local travail
   command -v ssh-keygen > /dev/null || { echo "ssh-keygen est requis" >&2; exit 1; }
   travail="$(mktemp -d)"
   trap 'rm -rf "$travail"' RETURN
-  etape "Clé de déploiement d'env/demo : nouvelle paire, publique sur le dépôt, privée dans l'environnement $ENVIRONNEMENT"
-  ssh-keygen -q -t ed25519 -N '' -C "env-demo-$(date -u +%Y%m%d)" -f "$travail/cle"
-  api "repos/$DEPOT/keys" --jq '.[] | select(.title | startswith("env-demo")) | .id' |
+  etape "Clé de déploiement d'env/prod : nouvelle paire, publique sur le dépôt, privée dans l'environnement $ENVIRONNEMENT"
+  ssh-keygen -q -t ed25519 -N '' -C "env-prod-$(date -u +%Y%m%d)" -f "$travail/cle"
+  api "repos/$DEPOT/keys" --jq '.[] | select(.title | startswith("env-prod")) | .id' |
     while read -r id; do api --method DELETE "repos/$DEPOT/keys/$id" --silent; done
-  api --method POST "repos/$DEPOT/keys" -f title="env-demo-$(date -u +%Y%m%d)" \
+  api --method POST "repos/$DEPOT/keys" -f title="env-prod-$(date -u +%Y%m%d)" \
     -f key="$(cat "$travail/cle.pub")" -F read_only=false --silent
   GH_TOKEN="$(< "$FICHIER_JETON")" GH_PROMPT_DISABLED=1 gh secret set ENV_DEMO_CLE \
     --repo "$DEPOT" --env "$ENVIRONNEMENT" < "$travail/cle"
@@ -209,6 +209,6 @@ relever() {
 case "$MODE" in
   appliquer) appliquer; relever ;;
   --relever) relever ;;
-  --cle-env-demo) cle_env_demo ;;
+  --cle-env-prod) cle_env_prod ;;
   *) echo "mode inconnu : $MODE" >&2; exit 2 ;;
 esac

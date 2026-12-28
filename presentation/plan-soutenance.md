@@ -129,7 +129,7 @@ Source : [audit-securite-2026-12-09.md](../docs/audits/audit-securite-2026-12-09
 
 - Une vérification requise unique, `ci-ok`, qui agrège les jobs parallèles de la PR : secrets, lint et types, tests unitaires et d'intégration, dépendances et SAST (govulncheck, Trivy, Semgrep), IaC et chart, image, acceptation.
 - Sur `main` seulement : build unique, Trivy bloquant, SBOM CycloneDX, push GHCR, **signature cosign sans clé** puis `cosign verify`.
-- Déploiement GitOps : la CI écrit les empreintes sur `env/demo` ; Flux, dans le cluster, les tire. La CI ne touche jamais AWS.
+- Déploiement GitOps : la CI écrit les empreintes sur `env/prod` ; Flux, dans le cluster, les tire. La CI ne touche jamais AWS.
 - `up-flux.sh` revérifie chaque signature avant de créer les sources Flux, épinglées sur les commits vérifiés ; Flux limité au namespace `collector`, aucune liaison de cluster.
 - Prouvé sur EKS le 2026-12-11 : empreinte non signée refusée avant tout déploiement, application inchangée ; version en échec annulée automatiquement par Flux (retour arrière 218 s après la publication).
 - Validation humaine avant `main` : CI verte, revue de code, phrase de validation du Lead.

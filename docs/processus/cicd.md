@@ -1,7 +1,7 @@
 # Processus CI/CD
 
 > Livrable M4 : schéma détaillé du processus CI/CD ; sert aussi M5 et M14 (tests automatisés dans le pipeline, au moins deux types). Critère C4, avec C6, C7 et C8 ([contexte-et-grille.md](../00-cadrage/contexte-et-grille.md)).
-> Fonction rédactrice : DevOps. Dernière mise à jour : 2026-12-16.
+> Fonction rédactrice : DevOps. Dernière mise à jour : 2026-12-28.
 
 | Référence | Rôle dans ce document |
 |---|---|
@@ -57,19 +57,20 @@ flowchart TB
         M --> N[Push GHCR<br/>empreinte sha256]
         N --> O[Signature cosign sans clé<br/>puis cosign verify]
         O --> P2[Acceptation sur main<br/>Playwright, axe-core, API]
-        P2 --> Q[Commit sur env/demo<br/>empreintes immuables]
-        Q -. prévu et désactivé .-> QD[Promotion env/dev<br/>signatures revérifiées]
+        P2 --> Q[Commit sur env/prod<br/>empreintes immuables]
+        P2 -. prévu et désactivé .-> QD[Commit sur env/dev<br/>empreintes immuables]
         QD -. prévu et désactivé .-> QR[Promotion env/recette<br/>après approbation manuelle]
+        QR -. prévu et désactivé .-> Q
     end
     L -- rouge --> A
 
     subgraph AWS["Session AWS ouverte — cluster EKS"]
-        Q -. lu par .-> R[Flux source-controller<br/>GitRepository env/demo]
+        Q -. lu par .-> R[Flux source-controller<br/>GitRepository env/prod]
         R --> S[Vérification des signatures<br/>par up.sh avant application]
         S --> T[Flux helm-controller<br/>HelmRelease, crochet goose]
         T --> U[Tests de fumée et X17<br/>découverte OIDC, /admin/ 404, port 9000]
     end
-    U -- KO --> V[Retour arrière<br/>revert env/demo ou filet P1]
+    U -- KO --> V[Retour arrière<br/>revert env/prod ou filet P1]
     V --> R
     U -- OK --> W[Incrément déployé]
     W --> X[Fin de sprint : ZAP baseline<br/>sur l'URL de démonstration]
@@ -98,14 +99,16 @@ B = bloquant (la fusion ou la publication est refusée) ; NB = non bloquant, arc
 | 10 | PR | Build et analyse d'image | `docker buildx` (sans poussée), Trivy `image` | B | 2 à 4 min par image, en matrice | Rapport Trivy |
 | 11 | PR touchant `web/`, une OpenAPI ou le chart ; `main` | Acceptation | Playwright, axe-core, tests d'API sur pile compose | B | 8 à 12 min | Rapport par AC, captures |
 | 12 | PR | `ci-ok` | agrégateur `if: always()` | B (vérification requise) | < 10 s | Statut de la PR |
+| 12a | `main`, quotidien, si `SONAR_ACTIF` | Qualité | SonarQube Cloud (`sonar-project.properties`), couverture Go et front importée | NB, hors `ci-ok` | 2 à 4 min | Tableau de bord SonarQube Cloud |
 | 13 | Fusion sur `main` | Build unique | `docker buildx`, étiquette `sha-<commit>` | B | 2 à 4 min par image | Image et empreinte |
 | 14 | `main` | Analyse d'image | Trivy `image`, avant la poussée | B | < 1 min | Rapport archivé |
 | 15 | `main` | SBOM | Trivy (CycloneDX) | NB | < 30 s | SBOM jointe à l'image |
 | 16 | `main` | Publication | push GHCR, cosign sans clé, `cosign verify` | B | < 1 min | Signature dans GHCR, empreinte |
-| 17 | `main`, après 11 et 16 | Promotion | commit des empreintes sur `env/demo` | B | < 30 s | Commit `env/demo` lié au commit `main` |
-| 17a | `main`, après 17, si `ENV_DEV_ACTIF` | Promotion dev (prévue) | `promouvoir.sh demo dev`, `cosign verify` | B | < 1 min | Commit `env/dev` ; job ignoré tant que la variable est absente |
-| 17b | `main`, après 17a, si `ENV_RECETTE_ACTIF` | Promotion recette (prévue) | approbation de l'environnement `recette`, `promouvoir.sh dev recette` | B | < 1 min après approbation | Commit `env/recette`, approbation tracée par GitHub |
-| 18 | `up`, ou relance de `up-flux.sh` après un commit `env/demo` en session | Réconciliation | Flux (source et helm controllers) | B (`Ready` attendu) | 4 à 6 min au premier `up` | Événements Flux, `flux get` |
+| 17 | `main`, après 11 et 16 | Promotion | commit des empreintes sur `env/prod` | B | < 30 s | Commit `env/prod` lié au commit `main` |
+| 17a | `main`, à la place de 17, si `ENV_DEV_ACTIF` | Écriture dev (prévue) | même job de publication, `ENV_CIBLE=dev` | B | < 30 s | Commit `env/dev` |
+| 17b | `main`, après 17a, si `ENV_RECETTE_ACTIF` | Promotion recette (prévue) | approbation de l'environnement `recette`, `promouvoir.sh dev recette`, `cosign verify` | B | < 1 min après approbation | Commit `env/recette`, approbation tracée par GitHub |
+| 17c | `main`, après 17b, si `ENV_DEV_ACTIF` | Promotion prod (prévue) | approbation de l'environnement `prod`, `promouvoir.sh recette prod`, `cosign verify` | B | < 1 min après approbation | Commit `env/prod`, approbation tracée par GitHub |
+| 18 | `up`, ou relance de `up-flux.sh` après un commit `env/prod` en session | Réconciliation | Flux (source et helm controllers) | B (`Ready` attendu) | 4 à 6 min au premier `up` | Événements Flux, `flux get` |
 | 19 | Fin de `up` ; après une réconciliation en session | Après déploiement | tests de fumée, X17, contrôles TLS et d'exposition | B (retour arrière) | 1 à 2 min | Sortie archivée |
 | 20 | Fin de sprint, déclenchement manuel | DAST | ZAP baseline sur l'URL de démonstration | NB ; constats au registre | 5 à 10 min | Rapport ZAP |
 
@@ -113,42 +116,43 @@ B = bloquant (la fusion ou la publication est refusée) ; NB = non bloquant, arc
 
 État de la validation OpenAPI du job 5 (US-009 AC5) : job `contrats` de `ci.yml`, agrégé par `ci-ok`. Redocly CLI (image épinglée par empreinte dans `tools/ci/outils.yml`) valide chaque contrat de `contracts/api/` avec le jeu `recommended-strict` ([redocly.yaml](../../contracts/api/redocly.yaml), écarts justifiés dans `.redocly.lint-ignore.yaml`), puis joint les contrats validés à l'exécution (artefact `contrats-api`, 90 jours). La dérive entre le routeur et le contrat public de la Place de marché est bloquée par `go test` (`internal/annonces/api/contrat_routes_test.go` : chaque route `/marche/v1` enregistrée figure au contrat et réciproquement, chaque opération du contrat est aiguillée vers sa route) ; la conformité des réponses l'est par les tests de contrat existants (`openapi3filter`).
 
-Durées cibles de bout en bout : PR en moins de 15 min (10 à 12 visées) ; `main` jusqu'à `env/demo` en moins de 20 min. Leviers : caches Go, npm et couches Docker, base Trivy en cache quotidien avec miroir `public.ecr.aws`, Chromium seul pour Playwright, annulation de l'exécution précédente sur la même PR.
+Durées cibles de bout en bout : PR en moins de 15 min (10 à 12 visées) ; `main` jusqu'à `env/prod` en moins de 20 min. Leviers : caches Go, npm et couches Docker, base Trivy en cache quotidien avec miroir `public.ecr.aws`, Chromium seul pour Playwright, annulation de l'exécution précédente sur la même PR.
 
-**Chaîne protégée** (ES-32) : droits par défaut en lecture ; écriture GHCR et jeton OIDC pour cosign réservés au job de publication sur `main`, écriture de `env/demo` par la clé de déploiement de son environnement `publication`, limité à `main` (D10, mise en œuvre) ; actions tierces épinglées par empreinte de commit, mises à jour par Dependabot ; jamais `pull_request_target` (une PR issue d'un fork s'exécute sans secret). Démonstration BP3 : une branche contenant une dépendance vulnérable connue et un secret fictif rend `ci-ok` rouge, `main` reste verte.
+**Chaîne protégée** (ES-32) : droits par défaut en lecture ; écriture GHCR et jeton OIDC pour cosign réservés au job de publication sur `main`, écriture de `env/prod` par la clé de déploiement de son environnement `publication`, limité à `main` (D10, mise en œuvre) ; actions tierces épinglées par empreinte de commit, mises à jour par Dependabot ; jamais `pull_request_target` (une PR issue d'un fork s'exécute sans secret). Démonstration BP3 : une branche contenant une dépendance vulnérable connue et un secret fictif rend `ci-ok` rouge, `main` reste verte.
 
 ## 4. Promotion par empreinte immuable
 
 1. Le commit fusionné sur `main` est construit **une seule fois** ; chaque image reçoit l'étiquette `sha-<commit>` et une empreinte `sha256:…`.
 2. L'étiquette sert à la lecture humaine ; **seule l'empreinte est déployée**. GHCR ne protège pas une étiquette contre la réécriture : l'immuabilité vient du déploiement par empreinte.
-3. Le job de promotion écrit dans `deploy/demo/` de la branche `env/demo` les empreintes de toutes les images et la référence du commit source. `main` n'est jamais écrite par un robot.
-4. Flux lit `env/demo` et applique le chart avec ces empreintes. Le filet P1 lit **le même fichier** : une seule source d'état voulu pour les deux chemins.
-5. Signature : cosign signe chaque empreinte avec l'identité OIDC du workflow de `main`. La vérification (`cosign verify`, identité et émetteur attendus) a lieu à la publication, puis dans `tools/up-flux.sh` (appelé par `up.sh`) sur toutes les empreintes de `env/demo` avant de créer les sources Flux, épinglées sur le commit vérifié d'`env/demo` et sur son commit `source` de `main`. Une signature absente ou d'une autre identité arrête l'allumage.
-6. Environnements : poste (compose), CI (compose éphémère), k3d local et AWS utilisent les mêmes empreintes ; les environnements dev et recette sont prévus et non déployés (§ 4.1).
+3. Le job de promotion écrit dans `deploy/prod/` de la branche `env/prod` les empreintes de toutes les images et la référence du commit source. `main` n'est jamais écrite par un robot.
+4. Flux lit `env/prod` et applique le chart avec ces empreintes. Le filet P1 lit **le même fichier** : une seule source d'état voulu pour les deux chemins.
+5. Signature : cosign signe chaque empreinte avec l'identité OIDC du workflow de `main`. La vérification (`cosign verify`, identité et émetteur attendus) a lieu à la publication, puis dans `tools/up-flux.sh` (appelé par `up.sh`) sur toutes les empreintes de `env/prod` avant de créer les sources Flux, épinglées sur le commit vérifié d'`env/prod` et sur son commit `source` de `main`. Une signature absente ou d'une autre identité arrête l'allumage.
+6. Environnements : poste (compose), CI (compose éphémère), k3d local et AWS utilisent les mêmes empreintes ; trois environnements sont prévus, dev, recette et prod, et seul prod est déployé (§ 4.1).
 
-### 4.1 Environnements prévus : dev et recette
+### 4.1 Trois environnements : dev, recette, prod
 
-Deux environnements sont **prévus dans le pipeline et non déployés** (ajout du 2026-12-16, complément de [D10](../decisions/D10-forge-ci-cd.md)). Ils reprennent le modèle de `env/demo` : une branche d'état voulu par environnement, qui ne contient que des empreintes, lue par Flux. Aucune image n'est reconstruite : la même empreinte signée passe d'un environnement au suivant.
+Le pipeline prévoit **trois environnements, dans l'ordre dev, recette, prod**. Seul **prod est déployé**, pour tenir le crédit du Learner Lab (50 $) : trois clusters allumés tripleraient le coût de chaque session. Dev et recette sont prévus dans le pipeline et non déployés (ajout du 2026-12-16, complément de [D10](../decisions/D10-forge-ci-cd.md)). Chaque environnement a sa branche d'état voulu, qui ne contient que des empreintes, lue par Flux. Aucune image n'est reconstruite : la même empreinte signée passe d'un environnement au suivant.
 
 | Environnement | Rôle | Branche d'état voulu | Déclenchement | Porte | Valeurs du chart | État |
 |---|---|---|---|---|---|---|
-| dev | Intégration continue de `main`, vérification par l'équipe | `env/dev` | Automatique après la publication | Signatures cosign revérifiées | `infra/application/valeurs-dev.yaml` (1 à 2 pods par service exposé) | Prévu, job `promotion-dev` désactivé |
-| recette | Validation par le métier avant mise à disposition | `env/recette` | Après `promotion-dev` | Approbation manuelle de l'environnement GitHub `recette`, puis signatures revérifiées | `infra/application/valeurs-recette.yaml` (même dimensionnement que la démonstration) | Prévu, job `promotion-recette` désactivé |
-| démonstration | Soutenance, tient lieu de production dans le POC | `env/demo` | Automatique après la publication | Toutes les portes de la CI | `infra/application/valeurs-aws.yaml` | En service |
+| dev | Intégration continue de `main`, vérification par l'équipe | `env/dev` | Automatique à la publication | Toutes les portes de la CI | `infra/application/valeurs-dev.yaml` (1 à 2 pods par service exposé) | Prévu, non déployé |
+| recette | Validation par le métier avant la production | `env/recette` | Après l'écriture de `env/dev` | Approbation manuelle de l'environnement GitHub `recette`, puis signatures revérifiées | `infra/application/valeurs-recette.yaml` (même dimensionnement que prod) | Prévu, job `promotion-recette` désactivé |
+| prod | Environnement en service, montré en soutenance | `env/prod` | Après la recette | Approbation manuelle de l'environnement GitHub `prod`, puis signatures revérifiées | `infra/application/valeurs-aws.yaml` | En service |
 
-- **Désactivation** : les deux jobs existent dans `ci.yml` et portent la condition `vars.ENV_DEV_ACTIF == 'true'` et `vars.ENV_RECETTE_ACTIF == 'true'`. Ces variables de dépôt ne sont pas définies : les jobs apparaissent « ignorés » à chaque exécution de `main`, sans coût ni écriture.
-- **Promotion** : `tools/ci/promouvoir.sh demo dev` puis `tools/ci/promouvoir.sh dev recette`. Le script lit les empreintes de la branche source, refuse toute image hors du registre du dépôt, vérifie chaque signature avec l'identité du workflow de `main`, puis écrit `deploy/<environnement>/empreintes.yaml` avec la clé de déploiement de l'environnement (`ENV_CLE`).
-- **Pour les activer** : créer les environnements GitHub `dev` et `recette` (relecteur requis sur `recette`, branche `main` seule autorisée), y poser une clé de déploiement `ENV_CLE`, protéger `env/dev` et `env/recette` comme `env/demo`, définir les deux variables, puis allumer un cluster par environnement avec les valeurs correspondantes.
-- **Limites assumées** : `up.sh`, `up-flux.sh` et `infra/flux/sources.yaml` ne connaissent que la démonstration ; les noms `dev.collector.qvl-project.com` et `recette.collector.qvl-project.com` ne sont pas créés ; dans le POC, `env/demo` est écrite avant la recette. En V1, l'écriture de l'environnement final passe derrière l'approbation de recette. Le crédit du Learner Lab ne permet pas trois clusters, d'où le choix de les prévoir sans les déployer.
+- **Aujourd'hui, chaîne courte** : les variables de dépôt `ENV_DEV_ACTIF` et `ENV_RECETTE_ACTIF` ne sont pas définies. Le job de publication écrit donc directement `env/prod` (`ENV_CIBLE=prod`), et les jobs `promotion-recette` et `promotion-prod` apparaissent « ignorés » à chaque exécution de `main`, sans coût ni écriture.
+- **Chaîne complète** : avec `ENV_DEV_ACTIF`, la publication écrit `env/dev` ; avec `ENV_RECETTE_ACTIF`, `tools/ci/promouvoir.sh dev recette` s'exécute après approbation ; puis `tools/ci/promouvoir.sh recette prod`, après approbation, écrit `env/prod`. Le script lit les empreintes de la branche source, refuse toute image hors du registre du dépôt, vérifie chaque signature avec l'identité du workflow de `main`, puis écrit `deploy/<environnement>/empreintes.yaml` avec la clé de déploiement de l'environnement (`ENV_CLE`).
+- **Pour l'activer** : créer les environnements GitHub `recette` et `prod` (relecteur requis, branche `main` seule autorisée), y poser une clé de déploiement `ENV_CLE`, protéger `env/dev` et `env/recette` comme `env/prod`, définir les deux variables, puis allumer un cluster par environnement avec les valeurs correspondantes.
+- **Limites assumées** : `up.sh`, `up-flux.sh` et `infra/flux/sources.yaml` ne connaissent que prod ; les noms `dev.collector.qvl-project.com` et `recette.collector.qvl-project.com` ne sont pas créés ; la chaîne complète n'a jamais été exécutée, seuls ses contrôles statiques passent en CI.
+- **Changement de nom du 2026-12-28** : l'environnement en service s'appelait « demo » (branche `env/demo`, dossier `deploy/demo`). Il s'appelle maintenant « prod ». Les preuves datées d'avant ce changement (`docs/mesures/`, revues, fiches US) gardent l'ancien nom, pour rester fidèles à ce qui a été exécuté.
 
 ## 5. Retour arrière
 
 | Situation | Mécanisme | Qui | Effet |
 |---|---|---|---|
 | Mise à jour Helm en échec (crochet, pods non prêts) | `upgrade.remediation` de la HelmRelease : retour automatique à la révision précédente | Flux | Version précédente restaurée, événement tracé |
-| Fumée ou X17 en échec après une réconciliation | `git revert` du dernier commit de `env/demo` (promotion précédente, mêmes empreintes signées) | DevOps, par PR sur `env/demo` | Flux réapplique les empreintes antérieures, sans reconstruction |
+| Fumée ou X17 en échec après une réconciliation | `git revert` du dernier commit de `env/prod` (promotion précédente, mêmes empreintes signées) | DevOps, par PR sur `env/prod` | Flux réapplique les empreintes antérieures, sans reconstruction |
 | Défaut découvert plus tard | Revert sur `main` par PR normale : nouveau build, nouvelle promotion | Circuit d'une US | Correction tracée dans l'historique de `main` |
-| Flux défaillant ou trop coûteux en pods | Filet P1 : `up.sh --sans-flux`, `helm upgrade --install` avec les empreintes de `env/demo` | DevOps, depuis le poste | Même chart, mêmes valeurs, même artefact |
+| Flux défaillant ou trop coûteux en pods | Filet P1 : `up.sh --sans-flux`, `helm upgrade --install` avec les empreintes de `env/prod` | DevOps, depuis le poste | Même chart, mêmes valeurs, même artefact |
 | Démonstration en cours | `flux suspend helmrelease` avant, `flux resume` après | DevOps | Aucune fusion ne redéploie en direct |
 
 Le filet P1 est exécuté au moins une fois par sprint sur k3d, sinon il ne sera pas fiable le jour où il servira.
@@ -157,10 +161,10 @@ Le filet P1 est exécuté au moins une fois par sprint sur k3d, sinon il ne sera
 
 Le cluster n'existe que pendant une session du Learner Lab (environ 4 h) ; il est recréé à chaque `up` (D11).
 
-- **Hors session** : la CI tourne entièrement (étapes 1 à 17). Elle reste verte pour des raisons de code uniquement, puisqu'elle ne dépend d'aucun identifiant AWS. Le commit sur `env/demo` constitue un **déploiement en attente**.
-- **Au `up` suivant** : Flux est installé, les Secrets sont créés, les signatures sont vérifiées, puis la première réconciliation applique le dernier état de `env/demo`. Ordre détaillé : [D11](../decisions/D11-iac-allumage-cout.md) et avis faisabilité de [D10](../decisions/D10-forge-ci-cd.md).
-- **Pendant une session** : les sources Flux restent sur la révision vérifiée ; un nouveau commit sur `env/demo` est appliqué en relançant `tools/up-flux.sh --contexte collector --valeurs aws`, qui revérifie les signatures avant de déplacer l'épinglage. Les tests de fumée sont relancés depuis le poste, l'ALB n'étant ouvert qu'à son adresse hors démonstration (ME5).
-- **Au `down`** : Flux est retiré en premier, sinon il recrée les releases supprimées. Rien n'est à reprendre ensuite : `env/demo` reste la seule source de vérité.
+- **Hors session** : la CI tourne entièrement (étapes 1 à 17). Elle reste verte pour des raisons de code uniquement, puisqu'elle ne dépend d'aucun identifiant AWS. Le commit sur `env/prod` constitue un **déploiement en attente**.
+- **Au `up` suivant** : Flux est installé, les Secrets sont créés, les signatures sont vérifiées, puis la première réconciliation applique le dernier état de `env/prod`. Ordre détaillé : [D11](../decisions/D11-iac-allumage-cout.md) et avis faisabilité de [D10](../decisions/D10-forge-ci-cd.md).
+- **Pendant une session** : les sources Flux restent sur la révision vérifiée ; un nouveau commit sur `env/prod` est appliqué en relançant `tools/up-flux.sh --contexte collector --valeurs aws`, qui revérifie les signatures avant de déplacer l'épinglage. Les tests de fumée sont relancés depuis le poste, l'ALB n'étant ouvert qu'à son adresse hors démonstration (ME5).
+- **Au `down`** : Flux est retiré en premier, sinon il recrée les releases supprimées. Rien n'est à reprendre ensuite : `env/prod` reste la seule source de vérité.
 - **ZAP de fin de sprint** : exige une session ouverte et l'ALB temporairement ouvert ; planifié dans la session de fin de sprint.
 
 ## 7. Tests par étape
