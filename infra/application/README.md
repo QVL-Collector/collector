@@ -6,14 +6,14 @@ Un seul chart pour les quatre services Go, le front et Keycloak ([D03](../../doc
 |---|---|
 | `values.yaml` | Valeurs communes, sans secret ni image |
 | `valeurs-aws.yaml`, `valeurs-k3d.yaml` | Domaine, sources de l'ALB, destinations de la base, TLS, accès AWS de la Place de marché |
-| `deploy/demo/empreintes.yaml` (branche `env/demo`) | `images.<service>` : seule source des images, par empreinte, écrite par le job de publication |
+| `deploy/prod/empreintes.yaml` (branche `env/prod`) | `images.<service>` : seule source des images, par empreinte, écrite par le job de publication |
 
 ## Valeurs
 
 | Clé | Rôle |
 |---|---|
 | `registreAttendu` | Préfixe imposé à toute image (`ghcr.io/qvl-collector/`) ; `up-flux.sh --images-locales` le remplace sur k3d |
-| `images.<service>` | Rempli par `deploy/demo/empreintes.yaml` d'`env/demo` (avec `source`, commit de `main` des images, sans effet sur le rendu) |
+| `images.<service>` | Rempli par `deploy/prod/empreintes.yaml` d'`env/prod` (avec `source`, commit de `main` des images, sans effet sur le rendu) |
 | `exposition.sources` | Sources admises vers les NodePorts et mandataires de confiance de Keycloak (`KC_PROXY_TRUSTED_ADDRESSES`) ; vide : aucune entrée extérieure |
 | `base.destinations` | Pairs NetworkPolicy vers PostgreSQL ; vide refusé au rendu (sortie vers toute adresse) |
 | `base.autorites` | ConfigMap `ca.pem` du paquet d'autorités RDS, posé par `up-flux.sh` sur AWS |

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Déploiement de l'application sur un cluster prêt (US-007 AC3, AC4, AC6 ; D07 MD2 ; D10 P2 et filet P1), appelé par
-# up.sh : empreintes et commit source de env/demo, signatures vérifiées, namespaces et refus par défaut, base amorcée,
+# up.sh : empreintes et commit source de env/prod, signatures vérifiées, namespaces et refus par défaut, base amorcée,
 # Secrets par service (repris s'ils existent), puis Flux épinglé sur les commits vérifiés ou helm en direct (--sans-flux),
 # réconciliation attendue et tests de fumée. KEDA et le Cluster Autoscaler (AWS) sont posés par la session du poste.
 #   ./up-flux.sh --contexte CONTEXTE --valeurs aws|k3d [--sans-flux] [--rotation]
 #   ./up-flux.sh --contexte k3d-NOM --valeurs k3d --sans-flux --empreintes FICHIER [--images-locales]
-# --empreintes : fichier au format de env/demo, avec --sans-flux seulement (Flux ne lit que env/demo).
+# --empreintes : fichier au format de env/prod, avec --sans-flux seulement (Flux ne lit que env/prod).
 # --images-locales : k3d seulement, images construites sur le poste et non signées ; vérification sautée, annoncée.
 # --rotation : nouveaux mots de passe des rôles de base, puis redémarrage des services.
 
@@ -39,7 +39,7 @@ done
 case "$CIBLE" in aws | k3d) ;; *) usage ;; esac
 contexte_autorise "$CONTEXTE"
 [ -z "$EMPREINTES" ] || [ "$SANS_FLUX" -eq 1 ] ||
-  echec "--empreintes exige --sans-flux : Flux ne déploie que la révision vérifiée de env/demo"
+  echec "--empreintes exige --sans-flux : Flux ne déploie que la révision vérifiée de env/prod"
 if [ "$IMAGES_LOCALES" -eq 1 ]; then
   [ "$CIBLE" = k3d ] && [[ "$CONTEXTE" == k3d-* ]] || echec "--images-locales réservé à k3d"
 fi
@@ -89,9 +89,9 @@ lire_empreintes() {
   mkdir -p "$SESSION_K8S"
   if [ -z "$EMPREINTES" ]; then
     EMPREINTES="$SESSION_K8S/empreintes.yaml"
-    git -C "$DEPOT" fetch -q "$DEPOT_GIT" env/demo || echec "branche env/demo illisible sur $DEPOT_GIT"
+    git -C "$DEPOT" fetch -q "$DEPOT_GIT" env/prod || echec "branche env/prod illisible sur $DEPOT_GIT"
     COMMIT_ENV="$(git -C "$DEPOT" rev-parse FETCH_HEAD)"
-    git -C "$DEPOT" show "$COMMIT_ENV:deploy/demo/empreintes.yaml" >"$EMPREINTES"
+    git -C "$DEPOT" show "$COMMIT_ENV:deploy/prod/empreintes.yaml" >"$EMPREINTES"
   fi
   [ -f "$EMPREINTES" ] || echec "fichier d'empreintes introuvable : $EMPREINTES"
   COMMIT_SOURCE="$(sed -n 's/^source: *//p' "$EMPREINTES" | tr -d '\r')"
@@ -106,8 +106,8 @@ lire_empreintes() {
   [ "$(grep -c '^  [a-z-]*: ' "$EMPREINTES")" -eq "$(printf '%s\n' "$noms" | wc -l)" ] ||
     echec "images inattendues dans $EMPREINTES (liste attendue : tools/ci/images.txt)"
   if [ "$SANS_FLUX" -eq 0 ]; then
-    [[ "$COMMIT_SOURCE" =~ ^[0-9a-f]{40}$ ]] || echec "commit source absent de env/demo : Flux ne peut pas être épinglé"
-    journal "env/demo ${COMMIT_ENV:0:12}, chart et empreintes de main ${COMMIT_SOURCE:0:12}"
+    [[ "$COMMIT_SOURCE" =~ ^[0-9a-f]{40}$ ]] || echec "commit source absent de env/prod : Flux ne peut pas être épinglé"
+    journal "env/prod ${COMMIT_ENV:0:12}, chart et empreintes de main ${COMMIT_SOURCE:0:12}"
   fi
 }
 
@@ -419,10 +419,10 @@ installer_flux() {
   kc -n "$NS_FLUX" rollout status deployment/source-controller --timeout=5m >/dev/null
   kc -n "$NS_FLUX" rollout status deployment/helm-controller --timeout=5m >/dev/null
   journal "Flux installé dans $NS_FLUX : deux contrôleurs, droits du seul namespace, usurpation du seul deployeur, sortie sans IMDS (MP4)"
-  sed -e "s|^    branch: env/demo$|    commit: $COMMIT_ENV|" -e "s|^    branch: main$|    commit: $COMMIT_SOURCE|" \
+  sed -e "s|^    branch: env/prod$|    commit: $COMMIT_ENV|" -e "s|^    branch: main$|    commit: $COMMIT_SOURCE|" \
     "$DOSSIER_FLUX/sources.yaml" | kc apply -f - >/dev/null
   releases_rendues | kc apply -f - >/dev/null
-  journal "sources épinglées (env/demo ${COMMIT_ENV:0:12}, main ${COMMIT_SOURCE:0:12}) ; attente de la réconciliation"
+  journal "sources épinglées (env/prod ${COMMIT_ENV:0:12}, main ${COMMIT_SOURCE:0:12}) ; attente de la réconciliation"
   kc -n collector wait --for=condition=Ready helmrelease/canal --timeout=10m >/dev/null ||
     echec "HelmRelease canal non prête (kubectl -n collector describe helmrelease canal)"
   kc -n collector wait --for=condition=Ready helmrelease/application --timeout=15m >/dev/null ||

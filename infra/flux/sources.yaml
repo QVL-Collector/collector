@@ -1,16 +1,16 @@
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: GitRepository
 metadata:
-  name: env-demo
+  name: env-prod
   namespace: collector
 spec:
   interval: 1m
   url: https://github.com/QVL-Collector/collector
   ref:
-    branch: env/demo
+    branch: env/prod
   ignore: |
     /*
-    !/deploy/demo/empreintes.yaml
+    !/deploy/prod/empreintes.yaml
 ---
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: GitRepository
@@ -29,6 +29,6 @@ spec:
     !/deploy/
   include:
     - repository:
-        name: env-demo
-      fromPath: deploy/demo
-      toPath: deploy/demo
+        name: env-prod
+      fromPath: deploy/prod
+      toPath: deploy/prod

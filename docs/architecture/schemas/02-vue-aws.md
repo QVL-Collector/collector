@@ -11,7 +11,7 @@ flowchart TB
 
   NAV["Navigateur"]
   POSTE["Poste de Martin<br/>Terraform, scripts up et down, kubectl"]
-  GH["GitHub<br/>branche env/demo"]
+  GH["GitHub<br/>branche env/prod"]
   GHCR[("GHCR<br/>images signées")]
 
   subgraph AWS["Compte Learner Lab, us-east-1"]

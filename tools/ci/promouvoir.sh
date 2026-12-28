@@ -4,8 +4,8 @@ set -euo pipefail
 SOURCE_ENV="${1:-}"
 CIBLE_ENV="${2:-}"
 case "$SOURCE_ENV>$CIBLE_ENV" in
-  "demo>dev" | "dev>recette") ;;
-  *) echo "usage : promouvoir.sh demo dev | promouvoir.sh dev recette" >&2; exit 2 ;;
+  "dev>recette" | "recette>prod" | "dev>prod") ;;
+  *) echo "usage : promouvoir.sh dev recette | promouvoir.sh recette prod | promouvoir.sh dev prod" >&2; exit 2 ;;
 esac
 
 : "${ENV_CLE:?}" "${GITHUB_REPOSITORY:?}" "${GITHUB_WORKFLOW_REF:?}"

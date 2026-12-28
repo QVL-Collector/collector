@@ -17,203 +17,218 @@
 #   CVE-2026-0000 exp:2026-12-04
 
 # composant: infra/ephemere/alb.tf (ALB public du POC)
-# justification: voulu (D08, US-004) ; groupe de sécurité limité au /32 du poste hors démonstration (ME5), ouverture par tools/alb.sh après contrôle vert seulement (AC10) ; le Learner Lab n'offre ni VPN ni bastion
+# justification: voulu (D08, US-004) ; groupe de sécurité limité au /32 du poste hors démonstration (ME5), ouverture par tools/alb.sh après contrôle vert seulement (AC10) ; le Learner Lab n'offre ni VPN ni bastion ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: précondition Terraform alb_ouvert ⇒ preuve_controle == session ; X17 et XE4 rejoués par tools/controle-apres-deploiement.sh à chaque up
-# validation: Martin 2026-11-20 (décision) ; Sécurité à confirmer
+# validation: Martin 2026-11-20 (décision) ; Sécurité à confirmer ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-11-20
-AWS-0053 exp:2026-12-20
+# renouvelee: 2026-12-28
+AWS-0053 exp:2027-01-27
 
 # composant: infra/ephemere/eks.tf (point d'accès public de l'API EKS)
-# justification: voulu (D08, D03 MS1, US-004) ; public_access_cidrs limité au /32 du poste, accès privé activé ; le Learner Lab n'offre ni VPN ni bastion pour un point d'accès privé seul
+# justification: voulu (D08, D03 MS1, US-004) ; public_access_cidrs limité au /32 du poste, accès privé activé ; le Learner Lab n'offre ni VPN ni bastion pour un point d'accès privé seul ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: MX3 vérifié hors plage (kubectl refusé depuis une sonde Lambda, XP01 session 1) et rejoué par tools/controle-apres-deploiement.sh à chaque up
-# validation: Martin 2026-11-20 (décision) ; Sécurité à confirmer
+# validation: Martin 2026-11-20 (décision) ; Sécurité à confirmer ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-11-20
-AWS-0040 exp:2026-12-20
+# renouvelee: 2026-12-28
+AWS-0040 exp:2027-01-27
 
 # composant: infra/flux/deployeur.yaml (ClusterRole collector-deployeur, liée par RoleBinding dans chaque namespace applicatif)
-# justification: voulu (D10 MP4, US-007 AC9) ; le compte de Flux crée les Services et les NetworkPolicy du chart applicatif, sans objet de cluster ni Secret hors du namespace collector
+# justification: voulu (D10 MP4, US-007 AC9) ; le compte de Flux crée les Services et les NetworkPolicy du chart applicatif, sans objet de cluster ni Secret hors du namespace collector ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: liaisons par namespace seulement, usurpation limitée au compte deployeur, cluster-admin retiré au contrôleur Helm ; Services LoadBalancer refusés par l'admission (US-006 AC3)
-# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-11-23
-KSV-0056 exp:2026-12-23
-
-# composant: infra/identite (image Keycloak 26.8.2, bibliothèque com.google.guava:guava 33.6.0-jre embarquée par Keycloak)
-# images: collector/infra-identite ghcr.io/qvl-collector/keycloak
-# justification: aucune version de Keycloak ne livre encore guava corrigé ; remplacer la bibliothèque dans l'image casserait le support de l'éditeur
-# mesure: Keycloak exposé uniquement derrière l'ALB en HTTPS, console d'administration non publiée, image remontée dès qu'une version corrigée sort
-# validation: Martin, 2026-12-07 ; revue Sécurité à l'audit J6
-# creee: 2026-12-07
-CVE-2026-102554 exp:2026-12-23
+# renouvelee: 2026-12-28
+KSV-0056 exp:2027-01-27
 
 # composant: infra/observabilite/tiers/journaux.yaml (image Fluent Bit 5.2.1, paquets Debian 13 libssl3t64 3.5.9-1~deb13u1 et libzstd1 1.5.7+dfsg-1)
 # images: cr.fluentbit.io/fluent/fluent-bit
-# justification: pas de correctif publié pour le composant ; 5.2.1 est la dernière version de Fluent Bit (chart fluent-bit 0.59.0, le dernier) et l'étiquette n'est pas reconstruite sur les paquets corrigés
+# justification: pas de correctif publié pour le composant ; 5.2.1 est la dernière version de Fluent Bit (chart fluent-bit 0.59.0, le dernier) et l'étiquette n'est pas reconstruite sur les paquets corrigés ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: aucune entrée réseau (refus par défaut dans journaux), sortie limitée au DNS et aux ports 443 et 6443, IMDS réservée aux pods étiquetés collector/acces-aws, /var/log/containers et /var/log/pods en lecture seule, système de fichiers racine en lecture seule, image remontée dès qu'une version reconstruite sort
-# validation: Martin, 2026-12-07 ; revue Sécurité à l'audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l'audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-CVE-2026-107494 exp:2026-12-23
-CVE-2026-124709 exp:2026-12-23
-CVE-2026-124851 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-107494 exp:2027-01-27
+CVE-2026-124709 exp:2027-01-27
+CVE-2026-124851 exp:2027-01-27
 
 # composant: infra/observabilite/tiers/supervision.yaml (image kube-state-metrics v2.20.0, stdlib Go 1.26.6, golang.org/x/net v0.57.0, golang.org/x/text v0.40.0, golang.org/x/crypto v0.54.0, google.golang.org/grpc v1.79.3)
 # images: registry.k8s.io/kube-state-metrics/kube-state-metrics
-# justification: pas de correctif publié pour le composant ; v2.20.0 est la dernière version de kube-state-metrics et n'est pas reconstruite sur les bibliothèques corrigées
+# justification: pas de correctif publié pour le composant ; v2.20.0 est la dernière version de kube-state-metrics et n'est pas reconstruite sur les bibliothèques corrigées ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: Service ClusterIP joint par Prometheus seul (refus par défaut dans observabilite), compte en lecture seule sans collecteur de Secrets ni de ConfigMaps, système de fichiers en lecture seule, image remontée dès qu'une version corrigée sort
-# validation: Martin, 2026-12-07 ; revue Sécurité à l'audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l'audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-CVE-2026-111943 exp:2026-12-23
-CVE-2026-78667 exp:2026-12-23
-CVE-2026-78669 exp:2026-12-23
-CVE-2026-97031 exp:2026-12-23
-CVE-2026-78661 exp:2026-12-23
-CVE-2026-56851 exp:2026-12-23
-CVE-2026-56854 exp:2026-12-23
-CVE-2026-84304 exp:2026-12-23
-CVE-2026-84445 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-111943 exp:2027-01-27
+CVE-2026-78667 exp:2027-01-27
+CVE-2026-78669 exp:2027-01-27
+CVE-2026-97031 exp:2027-01-27
+CVE-2026-78661 exp:2027-01-27
+CVE-2026-56851 exp:2027-01-27
+CVE-2026-56854 exp:2027-01-27
+CVE-2026-84304 exp:2027-01-27
+CVE-2026-84445 exp:2027-01-27
 
 # composant: infra/k8s/autoscaler (image cluster-autoscaler v1.35.3, mineure alignée sur EKS 1.35)
 # images: registry.k8s.io/autoscaling/cluster-autoscaler
-# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35
+# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35 ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: pod présent seulement en session AWS 3, namespace autoscaler restricted, refus par défaut, sortie DNS et 443 seules, aucun Secret monté
-# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-CVE-2026-24051 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-24051 exp:2027-01-27
 
 # composant: infra/k8s/autoscaler (image cluster-autoscaler v1.35.3, mineure alignée sur EKS 1.35)
 # images: registry.k8s.io/autoscaling/cluster-autoscaler
-# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35
+# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35 ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: pod présent seulement en session AWS 3, namespace autoscaler restricted, refus par défaut, sortie DNS et 443 seules, aucun Secret monté
-# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-CVE-2026-33186 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-33186 exp:2027-01-27
 
 # composant: infra/k8s/autoscaler (image cluster-autoscaler v1.35.3, mineure alignée sur EKS 1.35)
 # images: registry.k8s.io/autoscaling/cluster-autoscaler
-# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35
+# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35 ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: pod présent seulement en session AWS 3, namespace autoscaler restricted, refus par défaut, sortie DNS et 443 seules, aucun Secret monté
-# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-CVE-2026-39821 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-39821 exp:2027-01-27
 
 # composant: infra/k8s/autoscaler (image cluster-autoscaler v1.35.3, mineure alignée sur EKS 1.35)
 # images: registry.k8s.io/autoscaling/cluster-autoscaler
-# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35
+# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35 ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: pod présent seulement en session AWS 3, namespace autoscaler restricted, refus par défaut, sortie DNS et 443 seules, aucun Secret monté
-# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-CVE-2026-39883 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-39883 exp:2027-01-27
 
 # composant: infra/k8s/autoscaler (image cluster-autoscaler v1.35.3, mineure alignée sur EKS 1.35)
 # images: registry.k8s.io/autoscaling/cluster-autoscaler
-# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35
+# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35 ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: pod présent seulement en session AWS 3, namespace autoscaler restricted, refus par défaut, sortie DNS et 443 seules, aucun Secret monté
-# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-CVE-2026-56851 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-56851 exp:2027-01-27
 
 # composant: infra/k8s/autoscaler (image cluster-autoscaler v1.35.3, mineure alignée sur EKS 1.35)
 # images: registry.k8s.io/autoscaling/cluster-autoscaler
-# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35
+# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35 ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: pod présent seulement en session AWS 3, namespace autoscaler restricted, refus par défaut, sortie DNS et 443 seules, aucun Secret monté
-# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-CVE-2026-56854 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-56854 exp:2027-01-27
 
 # composant: infra/k8s/autoscaler (image cluster-autoscaler v1.35.3, mineure alignée sur EKS 1.35)
 # images: registry.k8s.io/autoscaling/cluster-autoscaler
-# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35
+# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35 ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: pod présent seulement en session AWS 3, namespace autoscaler restricted, refus par défaut, sortie DNS et 443 seules, aucun Secret monté
-# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-CVE-2026-56864 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-56864 exp:2027-01-27
 
 # composant: infra/k8s/autoscaler (image cluster-autoscaler v1.35.3, mineure alignée sur EKS 1.35)
 # images: registry.k8s.io/autoscaling/cluster-autoscaler
-# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35
+# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35 ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: pod présent seulement en session AWS 3, namespace autoscaler restricted, refus par défaut, sortie DNS et 443 seules, aucun Secret monté
-# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-CVE-2026-56865 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-56865 exp:2027-01-27
 
 # composant: infra/k8s/autoscaler (image cluster-autoscaler v1.35.3, mineure alignée sur EKS 1.35)
 # images: registry.k8s.io/autoscaling/cluster-autoscaler
-# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35
+# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35 ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: pod présent seulement en session AWS 3, namespace autoscaler restricted, refus par défaut, sortie DNS et 443 seules, aucun Secret monté
-# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-CVE-2026-78661 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-78661 exp:2027-01-27
 
 # composant: infra/k8s/autoscaler (image cluster-autoscaler v1.35.3, mineure alignée sur EKS 1.35)
 # images: registry.k8s.io/autoscaling/cluster-autoscaler
-# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35
+# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35 ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: pod présent seulement en session AWS 3, namespace autoscaler restricted, refus par défaut, sortie DNS et 443 seules, aucun Secret monté
-# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-CVE-2026-78669 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-78669 exp:2027-01-27
 
 # composant: infra/k8s/autoscaler (image cluster-autoscaler v1.35.3, mineure alignée sur EKS 1.35)
 # images: registry.k8s.io/autoscaling/cluster-autoscaler
-# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35
+# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35 ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: pod présent seulement en session AWS 3, namespace autoscaler restricted, refus par défaut, sortie DNS et 443 seules, aucun Secret monté
-# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-CVE-2026-84304 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-84304 exp:2027-01-27
 
 # composant: infra/k8s/autoscaler (image cluster-autoscaler v1.35.3, mineure alignée sur EKS 1.35)
 # images: registry.k8s.io/autoscaling/cluster-autoscaler
-# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35
+# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35 ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: pod présent seulement en session AWS 3, namespace autoscaler restricted, refus par défaut, sortie DNS et 443 seules, aucun Secret monté
-# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-CVE-2026-84445 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-84445 exp:2027-01-27
 
 # composant: infra/k8s/autoscaler (image cluster-autoscaler v1.35.3, mineure alignée sur EKS 1.35)
 # images: registry.k8s.io/autoscaling/cluster-autoscaler
-# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35
+# justification: corrigée en amont mais dans aucune image 1.35 publiée ; les mineures 1.36 et 1.37 sortent de la version supportée par EKS 1.35 ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: pod présent seulement en session AWS 3, namespace autoscaler restricted, refus par défaut, sortie DNS et 443 seules, aucun Secret monté
-# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6
+# validation: Martin, 2026-12-07 ; revue Sécurité à l’audit J6 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-07
-GHSA-hrxh-6v49-42gf exp:2026-12-23
+# renouvelee: 2026-12-28
+GHSA-hrxh-6v49-42gf exp:2027-01-27
 
 # composant: infra/observabilite/tiers/journaux.yaml (image Fluent Bit 5.2.1, libc6 2.41-12+deb13u5) et infra/canal (image rabbitmq 4.3.8-management, libc6/libc-bin 2.39-0ubuntu8.12)
 # images: cr.fluentbit.io/fluent/fluent-bit rabbitmq
-# justification: correctif glibc publié par Debian (deb13u6) et Ubuntu (0ubuntu8.13) mais aucune image Fluent Bit ni RabbitMQ reconstruite au 2026-12-11 ; Fluent Bit 5.2.1 est la dernière version ; RabbitMQ 4.4.1 garde la faille (libc 2.43-2ubuntu2.7) et la variante alpine l'échange contre CVE-2026-140044 et des failles OpenSSL (analyse Trivy 0.76.1 du 2026-12-09)
+# justification: correctif glibc publié par Debian (deb13u6) et Ubuntu (0ubuntu8.13) mais aucune image Fluent Bit ni RabbitMQ reconstruite au 2026-12-11 ; Fluent Bit 5.2.1 est la dernière version ; RabbitMQ 4.4.1 garde la faille (libc 2.43-2ubuntu2.7) et la variante alpine l'échange contre CVE-2026-140044 et des failles OpenSSL (analyse Trivy 0.76.1 du 2026-12-09) ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: Fluent Bit sans entrée réseau, système de fichiers racine en lecture seule, présent seulement en session ; RabbitMQ joignable sur 5672 par trois namespaces et sur 15672 par KEDA seul, sans IMDS ; politiques réseau en refus par défaut ; images remontées dès qu'une version reconstruite sort (vérifié à chaque contrôle après déploiement)
-# validation: Martin, 2026-12-11 (décision déléguée) ; avis favorable de l'audit de sécurité J6 du 2026-12-09
+# validation: Martin, 2026-12-11 (décision déléguée) ; avis favorable de l'audit de sécurité J6 du 2026-12-09 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-11
-CVE-2026-136270 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-136270 exp:2027-01-27
 
 # composant: tools/lib.sh FLUX_IMAGES (ghcr.io/fluxcd/helm-controller v1.7.2 et source-controller v1.10.2 : busybox 1.37.0-r31, libssl3/libcrypto3, golang.org/x/net v0.61.0 dans helm-controller)
 # images: ghcr.io/fluxcd/helm-controller ghcr.io/fluxcd/source-controller
-# justification: helm-controller v1.7.2 et source-controller v1.10.2 sont les dernières versions publiées au 2026-12-11 et ne sont pas reconstruites sur busybox 1.37.0-r32 ni sur les paquets OpenSSL corrigés ; les contrôleurs n'exécutent pas busybox ; ces failles étaient jusqu'ici masquées par les exceptions d'autres images (SEC-J6-01)
+# justification: helm-controller v1.7.2 et source-controller v1.10.2 sont les dernières versions publiées au 2026-12-11 et ne sont pas reconstruites sur busybox 1.37.0-r32 ni sur les paquets OpenSSL corrigés ; les contrôleurs n'exécutent pas busybox ; ces failles étaient jusqu'ici masquées par les exceptions d'autres images (SEC-J6-01) ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: contrôleurs sans entrée réseau hors métriques internes, sans IMDS, droits limités au namespace collector sans références inter-namespaces, compte de service par défaut deployeur, cluster-admin retiré ; Flux présent seulement en session, repli --sans-flux disponible ; montée de version dès qu'une version reconstruite sort
-# validation: Martin, 2026-12-11 (décision déléguée) ; avis favorable de l'audit de sécurité J6 du 2026-12-09
+# validation: Martin, 2026-12-11 (décision déléguée) ; avis favorable de l'audit de sécurité J6 du 2026-12-09 ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-11
-CVE-2026-140044 exp:2026-12-23
-CVE-2026-107494 exp:2026-12-23
-CVE-2026-124709 exp:2026-12-23
-CVE-2026-78661 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-140044 exp:2027-01-27
+CVE-2026-107494 exp:2027-01-27
+CVE-2026-124709 exp:2027-01-27
+CVE-2026-78661 exp:2027-01-27
 
 # composant: infra/observabilite/tiers/supervision.yaml (image prometheus-operator v0.95.2) et tools/lib.sh FLUX_IMAGES (source-controller v1.10.2), github.com/klauspost/compress v1.20.1
 # images: quay.io/prometheus-operator/prometheus-operator ghcr.io/fluxcd/source-controller
-# justification: correctif publié dans klauspost/compress 1.20.2 mais prometheus-operator v0.95.2 et source-controller v1.10.2 sont les dernières versions au 2026-12-11 et ne sont pas reconstruites ; faille apparue depuis la session AWS 2
+# justification: correctif publié dans klauspost/compress 1.20.2 mais prometheus-operator v0.95.2 et source-controller v1.10.2 sont les dernières versions au 2026-12-11 et ne sont pas reconstruites ; faille apparue depuis la session AWS 2 ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: opérateur limité au namespace de sa release, sans webhook d'admission, sans entrée réseau exposée hors cluster, présent seulement en session ; image remontée dès qu'une version reconstruite sort (vérifié à chaque contrôle après déploiement)
-# validation: Martin, 2026-12-11 (décision déléguée)
+# validation: Martin, 2026-12-11 (décision déléguée) ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-11
-CVE-2026-116591 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-116591 exp:2027-01-27
 
 # composant: infra/observabilite/tiers/supervision.yaml (image kube-state-metrics v2.20.0, google.golang.org/grpc v1.79.3)
 # images: registry.k8s.io/kube-state-metrics/kube-state-metrics
-# justification: corrigée dans grpc 1.82.1 mais v2.20.0 est la dernière version stable de kube-state-metrics au 2026-12-11 (v2.21.0 en pré-version seulement) ; même faille déjà acceptée pour cluster-autoscaler, désormais visible ici depuis la limitation des exceptions par image (SEC-J6-01)
+# justification: corrigée dans grpc 1.82.1 mais v2.20.0 est la dernière version stable de kube-state-metrics au 2026-12-11 (v2.21.0 en pré-version seulement) ; même faille déjà acceptée pour cluster-autoscaler, désormais visible ici depuis la limitation des exceptions par image (SEC-J6-01) ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: aucune entrée réseau hors métriques internes lues par Prometheus, aucun serveur xDS ni RBAC xDS utilisé, lecture seule de l'API Kubernetes, présent seulement en session ; image remontée dès qu'une version stable reconstruite sort
-# validation: Martin, 2026-12-11 (décision déléguée)
+# validation: Martin, 2026-12-11 (décision déléguée) ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-11
-GHSA-hrxh-6v49-42gf exp:2026-12-23
+# renouvelee: 2026-12-28
+GHSA-hrxh-6v49-42gf exp:2027-01-27
 
 # composant: tools/demo.sh K6_IMAGE (image grafana/k6 v2.4.0, musl 1.2.6-r2)
 # images: grafana/k6
-# justification: correctif musl 1.2.6-r3 publié par Alpine mais v2.4.0, la dernière version de k6 au 2026-12-11, n'est pas reconstruite ; outil de tir de charge, pas un composant de l'application
+# justification: correctif musl 1.2.6-r3 publié par Alpine mais v2.4.0, la dernière version de k6 au 2026-12-11, n'est pas reconstruite ; outil de tir de charge, pas un composant de l'application ; renouvellement du 2026-12-28 : version du composant inchangée, aucun correctif adopté depuis, projet clos et environnement éteint hors session
 # mesure: Job éphémère lancé seulement pendant un tir de charge puis supprimé, sans compte de service privilégié ni Secret applicatif, cible limitée à l'adresse du site ; image remontée dès qu'une version reconstruite sort
-# validation: Martin, 2026-12-11 (décision déléguée)
+# validation: Martin, 2026-12-11 (décision déléguée) ; renouvellement validé par Martin le 2026-12-28
 # creee: 2026-12-11
-CVE-2026-107891 exp:2026-12-23
+# renouvelee: 2026-12-28
+CVE-2026-107891 exp:2027-01-27

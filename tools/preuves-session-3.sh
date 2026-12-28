@@ -464,11 +464,11 @@ etat_cluster() {
 preuve_flux_refus() {
   local commit ref_saine ref_forgee nature sortie code=0 avant apres
   mkdir -p "$TRAVAIL"
-  git -C "$DEPOT" fetch -q "$DEPOT_GIT" env/demo || echec "env/demo illisible"
+  git -C "$DEPOT" fetch -q "$DEPOT_GIT" env/prod || echec "env/prod illisible"
   commit="$(git -C "$DEPOT" rev-parse FETCH_HEAD)"
-  git -C "$DEPOT" show "$commit:deploy/demo/empreintes.yaml" | tr -d '\r' >"$TRAVAIL/empreintes-saines.yaml"
+  git -C "$DEPOT" show "$commit:deploy/prod/empreintes.yaml" | tr -d '\r' >"$TRAVAIL/empreintes-saines.yaml"
   ref_saine="$(sed -n 's|^  interactions: ||p' "$TRAVAIL/empreintes-saines.yaml")"
-  [[ "$ref_saine" =~ /interactions@sha256:[0-9a-f]{64}$ ]] || echec "empreinte d'Interactions illisible dans env/demo"
+  [[ "$ref_saine" =~ /interactions@sha256:[0-9a-f]{64}$ ]] || echec "empreinte d'Interactions illisible dans env/prod"
   ref_forgee="${IMAGE_NON_SIGNEE:-$(artefact_non_signe "$ref_saine")}"
   [[ "$ref_forgee" =~ /interactions@sha256:[0-9a-f]{64}$ ]] || echec "--image : référence interactions@sha256:<64 hex> attendue"
   if [ -n "$IMAGE_NON_SIGNEE" ]; then
@@ -479,7 +479,7 @@ preuve_flux_refus() {
     nature="index des signatures publié par cosign (sha256-<empreinte>) : artefact présent dans le dépôt GHCR d'Interactions, jamais signé"
   fi
   sed "s|^  interactions: .*|  interactions: $ref_forgee|" "$TRAVAIL/empreintes-saines.yaml" >"$TRAVAIL/empreintes-forgees.yaml"
-  printf 'env/demo au commit %s\nEmpreinte saine d'"'"'Interactions : %s\nEmpreinte forgée : %s\nNature : %s\n\n' \
+  printf 'env/prod au commit %s\nEmpreinte saine d'"'"'Interactions : %s\nEmpreinte forgée : %s\nNature : %s\n\n' \
     "$commit" "$ref_saine" "$ref_forgee" "$nature"
   diff -u "$TRAVAIL/empreintes-saines.yaml" "$TRAVAIL/empreintes-forgees.yaml" | tail -n +3 || true
   printf '\n== cosign verify sur l'"'"'empreinte forgée (identité du workflow de main)\n'
@@ -501,9 +501,9 @@ preuve_flux_refus() {
     resultat ko US-007-AC4-refus "refus de l'empreinte non signée non constaté"
   fi
   if [ "$(grep -c 'signature vérifiée :' <<<"$sortie" || true)" -ge 5 ]; then
-    resultat ok US-007-AC4-autres "les autres images d'env/demo restent vérifiées (identité du workflow de main)"
+    resultat ok US-007-AC4-autres "les autres images d'env/prod restent vérifiées (identité du workflow de main)"
   else
-    resultat ko US-007-AC4-autres "les autres images d'env/demo n'ont pas été vérifiées"
+    resultat ko US-007-AC4-autres "les autres images d'env/prod n'ont pas été vérifiées"
   fi
   if [ "$avant" = "$apres" ]; then
     resultat ok US-007-AC4-version-saine "application inchangée sur $CONTEXTE après le refus"

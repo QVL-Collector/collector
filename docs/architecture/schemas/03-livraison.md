@@ -17,13 +17,13 @@ flowchart LR
     OK{"ci-ok"}
     BUILD["Sur main : une image par service,<br/>front et Keycloak, construite une fois<br/>étiquette sha-commit, SBOM"]
     SIGN["cosign sans clé<br/>identité du workflow de main"]
-    PUBLI["Job de publication<br/>écrit les empreintes sur env/demo"]
+    PUBLI["Job de publication<br/>écrit les empreintes sur env/prod"]
   end
 
   GHCR[("GHCR<br/>images et signatures")]
-  ENV["Branche env/demo<br/>empreintes seules"]
-  PREVU["Prévu, jobs désactivés<br/>env/dev puis env/recette (approbation)"]
-  ENV -. même empreinte signée .-> PREVU
+  ENV["Branche env/prod<br/>empreintes seules"]
+  PREVU["Prévu, non déployé<br/>env/dev puis env/recette (approbation)"]
+  PREVU -. même empreinte signée,<br/>après approbation .-> ENV
 
   subgraph POSTE["Poste de Martin, à chaque session"]
     UP["up.sh<br/>Terraform, Secrets, cosign verify,<br/>installation de Flux"]
@@ -58,4 +58,4 @@ Lecture :
 - **La CI ne détient aucun identifiant AWS ni du cluster** : elle construit, analyse, signe et publie des empreintes. Le cluster tire l'état voulu (modèle « pull »), ce qui rend la livraison continue compatible avec une API du cluster fermée à Internet (MS1) et sans fédération OIDC vers AWS.
 - **Promotion sans reconstruction** : l'image construite sur `main` est celle qui tourne sur EKS, en local (k3d) et en acceptation.
 - **Une migration en échec arrête le déploiement** (crochet Helm, D07).
-- **Frontières de confiance de la chaîne (FC9)** : compte GitHub de Martin (double facteur), job de publication (seul à écrire `env/demo`), droits de Flux (namespaces applicatifs, aucune ressource de cluster). Mesures MP1 à MP10 de D10.
+- **Frontières de confiance de la chaîne (FC9)** : compte GitHub de Martin (double facteur), job de publication (seul à écrire `env/prod`), droits de Flux (namespaces applicatifs, aucune ressource de cluster). Mesures MP1 à MP10 de D10.

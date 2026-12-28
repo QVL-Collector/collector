@@ -50,7 +50,7 @@ spec:
       valuesFiles:
         - infra/application/values.yaml
         - infra/application/valeurs-aws.yaml
-        - deploy/demo/empreintes.yaml
+        - deploy/prod/empreintes.yaml
   install:
     remediation:
       retries: 3

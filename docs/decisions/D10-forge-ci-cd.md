@@ -119,7 +119,7 @@ Cinq sous-questions, traitées séparément ; la synthèse les assemble.
 #### Option P2 — GitOps : Flux dans le cluster
 
 - **Description** : `up.sh` crée les Secrets, installe Flux (`flux install`, sans `flux bootstrap`, qui demanderait un jeton d'écriture sur le dépôt), puis applique une source et une `HelmRelease`. Flux tire l'état voulu depuis la forge et l'applique ; il le réapplique à chaque fusion tant que la session dure.
-  - L'état voulu de l'environnement de démonstration fixe les empreintes d'images. Deux façons de le publier sans écrire sur `main` : un fichier `deploy/demo/` sur une branche `env/demo` mise à jour par la CI après la construction sur `main` ; ou un artefact OCI (chart et valeurs) poussé sur GHCR, suivi par Flux.
+  - L'état voulu de l'environnement de démonstration fixe les empreintes d'images. Deux façons de le publier sans écrire sur `main` : un fichier `deploy/prod/` sur une branche `env/prod` mise à jour par la CI après la construction sur `main` ; ou un artefact OCI (chart et valeurs) poussé sur GHCR, suivi par Flux.
 - **Avantages** :
   - **aucun identifiant AWS dans la CI** et API du cluster fermée à Internet : seul modèle de livraison automatique compatible avec MS1 et l'absence d'OIDC ;
   - livraison continue réelle et visible : fusion, construction, analyse, publication, réconciliation ; argument direct pour C4 ;
@@ -184,7 +184,7 @@ Proposition commune à toutes les options de forge. « Bloquant » = le pipeline
 | AWS, démonstration | Environnement managé, recréé à chaque session | Option P1 ou P2 | Mêmes empreintes |
 
 - **Promotion** : aucune reconstruction. L'image est construite une fois sur `main`, étiquetée `sha-<commit>`, et déployée par empreinte. Promouvoir vers AWS revient à changer l'empreinte de l'état voulu (P2) ou de `up.sh` (P1).
-- Pas d'environnement de préproduction séparé : il doublerait le coût de session sans besoin présent. La V1 en ajouterait un. Complément du 2026-12-16 : les environnements dev et recette sont prévus dans le pipeline (jobs désactivés, branches `env/dev` et `env/recette`), sans être déployés : [cicd.md § 4.1](../processus/cicd.md).
+- Pas d'environnement de préproduction séparé : il doublerait le coût de session sans besoin présent. La V1 en ajouterait un. Complément du 2026-12-16 : les environnements dev et recette sont prévus dans le pipeline (jobs désactivés, branches `env/dev` et `env/recette`), sans être déployés : [cicd.md § 4.1](../processus/cicd.md). Complément du 2026-12-28 : l'environnement en service, nommé « demo » jusque-là, s'appelle « prod » (branche `env/prod`) ; le pipeline suit l'ordre dev, recette, prod, et seul prod est déployé.
 - Images tierces (RabbitMQ, PostgreSQL local, Keycloak de base) épinglées par empreinte, tirées de registres sans limite stricte de débit (quay.io, `public.ecr.aws`) plutôt que de Docker Hub sans authentification depuis l'adresse de la NAT [?].
 
 ### Synthèse
@@ -205,7 +205,7 @@ Effort total estimé : pipeline et portes 2,5 à 3,5 j ; exceptions et réglage 
 1. **Le dépôt public supprime trois problèmes d'un coup** : quota de minutes, quota de stockage du registre, et jetons de lecture à poser dans le cluster (registre et dépôt). C'est la forme la plus simple qui tient la démonstration ; le prix est l'exposition du code, sans secret par construction (ES-06, gitleaks).
 2. **GHCR seul** : la CI ne connaît pas AWS et reste verte hors session ; l'empreinte garantit le « même artefact » (ENF-29, ES-32). R3 n'apporte qu'un tirage sans NAT, pour environ 0,1 $ par session : pas un besoin présent.
 3. **Flux plutôt que le poste**, au nom de la démonstration complète que Martin vise : c'est la seule livraison automatique compatible avec MS1 et l'absence d'OIDC, et elle répond à l'écart de C4. Le poste reste le filet (P1) si Flux échoue en expérimentation ou gêne la densité du cluster.
-4. **Publication des empreintes par une branche `env/demo`** écrite par la CI : plus facile à montrer et à expliquer au jury qu'un artefact OCI ; `main` n'est jamais écrite par un robot.
+4. **Publication des empreintes par une branche `env/prod`** écrite par la CI : plus facile à montrer et à expliquer au jury qu'un artefact OCI ; `main` n'est jamais écrite par un robot.
 5. **Portes au plus juste** : un outil par risque (Trivy pour trois analyses, govulncheck, gitleaks, Semgrep) ; DAST hors chemin de fusion, car l'environnement AWS n'est pas toujours allumé.
 6. **Signature optionnelle** : elle n'a de valeur que vérifiée. Si Martin la retient, la vérification la plus simple est `cosign verify` dans `up.sh` avant l'application ; un contrôleur d'admission serait un composant de plus, non justifié dans le POC.
 
@@ -214,7 +214,7 @@ Effort total estimé : pipeline et portes 2,5 à 3,5 j ; exceptions et réglage 
 - **Sécurité** :
   - dépôt public : exposition des workflows, du realm, du chart et de l'architecture ; acceptable pour un POC sur données fictives ?
   - droits de Flux : restreindre le contrôleur Helm aux namespaces applicatifs (compte de service dédié) ;
-  - écriture de la branche `env/demo` par la CI : règle limitant cette écriture au seul job de publication ;
+  - écriture de la branche `env/prod` par la CI : règle limitant cette écriture au seul job de publication ;
   - seuils bloquants : « critique ou élevée corrigeable » partout, ou plus strict sur les images ;
   - signature : retenue et vérifiée, ou documentée pour la V1 ;
   - ZAP sur l'URL publique : périmètre et fréquence.
@@ -230,7 +230,7 @@ Effort total estimé : pipeline et portes 2,5 à 3,5 j ; exceptions et réglage 
 
 Fonction : Sécurité — 2026-10-26. Références : [exigences-securite.md](../securite/exigences-securite.md) (FC9, ES-05, ES-06, ES-32 ; M-LIV-01, 02, 05) ; [devsecops.md](../processus/devsecops.md) (seuils, cosign, ZAP) ; avis sécurité de [D03](D03-hebergement-orchestration.md) (MS1, MS6, MS9). Avis sur dossier ; les points [?] sont à vérifier à la création du dépôt.
 
-**Synthèse.** Avis favorable à F1 + R1 + P2 (P1 en filet), sous les mesures MP1 à MP10. Le modèle « pull » est le bon : la CI ne détient aucun identifiant AWS ni du cluster. Le risque se déplace vers trois points, qui deviennent les vraies frontières de confiance de FC9 : le compte GitHub de Martin, le jeton du job de publication et les droits de Flux. Qui écrit `env/demo` déploie dans le cluster, avec les droits de Flux.
+**Synthèse.** Avis favorable à F1 + R1 + P2 (P1 en filet), sous les mesures MP1 à MP10. Le modèle « pull » est le bon : la CI ne détient aucun identifiant AWS ni du cluster. Le risque se déplace vers trois points, qui deviennent les vraies frontières de confiance de FC9 : le compte GitHub de Martin, le jeton du job de publication et les droits de Flux. Qui écrit `env/prod` déploie dans le cluster, avec les droits de Flux.
 
 **1. Points soumis**
 
@@ -243,16 +243,16 @@ Fonction : Sécurité — 2026-10-26. Références : [exigences-securite.md](../
   - composants limités à `source-controller` et `helm-controller` (moins de pods, utile aussi à la densité) ;
   - `HelmRelease` avec `serviceAccountName` d'un compte dédié, lié à un `Role` dans le seul namespace applicatif ; `--default-service-account` sur le contrôleur Helm, pour qu'une ressource sans compte ne retombe jamais sur `cluster-admin` ; `--no-cross-namespace-refs` ;
   - le chart ne crée aucune ressource de cluster (namespace, CRD, `ClusterRole`) ni de RBAC : `up.sh` les pose avec la session de Martin. Résiduel accepté : le compte dédié lit les Secrets du namespace (Helm y range ses versions).
-- **Écriture de `env/demo` par la CI** : favorable, sous conditions. `contents: write` accordé au seul job de publication, sur `main`, après succès de toutes les portes ; règles de branche sur `env/demo` : poussée forcée et suppression interdites, mise à jour réservée à GitHub Actions [?] ; la CI n'y écrit que des empreintes, jamais de valeurs libres. Le `GITHUB_TOKEN` ne peut pas modifier `.github/workflows/`, ce qui borne une compromission du job. Alternative plus sûre, au même coût : artefact OCI signé par cosign et vérifié par Flux (`OCIRepository`, `spec.verify`), qui rend inopérant un état voulu non signé.
+- **Écriture de `env/prod` par la CI** : favorable, sous conditions. `contents: write` accordé au seul job de publication, sur `main`, après succès de toutes les portes ; règles de branche sur `env/prod` : poussée forcée et suppression interdites, mise à jour réservée à GitHub Actions [?] ; la CI n'y écrit que des empreintes, jamais de valeurs libres. Le `GITHUB_TOKEN` ne peut pas modifier `.github/workflows/`, ce qui borne une compromission du job. Alternative plus sûre, au même coût : artefact OCI signé par cosign et vérifié par Flux (`OCIRepository`, `spec.verify`), qui rend inopérant un état voulu non signé.
 - **Protection de `main`** : ensemble de règles sans aucune exception de contournement, administrateur compris (par défaut, un administrateur seul passe outre) ; PR obligatoire, `ci-ok` requise, poussée forcée et suppression interdites. Piège : un job agrégateur ignoré parce qu'un job amont a échoué est compté comme réussi ; `ci-ok` tourne en `if: always()` et échoue si un résultat amont vaut `failure` ou `cancelled`. Revue : zéro approbation technique (seul développeur), revue tracée dans la PR selon PILOTAGE § 5.
 - **Actions et `GITHUB_TOKEN`** : épinglage par empreinte complète (40 caractères), version en commentaire, Dependabot sur l'écosystème `github-actions`. Droits par défaut du dépôt en lecture seule ; `permissions: {}` au niveau du workflow, accordées job par job (`security-events: write` pour SARIF, `packages: write` et `id-token: write` pour la publication) ; `persist-credentials: false` sur `actions/checkout` hors job qui pousse. Filtre de chemins par un script `git diff` plutôt qu'une action tierce : `tj-actions/changed-files`, courante pour cet usage, a été compromise en mars 2025 et a vidé des secrets dans les journaux de dépôts publics. Analyse des workflows ajoutée aux portes (actionlint ou zizmor, bloquant).
 - **Seuils** : « critique ou élevée corrigeable » partout, conforme à ES-05, sans durcissement sur les images : bloquer le non corrigeable bloquerait pour une raison étrangère au code. Compléments : gitleaks bloquant sur tout résultat ; govulncheck bloquant sur toute vulnérabilité atteignable avec correctif (il ne donne pas de sévérité) ; chaque entrée de `.trivyignore` porte une date d'expiration (`exp:`), relue en fin de sprint ; un critique non corrigeable est inscrit au registre avec une date de revue. Analyse quotidienne sur `main` : un nouveau résultat ouvre un constat, sans bloquer les PR sans rapport.
-- **Signature** : retenue, sans contrôleur d'admission. L'empreinte garantit l'intégrité d'une image, pas son origine : une empreinte d'image étrangère écrite dans `env/demo` serait déployée. Vérification utile seulement avec l'identité attendue : `--certificate-identity` limitée au workflow de publication sur `refs/heads/main`, émetteur `https://token.actions.githubusercontent.com`. Lieu : `up.sh` (P1 et premier déploiement), ou Flux si l'artefact OCI est retenu ; sinon, documentée en V1, en assumant le résiduel.
+- **Signature** : retenue, sans contrôleur d'admission. L'empreinte garantit l'intégrité d'une image, pas son origine : une empreinte d'image étrangère écrite dans `env/prod` serait déployée. Vérification utile seulement avec l'identité attendue : `--certificate-identity` limitée au workflow de publication sur `refs/heads/main`, émetteur `https://token.actions.githubusercontent.com`. Lieu : `up.sh` (P1 et premier déploiement), ou Flux si l'artefact OCI est retenu ; sinon, documentée en V1, en assumant le résiduel.
 - **ZAP** : baseline seule (passive, non intrusive), jamais le scan actif sur AWS. Sur l'URL publique : déclenchement manuel, une fois par sprint avant l'audit, sur le seul domaine de démonstration (D08), session en cours. Règles ignorées versionnées et justifiées ; un constat élevé est porté au registre et corrigé avant la fin du sprint suivant. Non bloquant pour la fusion : accepté.
 
 **2. Points non soumis**
 
-- **Compte GitHub de Martin** : point unique de défaillance (code, `main`, `env/demo`, donc le cluster). Double facteur obligatoire, clé d'accès ou application, jamais SMS ; jetons personnels à portée fine et datés.
+- **Compte GitHub de Martin** : point unique de défaillance (code, `main`, `env/prod`, donc le cluster). Double facteur obligatoire, clé d'accès ou application, jamais SMS ; jetons personnels à portée fine et datés.
 - **Journaux du pipeline publics** : tout ce que la CI affiche est lisible de tous ; aucun `set -x` sur une étape manipulant un jeton, masquage des valeurs dérivées (`::add-mask::`).
 - **Images tierces** : épinglage par empreinte (§ 5) et Dependabot sur Dockerfile et docker compose, sinon l'épinglage fige les vulnérabilités (M-LIV-01).
 
@@ -264,7 +264,7 @@ Fonction : Sécurité — 2026-10-26. Références : [exigences-securite.md](../
 | MP2 | Droits du dépôt en lecture seule, `permissions` par job, `persist-credentials: false`, aucun `pull_request_target`, approbation des contributeurs externes | ES-32, M-LIV-09 | Relecture des workflows ; rapport actionlint ou zizmor |
 | MP3 | Actions épinglées par empreinte complète, Dependabot `github-actions`, filtre de chemins sans action tierce | ES-05, M-LIV-09 | Rapport zizmor sans action non épinglée |
 | MP4 | Flux réduit à deux contrôleurs, compte de service dédié limité au namespace, `--default-service-account`, aucune ressource de cluster dans le chart | ES-32, M-LIV-11 | `kubectl auth can-i --list` du compte ; `ClusterRole` créé par une `HelmRelease` refusé |
-| MP5 | `env/demo` écrite par le seul job de publication sur `main`, règles de branche, contenu limité aux empreintes | ES-32, M-LIV-10 | Règles de branche exportées ; historique de `env/demo` |
+| MP5 | `env/prod` écrite par le seul job de publication sur `main`, règles de branche, contenu limité aux empreintes | ES-32, M-LIV-10 | Règles de branche exportées ; historique de `env/prod` |
 | MP6 | Images signées par cosign sans clé, vérifiées avec identité et émetteur attendus avant application | ES-32, M-LIV-05, M-LIV-10 | `cosign verify` dans `up.sh` ; image non signée refusée |
 | MP7 | Seuils d'ES-05 ; `.trivyignore` daté avec expiration ; govulncheck bloquant si correctif | ES-05, M-LIV-01 | BP3 ; fichier d'exceptions relu en fin de sprint |
 | MP8 | Rien d'interdit dans le dépôt public (tfstate, `.env`, realm avec secrets, données réelles) ; détection à la poussée activée | ES-06, M-LIV-02, M-LIV-12 | gitleaks sur l'historique ; réglages du dépôt |
@@ -275,8 +275,8 @@ Fonction : Sécurité — 2026-10-26. Références : [exigences-securite.md](../
 
 | Id | STRIDE | Menace | Impact | V | I | Risque |
 |---|---|---|---|---|---|---|
-| M-LIV-09 | T, E | Action tierce compromise ou injection dans un workflow : le jeton du job (écriture du registre ou de `env/demo`) est détourné. | Image malveillante publiée, puis déployée par Flux. | 2 | 4 | 8 Élevé |
-| M-LIV-10 | T | Écriture illégitime de `env/demo` (jeton, règle de branche absente) : empreinte d'une image étrangère ou manifeste arbitraire. | Code arbitraire exécuté dans le cluster de démonstration. | 2 | 3 | 6 Modéré |
+| M-LIV-09 | T, E | Action tierce compromise ou injection dans un workflow : le jeton du job (écriture du registre ou de `env/prod`) est détourné. | Image malveillante publiée, puis déployée par Flux. | 2 | 4 | 8 Élevé |
+| M-LIV-10 | T | Écriture illégitime de `env/prod` (jeton, règle de branche absente) : empreinte d'une image étrangère ou manifeste arbitraire. | Code arbitraire exécuté dans le cluster de démonstration. | 2 | 3 | 6 Modéré |
 | M-LIV-11 | E | Contrôleur Flux laissé `cluster-admin` : tout manifeste réconcilié obtient les droits de tout le cluster. | Prise de contrôle du cluster, accès à tous les Secrets. | 2 | 4 | 8 Élevé |
 | M-LIV-12 | I | Dépôt public : un fichier interdit (état Terraform, `.env`, données réelles) ou une sortie de pipeline divulgue un secret ou une donnée. | Secret ou donnée exposés à tous, durablement (forks, caches). | 2 | 3 | 6 Modéré |
 | M-LIV-13 | S, T | Compte GitHub de Martin compromis. | Contrôle complet du code, de la CI et du déploiement. | 1 | 4 | 4 Modéré |
@@ -308,24 +308,24 @@ Fonction : Faisabilité — 2026-10-26. Périmètre : F1 + R1 + P2 avec P1 en fi
 
 ### Déploiement
 
-- **Installation de Flux à chaque `up`** : `flux install --components=source-controller,helm-controller`, idempotent, 1 à 2 min ; il peut démarrer dès que le node group est prêt, en parallèle de la création de RDS. Pas de `flux bootstrap` : le dépôt et la branche `env/demo` sont publics, la source se lit sans jeton.
+- **Installation de Flux à chaque `up`** : `flux install --components=source-controller,helm-controller`, idempotent, 1 à 2 min ; il peut démarrer dès que le node group est prêt, en parallèle de la création de RDS. Pas de `flux bootstrap` : le dépôt et la branche `env/prod` sont publics, la source se lit sans jeton.
 - **Densité** : 2 pods (kustomize et notification non installés), environ 150 à 300 Mio de demandes au total, déjà comptés dans le 1 Gio de l'avis faisabilité de D06. Rien ne change pour les places (26 + 2 sur 34).
 - **Ordre dans `up.sh`** :
   1. Terraform, kubeconfig, `flux install` ;
   2. RDS prête, mots de passe générés et rangés dans Secrets Manager (D06, D07) ;
   3. Job d'amorçage `psql`, `kubectl wait --for=condition=complete`, puis suppression du Job et du Secret maître (D07) ;
   4. Secrets Kubernetes d'exécution et de migration, ConfigMap du paquet d'autorités RDS ;
-  5. seulement alors : `GitRepository` sur `env/demo`, puis `HelmRelease` ; le crochet `pre-install` lance `goose` ;
+  5. seulement alors : `GitRepository` sur `env/prod`, puis `HelmRelease` ; le crochet `pre-install` lance `goose` ;
   6. `kubectl wait helmrelease --for=condition=Ready`, puis tests de fumée et X17.
   - Une seule `HelmRelease` suffit : les services ne dépendent pas de Keycloak pour démarrer (D06). `dependsOn` ne sert que si RabbitMQ ou Keycloak sont sortis dans un chart séparé.
   - Réglages : `timeout` de 10 min (crochets et import du realm), `install.remediation.retries: 3`, `upgrade.remediation` avec retour arrière.
-- **Reprise après extinction** : le cluster est détruit, il n'y a rien à reprendre ; `env/demo` est la seule source de l'état voulu, et la première réconciliation déploie les dernières empreintes de `main`. Si une session expire avant `down`, les nœuds redémarrent à la session suivante et Flux reprend seul, mais avec des Secrets d'une session morte : `up` doit tout recréer, et l'inventaire de D11 détecte ces restes.
+- **Reprise après extinction** : le cluster est détruit, il n'y a rien à reprendre ; `env/prod` est la seule source de l'état voulu, et la première réconciliation déploie les dernières empreintes de `main`. Si une session expire avant `down`, les nœuds redémarrent à la session suivante et Flux reprend seul, mais avec des Secrets d'une session morte : `up` doit tout recréer, et l'inventaire de D11 détecte ces restes.
 - **Démonstration** : une fusion pendant la soutenance redéploierait en direct ; `flux suspend helmrelease` avant la démonstration, `flux resume` après.
 - **Tirage depuis GHCR par la NAT** :
   - sans jeton, à condition que chaque paquet soit **public** ; un paquet créé par le premier `push` peut naître privé [?] : à vérifier à la première publication, sinon un passage manuel par paquet (5 à 7 paquets), une fois pour toutes. Symptôme : `ImagePullBackOff` sur un seul service ;
   - images Go de 10 à 30 Mo, Keycloak autour de 450 Mo : environ 1,5 à 3 Go par session, conforme à R1 ;
   - images Flux tirées de `ghcr.io/fluxcd`, versions épinglées par empreinte (MS9).
-- **Filet P1** : `up.sh --sans-flux` lit les empreintes **dans le même fichier** de `env/demo`, puis `helm upgrade --install` avec le même chart et les mêmes valeurs. Une seule source pour les deux chemins ; P1 exécuté au moins une fois par sprint sur k3d, sinon il ne sera pas fiable le jour où il servira.
+- **Filet P1** : `up.sh --sans-flux` lit les empreintes **dans le même fichier** de `env/prod`, puis `helm upgrade --install` avec le même chart et les mêmes valeurs. Une seule source pour les deux chemins ; P1 exécuté au moins une fois par sprint sur k3d, sinon il ne sera pas fiable le jour où il servira.
 
 ### Migration du dépôt local vers GitHub
 
@@ -344,7 +344,7 @@ Fonction : Faisabilité — 2026-10-26. Périmètre : F1 + R1 + P2 avec P1 en fi
 | Workflow, jobs par service, agrégateur, caches | 1,5 à 2 |
 | Portes (Trivy, govulncheck, gitleaks, Semgrep, contrôles propres), exceptions, seuils | 1,5 à 2 |
 | Intégration avec Keycloak, acceptation compose | 1 à 1,5 |
-| Flux, publication `env/demo`, ordre dans `up.sh`, filet P1 | 1 à 1,5 |
+| Flux, publication `env/prod`, ordre dans `up.sh`, filet P1 | 1 à 1,5 |
 | Migration et réglages GitHub | 0,25 à 0,5 |
 | Signature vérifiée, si retenue | 0,25 à 0,5 |
 
@@ -358,7 +358,7 @@ Risques, par ordre de probabilité :
 
 ## Décision de Martin
 
-> **« GitHub public + Flux »** : forge GitHub en dépôt public (F1), images sur GHCR construites une fois sur `main` et déployées par empreinte (R1), signées par cosign et vérifiées au déploiement ; déploiement GitOps par Flux (P2) réduit à deux contrôleurs et limité au namespace de l'application, la CI publiant les empreintes sur `env/demo` et ne touchant jamais AWS ; déploiement depuis le poste (P1) gardé en filet. Portes bloquantes : lint, tests unitaires et d'intégration, gitleaks, govulncheck, Semgrep, Trivy, contrôles propres (realm, `go list -deps`, OpenAPI, `helm lint`) ; ZAP baseline une fois par sprint. Mesures de sécurité MP1 à MP10.
+> **« GitHub public + Flux »** : forge GitHub en dépôt public (F1), images sur GHCR construites une fois sur `main` et déployées par empreinte (R1), signées par cosign et vérifiées au déploiement ; déploiement GitOps par Flux (P2) réduit à deux contrôleurs et limité au namespace de l'application, la CI publiant les empreintes sur `env/prod` et ne touchant jamais AWS ; déploiement depuis le poste (P1) gardé en filet. Portes bloquantes : lint, tests unitaires et d'intégration, gitleaks, govulncheck, Semgrep, Trivy, contrôles propres (realm, `go list -deps`, OpenAPI, `helm lint`) ; ZAP baseline une fois par sprint. Mesures de sécurité MP1 à MP10.
 >
 > Avant le premier envoi vers GitHub : gitleaks sur tout l'historique et choix de l'adresse e-mail publique des commits.
 
@@ -385,8 +385,8 @@ La décision de Martin est enregistrée ci-dessus ; ses conséquences :
 
 - **Deux scripts** : `up.sh` garde la couche AWS et appelle `tools/up-flux.sh --valeurs aws [--sans-flux]`, qui porte l'ordre ci-dessus (empreintes, `cosign verify`, namespaces, amorçage, Secrets, Flux ou filet P1, fumée). Le même script sert seul sur k3d. `up.sh --sans-flux` relaie le filet P1 (AC6).
 - **Flux dans `collector`**, namespace de l'application, avec `--watch-all-namespaces=false`. Les liaisons `cluster-admin` (`cluster-reconciler`) et `crd-controller` du manifeste exporté sont retirées avant l'unique `apply` ; une `Role` limitée à `collector` les remplace (`infra/flux/controleurs.yaml`). Le contrôleur Helm n'agit que sous `deployeur`, imposé par argument. La politique `allow-egress` (toute sortie) est remplacée par DNS, 443 et 6443 sans IMDS.
-- **Révision déployée = révision vérifiée** : `env/demo` porte `source`, le commit de `main` des images. `up-flux.sh` vérifie les signatures, puis épingle les deux `GitRepository` sur ces commits (`ref.commit`). Une publication pendant la session n'est donc appliquée qu'en relançant `up-flux.sh`, qui revérifie. La vérification continue dans le cluster reste en V1 (§ 9.8 de l'architecture).
-- **Écriture d'`env/demo`** : par une clé de déploiement rangée dans l'environnement GitHub `publication`, limité à `main` et utilisé par le seul job de publication (`contents: read`). Ensembles de règles : suppression et poussée forcée interdites sans aucun contournement ; création et mise à jour réservées aux clés de déploiement. **Limite** : GitHub ne permet pas de nommer une clé précise dans un contournement ; toute clé de déploiement en écriture du dépôt peut donc mettre à jour `env/demo`. **Mesure compensatoire** : une seule clé en écriture, posée et tournée par `tools/github/configurer-depot.sh --cle-env-demo` sans copie sur le poste ; et une empreinte écrite par un autre moyen n'est jamais déployée sans `cosign verify` sur l'identité du workflow de `main` (AC4).
+- **Révision déployée = révision vérifiée** : `env/prod` porte `source`, le commit de `main` des images. `up-flux.sh` vérifie les signatures, puis épingle les deux `GitRepository` sur ces commits (`ref.commit`). Une publication pendant la session n'est donc appliquée qu'en relançant `up-flux.sh`, qui revérifie. La vérification continue dans le cluster reste en V1 (§ 9.8 de l'architecture).
+- **Écriture d'`env/prod`** : par une clé de déploiement rangée dans l'environnement GitHub `publication`, limité à `main` et utilisé par le seul job de publication (`contents: read`). Ensembles de règles : suppression et poussée forcée interdites sans aucun contournement ; création et mise à jour réservées aux clés de déploiement. **Limite** : GitHub ne permet pas de nommer une clé précise dans un contournement ; toute clé de déploiement en écriture du dépôt peut donc mettre à jour `env/prod`. **Mesure compensatoire** : une seule clé en écriture, posée et tournée par `tools/github/configurer-depot.sh --cle-env-prod` sans copie sur le poste ; et une empreinte écrite par un autre moyen n'est jamais déployée sans `cosign verify` sur l'identité du workflow de `main` (AC4).
 
 ## À savoir défendre en soutenance
 

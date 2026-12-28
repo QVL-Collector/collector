@@ -98,7 +98,7 @@ Légende de la colonne Porte : **B** = bloquant (fusion ou déploiement refusé)
 
 | Mesure | Outil candidat | Porte | Preuve produite | Fonction |
 |---|---|---|---|---|
-| Déploiement tiré par Flux depuis `env/demo` (filet : depuis le poste) ; API du cluster limitée à l'adresse du poste (MS1) | Flux, script `up`, IaC | B | État de réconciliation Flux | DevOps |
+| Déploiement tiré par Flux depuis `env/prod` (filet : depuis le poste) ; API du cluster limitée à l'adresse du poste (MS1) | Flux, script `up`, IaC | B | État de réconciliation Flux | DevOps |
 | Image déployée par empreinte ; signature vérifiée avant application | Flux, cosign | B | Manifest appliqué | DevOps |
 | Secrets générés à chaque session, injectés par l'entrée standard, jamais en valeur Helm ni en argument (MS6, MC4, MC5, MD2, MA10) | Secrets Manager, `kubectl` | B | Inventaire des Secrets du Deployment | DevOps |
 | Admission : PSS « restricted », refus des Services `LoadBalancer` et NodePorts hors liste, quotas (MS5) | ValidatingAdmissionPolicy | B | Refus constaté d'un manifest non conforme | DevOps |

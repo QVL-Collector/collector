@@ -248,6 +248,10 @@ jobs:
         with:
           go-version-file: ${{ matrix.module }}/go.mod
           cache-dependency-path: ${{ matrix.module }}/go.*
+      - name: Libérer de la place sur l'exécuteur (conteneurs de test PostgreSQL, RabbitMQ, Keycloak)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h / | tail -1
       - name: Nommer le module
         id: nom
         run: echo "nom=${MODULE//\//-}" >> "$GITHUB_OUTPUT"
@@ -361,11 +365,13 @@ jobs:
       - name: Parité des traductions FR/EN
         run: npm run i18n:check
       - name: Tests unitaires (Vitest, couverture)
-        run: npx --no-install vitest run --coverage.enabled --coverage.reporter=text-summary --coverage.reporter=json-summary
+        run: npx --no-install vitest run --coverage.enabled --coverage.reporter=text-summary --coverage.reporter=json-summary --coverage.reporter=lcov
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: couverture-web
-          path: web/coverage/coverage-summary.json
+          path: |
+            web/coverage/coverage-summary.json
+            web/coverage/lcov.info
           retention-days: 90
           if-no-files-found: ignore
       - name: Construire l'image du front sans la pousser
@@ -440,6 +446,33 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  sonar:
+    name: Qualité (SonarQube Cloud)
+    needs: [go, web]
+    if: ${{ !cancelled() && vars.SONAR_ACTIF == 'true' && github.event_name != 'pull_request' && needs.go.result == 'success' && needs.web.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: couverture-*
+          path: couverture
+      - name: Rapporter les chemins de couverture du front à la racine du dépôt
+        run: |
+          if [[ -f couverture/couverture-web/lcov.info ]]; then
+            sed -i 's|^SF:|SF:web/|' couverture/couverture-web/lcov.info
+          fi
+      - name: Analyse SonarQube Cloud (qualité, dette, couverture)
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
   securite:
     name: Compteurs de sécurité (I6)
     needs: [secrets, sast, config, go, web]
@@ -495,7 +528,7 @@ jobs:
           fi
 
   publication:
-    name: Publication (images signées, env/demo)
+    name: Publication (images signées, env/prod ou env/dev si la chaîne est active)
     needs: [ci-ok]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     environment: publication
@@ -505,7 +538,7 @@ jobs:
       group: publication
       cancel-in-progress: false
     permissions:
-      contents: read # env/demo écrite par la clé de déploiement de l'environnement publication, limité à main (MP5)
+      contents: read # env/prod écrite par la clé de déploiement de l'environnement publication, limité à main (MP5)
       packages: write # poussée des images sur GHCR (R1)
       id-token: write # signature cosign sans clé, identité OIDC de ce workflow (MP6)
     steps:
@@ -513,10 +546,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Construire, analyser, publier, signer, vérifier, écrire env/demo
+      - name: Construire, analyser, publier, signer, vérifier, écrire env/prod
         env:
           GH_TOKEN: ${{ github.token }}
           ENV_DEMO_CLE: ${{ secrets.ENV_DEMO_CLE }}
+          ENV_CIBLE: ${{ vars.ENV_DEV_ACTIF == 'true' && 'dev' || 'prod' }}
           COMMIT: ${{ github.sha }}
         run: bash tools/ci/publier.sh
       - name: Conserver les SBOM
@@ -528,31 +562,10 @@ jobs:
           retention-days: 90
           if-no-files-found: ignore
 
-  promotion-dev:
-    name: Promotion (env/dev, prévue)
-    needs: [publication]
-    if: vars.ENV_DEV_ACTIF == 'true'
-    environment: dev
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    concurrency:
-      group: promotion-dev
-      cancel-in-progress: false
-    permissions:
-      contents: read # env/dev écrite par la clé de déploiement de l'environnement dev, limité à main
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Vérifier les signatures, écrire env/dev
-        env:
-          ENV_CLE: ${{ secrets.ENV_CLE }}
-        run: bash tools/ci/promouvoir.sh demo dev
-
   promotion-recette:
     name: Promotion (env/recette, prévue, sur approbation)
-    needs: [promotion-dev]
-    if: vars.ENV_RECETTE_ACTIF == 'true'
+    needs: [publication]
+    if: vars.ENV_DEV_ACTIF == 'true' && vars.ENV_RECETTE_ACTIF == 'true'
     environment: recette
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -569,3 +582,26 @@ jobs:
         env:
           ENV_CLE: ${{ secrets.ENV_CLE }}
         run: bash tools/ci/promouvoir.sh dev recette
+
+  promotion-prod:
+    name: Promotion (env/prod depuis la recette, prévue, sur approbation)
+    needs: [publication, promotion-recette]
+    if: ${{ !cancelled() && needs.publication.result == 'success' && vars.ENV_DEV_ACTIF == 'true' && (needs.promotion-recette.result == 'success' || needs.promotion-recette.result == 'skipped') }}
+    environment: prod
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: promotion-prod
+      cancel-in-progress: false
+    permissions:
+      contents: read # env/prod écrite par la clé de déploiement de l'environnement prod, après approbation
+    env:
+      ENV_SOURCE: ${{ vars.ENV_RECETTE_ACTIF == 'true' && 'recette' || 'dev' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Vérifier les signatures, écrire env/prod
+        env:
+          ENV_CLE: ${{ secrets.ENV_CLE }}
+        run: bash tools/ci/promouvoir.sh "$ENV_SOURCE" prod
