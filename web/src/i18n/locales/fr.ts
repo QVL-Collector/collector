@@ -1,6 +1,7 @@
 export const fr = {
   app: {
     name: 'Collector',
+    release: 'Version 1.0',
     homeLink: 'Collector, retour au catalogue',
     skipToContent: 'Aller au contenu principal',
     language: {
