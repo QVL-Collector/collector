@@ -34,8 +34,8 @@ identite:
   origineDeveloppement: ""
   nodePort: 30081
   ressources:
-    requests: { cpu: 500m, memory: 768Mi }
-    limits: { memory: 1280Mi }
+    requests: { cpu: 500m, memory: 768Mi, ephemeral-storage: 64Mi }
+    limits: { memory: 1280Mi, ephemeral-storage: 1Gi }
 
 placeDeMarche:
   repliques: 2
@@ -45,8 +45,8 @@ placeDeMarche:
     adresseS3: ""
   nodePort: 30082
   ressources:
-    requests: { cpu: 100m, memory: 64Mi }
-    limits: { memory: 256Mi }
+    requests: { cpu: 100m, memory: 64Mi, ephemeral-storage: 16Mi }
+    limits: { memory: 256Mi, ephemeral-storage: 256Mi }
   hpa:
     actif: true
     min: 2
@@ -68,8 +68,8 @@ placeDeMarche:
 controle:
   repliques: 1
   ressources:
-    requests: { cpu: 50m, memory: 32Mi }
-    limits: { memory: 128Mi }
+    requests: { cpu: 50m, memory: 32Mi, ephemeral-storage: 16Mi }
+    limits: { memory: 128Mi, ephemeral-storage: 256Mi }
   keda:
     actif: true
     file: controle.demandes
@@ -82,8 +82,8 @@ interactions:
   repliques: 1
   nodePort: 30083
   ressources:
-    requests: { cpu: 50m, memory: 32Mi }
-    limits: { memory: 128Mi }
+    requests: { cpu: 50m, memory: 32Mi, ephemeral-storage: 16Mi }
+    limits: { memory: 128Mi, ephemeral-storage: 256Mi }
   keda:
     actif: true
     file: interactions.publication-decidee
@@ -96,15 +96,15 @@ transactions:
   repliques: 1
   nodePort: 30084
   ressources:
-    requests: { cpu: 50m, memory: 32Mi }
-    limits: { memory: 128Mi }
+    requests: { cpu: 50m, memory: 32Mi, ephemeral-storage: 16Mi }
+    limits: { memory: 128Mi, ephemeral-storage: 256Mi }
 
 front:
   repliques: 2
   nodePort: 30080
   ressources:
-    requests: { cpu: 50m, memory: 32Mi }
-    limits: { memory: 64Mi }
+    requests: { cpu: 50m, memory: 32Mi, ephemeral-storage: 16Mi }
+    limits: { memory: 64Mi, ephemeral-storage: 256Mi }
   hpa:
     actif: true
     min: 2
@@ -117,6 +117,6 @@ front:
 migrations:
   delaiS: 300
   ressources:
-    requests: { cpu: 50m, memory: 32Mi }
-    limits: { memory: 128Mi }
+    requests: { cpu: 50m, memory: 32Mi, ephemeral-storage: 16Mi }
+    limits: { memory: 128Mi, ephemeral-storage: 256Mi }
   imageAttente: postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db

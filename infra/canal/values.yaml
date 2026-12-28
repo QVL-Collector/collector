@@ -8,8 +8,8 @@ image: rabbitmq:4.3.8-management@sha256:188a8aa3939d71770319697fc2cdd47f1e5e8f1a
 secretInterne: rabbitmq-interne
 
 ressources:
-  requests: { cpu: 500m, memory: 512Mi }
-  limits: { memory: 1Gi }
+  requests: { cpu: 500m, memory: 512Mi, ephemeral-storage: 64Mi }
+  limits: { memory: 1Gi, ephemeral-storage: 3Gi }
 
 # Stockage ephemere (D05) : survit au redemarrage du conteneur, pas a la replanification du pod.
 stockage:
